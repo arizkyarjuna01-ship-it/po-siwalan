@@ -73,6 +73,10 @@
 
 
 
+
+
+
+
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
@@ -399,7 +403,7 @@ input,select,.seg button,.info,.var img,.up,.btn,.gs-alamat button,.qr,.nk,.kont
       <label for="vcIn">🎟 Kode voucher <small>(opsional)</small></label>
       <div class="vc-row"><input id="vcIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="SWL-XXXX-XXXXX"><button type="button" id="vcPakai">Pakai</button></div>
       <div class="vc-msg" id="vcMsg"></div>
-      <p class="vc-info">🎁 Kode voucher bisa kamu dapatkan dengan <b>memenangkan game berhadiah mingguan Racik Sempurna</b>: 🥇 gratis 1 produk · 🥈 diskon 50% · 🥉 diskon 25%. <a href="#" id="vcGame">Main sekarang →</a></p>
+      <p class="vc-info">🎁 Kode voucher bisa kamu dapatkan dengan <b>memenangkan game berhadiah mingguan Racik Sempurna</b>: 🥇 gratis 1 produk · 🥈 diskon 50% · 🥉 diskon 25% (berlaku untuk 1 produk). Pemenang diumumkan tiap <b>Senin 10.00 WIB</b>. <a href="#" id="vcGame">Main sekarang →</a></p>
     </div>
     <div class="qr">
       <div class="qr-h"><span>QRIS</span><small>SIPORA, Minuman</small></div>
@@ -531,7 +535,7 @@ if (CFG.sisa != null) {
   if (CFG.sisa <= 10) el.classList.add('tipis');
 }
 var VCR = null;
-function diskonVc(qty, sub) { if (!VCR || !qty) return 0; return VCR.jenis === 'GRATIS' ? CFG.harga : Math.round(sub * VCR.persen / 100); }
+function diskonVc(qty, sub) { if (!VCR || !qty) return 0; return VCR.jenis === 'GRATIS' ? CFG.harga : Math.round(CFG.harga * VCR.persen / 100); }
 function hitung() {
   batasStok();
   const s = +$('santan').value, u = +$('susu').value, sub = (s + u) * CFG.harga, dk = diskonVc(s + u, sub), tot = Math.max(0, sub - dk);
@@ -1459,7 +1463,7 @@ body.lembar-buka .fab-game{display:none}
   const papan = document.createElement('div');
   papan.className = 'papan'; papan.id = 'papan';
   papan.innerHTML = '<div class="papan-hd"><span class="piala">🏆</span><div><b>Juara Minggu Ini</b><small id="pGame">Memuat…</small></div></div>' +
-    '<p class="papan-hadiah">🎁 Hadiah juara 1: <b>' + (CFG.hadiah || '1 gelas gratis') + '</b><br><small>Game <b>Racik Sempurna</b> bisa dimainkan kapan saja. Poin dikumpulkan dengan nomor HP saat pre-order, maksimal 1 poin tiap 2 jam.</small></p>' +
+    '<p class="papan-hadiah">🎁 Hadiah juara: <b>' + (CFG.hadiah || '1 gelas gratis') + '</b><br><small>Game <b>Racik Sempurna</b> bisa dimainkan kapan saja. Poin dikumpulkan dengan nomor HP saat pre-order, maksimal 1 poin tiap 2 jam. Juara 1–3 diumumkan tiap Senin 10.00 WIB.</small></p>' +
     '<ol id="pList"><li class="kosong">Memuat papan skor…</li></ol><button type="button" class="arc-btn" id="pMain">🎮 Main sekarang</button>';
   arc.querySelector('.arc-thx').after(papan);
   let info = null;
@@ -1494,7 +1498,7 @@ body.lembar-buka .fab-game{display:none}
     btn.disabled = true; btn.textContent = '…'; msg.className = 'vc-msg'; msg.textContent = 'Mengecek kode…';
     google.script.run.withSuccessHandler(v => {
       btn.disabled = false; VCR = v; inp.value = v.kode; inp.disabled = true; btn.textContent = 'Lepas';
-      msg.className = 'vc-msg ok'; msg.textContent = '✅ ' + v.label + ' terpasang!' + (v.jenis === 'GRATIS' ? ' (potongan seharga 1 gelas)' : '');
+      msg.className = 'vc-msg ok'; msg.textContent = '✅ ' + v.label + ' terpasang!' + (v.jenis === 'GRATIS' ? ' (potongan seharga 1 gelas)' : ' (untuk 1 gelas)');
       hitung();
     }).withFailureHandler(e => { btn.disabled = false; btn.textContent = 'Pakai'; msg.className = 'vc-msg err'; msg.textContent = e.message; }).cekVoucher(kode, telp);
   };
