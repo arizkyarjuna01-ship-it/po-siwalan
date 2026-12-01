@@ -69,6 +69,8 @@
 
 
 
+
+
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
@@ -664,6 +666,22 @@ $('kirim').onclick = async () => {
 .arc-t b{display:block;font-size:14px;margin-top:4px}
 .arc-t small{display:block;font-size:11px;color:var(--brown);opacity:.8;margin-top:2px}
 .arc-t .lv{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--sand);color:var(--brown)}
+.arc-t .lv.l5{background:linear-gradient(90deg,#D9443A,#E8961E);color:#fff}
+.sp-intro{font-size:13px;line-height:1.5;text-align:left}
+.sp-sesi{text-align:left;background:#FFF6D6;border:2px dashed #E8B51E;border-radius:12px;padding:10px;margin:8px 0}
+.sp-sesi b{display:block}.sp-sesi small{display:block;font-size:12px;margin:2px 0 8px;line-height:1.45}
+.sp-prog{height:8px;background:#fff;border:1.5px solid var(--brown);border-radius:999px;overflow:hidden}.sp-prog i{display:block;height:100%;background:#1FA855}
+.sp-tahap{display:flex;gap:4px;justify-content:center;margin:10px 0 8px}
+.sp-tahap span{width:18px;height:18px;border-radius:50%;border:2px solid var(--brown);background:#fff}
+.sp-tahap span.ok{background:#E8B51E}.sp-tahap span.now{background:#fff;animation:arcPulse 1s infinite}
+.sp-bar{position:relative;height:56px;border:2px solid var(--brown);border-radius:12px;background:repeating-linear-gradient(90deg,#fff 0 10%,#FDF4E3 10% 20%);overflow:hidden;margin:0 auto;max-width:400px}
+.sp-bar.salah{animation:arcShake .45s ease}
+.sp-zona{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#FFD84D,#E8B51E);box-shadow:0 0 12px #E8B51E}
+.sp-sendok{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:30px;font-style:normal}
+.sp-sendok.pas{animation:boing .3s ease}
+.sp-stop{width:100%;max-width:400px;font-size:18px;padding:14px}
+.arc-t.hadiah{border-color:#D9443A;box-shadow:3px 3px 0 #D9443A,0 0 0 3px #FFE3E0;background:linear-gradient(180deg,#fff,#FFF3E0)}
+.arc-t.hadiah::after{content:'🎁 Berhadiah';position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-size:9px;font-weight:800;background:#D9443A;color:#fff;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .arc-t .lv.l2{background:#FFE7B8}.arc-t .lv.l3{background:#FFD3C7}.arc-t .lv.l4{background:#6B3A1E;color:#fff}
 .arc-pad{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center;margin:10px auto 0}
 .arc-pad button{font:inherit;font-size:18px;height:46px;border:2px solid var(--brown);background:#fff;color:var(--brown);border-radius:10px;cursor:pointer;touch-action:manipulation}
@@ -855,6 +873,7 @@ body.lembar-buka .fab-game{display:none}
   })).observe($a('arcBody'), { subtree: true, childList: true, characterData: true });
 
   const GAMES = [
+    { id: 'sempurna', gratis: true, hadiah: true, e: '🎁', n: 'Racik Sempurna', d: 'Game berhadiah · sangat sulit', lv: 5, satuan: ' poin', run: sempurna },
     { id: 'tebak', gratis: true, e: '🔢', n: 'Tebak Angka', d: 'Tebak angka 1–50', lv: 1, satuan: ' tebakan', kecil: true, run: tebakAngka },
     { id: 'tap', gratis: true, e: '🥤', n: 'Tap-tap Dawet', d: 'Isi gelas secepatnya', lv: 1, satuan: ' tap', run: tapDawet },
     { id: 'reaksi', gratis: true, e: '⚡', n: 'Reaksi Kilat', d: 'Seberapa cepat refleksmu?', lv: 1, satuan: ' ms', kecil: true, run: reaksi },
@@ -871,7 +890,7 @@ body.lembar-buka .fab-game{display:none}
     { id: 'flappy', e: '🕊️', n: 'Gelas Terbang', d: 'Terbang lewati sedotan', lv: 4, satuan: ' poin', run: flappy },
     { id: 'pecah', e: '🏓', n: 'Pecah Es', d: 'Pantulkan bola, pecahkan es', lv: 4, satuan: ' poin', run: pecah }
   ];
-  const LV = ['', 'Santai', 'Seru', 'Menantang', 'Kompleks'];
+  const LV = ['', 'Santai', 'Seru', 'Menantang', 'Kompleks', 'Sangat sulit'];
 
   const terbuka = () => ambil('unlock') === '1' || !!(window.CFG_ARC && CFG_ARC.tutup);
   function gambarGrid() {
@@ -881,8 +900,9 @@ body.lembar-buka .fab-game{display:none}
       ? 'Sebagai ucapan terima kasih dari Tim Siwalan, <b>15 game</b> sudah terbuka buat kamu. Dari yang santai sampai yang bikin mikir. Skor terbaik tersimpan di HP-mu!'
       : 'Coba <b>5 game gratis</b> di bawah ini! 🔒 10 game lainnya terbuka otomatis setelah kamu <b>pre-order</b>, sebagai ucapan terima kasih dari Tim Siwalan.';
     GAMES.forEach(x => {
+      if (x.hadiah && !(window.CFG_ARC && CFG_ARC.fitur)) return;
       const b = ambil(x.id), kunci = !semua && !x.gratis;
-      const t = h('button', { type: 'button', className: 'arc-t' + (kunci ? ' kunci' : '') },
+      const t = h('button', { type: 'button', className: 'arc-t' + (kunci ? ' kunci' : '') + (x.hadiah ? ' hadiah' : '') },
         `${kunci ? '<span class="gembok">🔒</span>' : (x.gratis && !semua ? '<span class="gratis">GRATIS</span>' : '')}<span class="e">${x.e}</span><b>${x.n}</b><small>${kunci ? 'Terbuka setelah pre-order' : x.d}</small><span class="lv l${x.lv}">${LV[x.lv]}</span><span class="best">${b != null && !kunci ? '🏆 ' + b + x.satuan : ''}</span>`);
       t.onclick = () => kunci ? terkunci(x) : buka(x);
       g.appendChild(t);
@@ -910,6 +930,72 @@ body.lembar-buka .fab-game{display:none}
   const ulang = (el, g) => { const b = h('button', { type: 'button', className: 'arc-btn' }, '🔁 Main lagi'); b.onclick = () => buka(g); el.appendChild(b); };
 
   // 1. Tebak Angka
+  // 0. RACIK SEMPURNA — game berhadiah. Sangat sulit + aturan server: 1 poin per 2 jam per nomor HP.
+  function sempurna(el, g) {
+    const TAHAP = 12, SESI_MS = 2 * 3600 * 1000;
+    let sesi = null, telp = '', raf = 0, tikTimer = 0, tahap = 0, pos = 0, arah = 1, zona = 0, zonaArah = 1, jalan = false, kunci = false, percobaan = 0;
+    try { telp = localStorage.getItem('swl_telp') || ''; } catch (e) {}
+    el.innerHTML = '<p class="sp-intro">🎁 <b>Game berhadiah.</b> Hentikan sendok tepat di zona emas, <b>12 tahap berturut-turut</b> tanpa meleset. Sekali meleset, ulang dari tahap 1. Makin tinggi tahap, zona makin kecil, sendok makin cepat dan zona ikut bergerak.</p>' +
+      '<div class="sp-sesi" id="spSesi"><b>Sesi poin</b><small>Isi nomor HP yang dipakai saat pre-order untuk mulai mengumpulkan poin. 1 poin hanya bisa didapat setelah sesi berjalan <b>2 jam</b>, lalu sesi berikutnya dimulai lagi.</small>' +
+      '<div class="ks-row"><input type="tel" inputmode="numeric" id="spTelp" placeholder="08xxxxxxxxxx" value="' + telp.replace(/"/g, '') + '"><button type="button" class="arc-btn" id="spMulai">Mulai sesi</button></div><div class="ks-msg" id="spMsgS"></div></div>' +
+      '<div class="sp-tahap" id="spTahap"></div><div class="sp-bar" id="spBar"><i class="sp-zona" id="spZona"></i><i class="sp-sendok" id="spSendok">🥄</i></div>' +
+      '<button type="button" class="arc-btn sp-stop" id="spStop">Mulai racik</button><div class="msg" id="spMsg">Latihan bebas tanpa sesi juga boleh.</div>';
+    const bar = $a('spBar'), zEl = $a('spZona'), sEl = $a('spSendok'), btn = $a('spStop');
+    const tahapInfo = () => { let h = ''; for (let i = 0; i < TAHAP; i++) h += '<span class="' + (i < tahap ? 'ok' : i === tahap && jalan ? 'now' : '') + '"></span>'; $a('spTahap').innerHTML = h; };
+    const lebar = t => Math.max(1.1, 11 - t * 0.9);          // % lebar zona: 11% → 1.1%
+    const kec = t => 0.55 + t * 0.17;                        // lebar bar per detik
+    const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return Math.floor(s / 3600) + 'j ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + 'm ' + String(s % 60).padStart(2, '0') + 'd'; };
+    const tampilSesi = () => {
+      if (!sesi) return;
+      const lalu = Date.now() - sesi.mulaiLokal, sisa = SESI_MS - lalu;
+      $a('spSesi').innerHTML = '<b>⏳ Sesi poin aktif</b><small>' + (sisa > 0 ? 'Poin bisa diklaim dalam <b>' + fmt(sisa) + '</b>. Selesaikan 12 tahap <u>setelah</u> waktu ini habis.' : '✅ Waktu sesi terpenuhi! Selesaikan 12 tahap untuk klaim <b>1 poin</b>.') + '</small><div class="sp-prog"><i style="width:' + Math.min(100, lalu / SESI_MS * 100) + '%"></i></div>';
+    };
+    $a('spMulai').onclick = () => {
+      const t = $a('spTelp').value; $a('spMsgS').textContent = ''; $a('spMulai').disabled = true;
+      google.script.run.withSuccessHandler(r => {
+        try { localStorage.setItem('swl_telp', t); } catch (e) {}
+        telp = t; sesi = { id: r.id, mulaiLokal: Date.now() - (r.now - r.start) };
+        tampilSesi(); tikTimer = setInterval(tampilSesi, 1000);
+      }).withFailureHandler(e => { $a('spMulai').disabled = false; $a('spMsgS').textContent = e.message; }).mulaiSesi(t);
+    };
+    const gambar = () => { zEl.style.left = zona + '%'; zEl.style.width = lebar(tahap) + '%'; sEl.style.left = pos + '%'; };
+    const aturTahap = () => { zona = 5 + Math.random() * (90 - lebar(tahap)); zonaArah = Math.random() < .5 ? 1 : -1; pos = Math.random() < .5 ? 0 : 100; arah = pos ? -1 : 1; tahapInfo(); };
+    let t0 = 0;
+    const loop = t => {
+      const dt = Math.min(50, t - (t0 || t)) / 1000; t0 = t;
+      let v = kec(tahap) * 100;
+      if (tahap >= 8) v *= 1 + 0.45 * Math.sin(t / 170);            // kecepatan berdenyut
+      pos += arah * v * dt;
+      if (pos >= 100) { pos = 100; arah = -1; } if (pos <= 0) { pos = 0; arah = 1; }
+      if (tahap >= 5 && Math.random() < 0.004 * tahap) arah *= -1;    // arah berbalik tiba-tiba
+      if (tahap >= 6) { zona += zonaArah * (8 + tahap * 3) * dt; if (zona < 2 || zona > 98 - lebar(tahap)) zonaArah *= -1; }
+      gambar(); raf = requestAnimationFrame(loop);
+    };
+    btn.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (kunci) return;
+      if (!jalan) { jalan = true; tahap = 0; percobaan++; aturTahap(); btn.textContent = '✋ STOP'; $a('spMsg').textContent = 'Percobaan ke-' + percobaan; t0 = 0; raf = requestAnimationFrame(loop); return; }
+      const z1 = zona, z2 = zona + lebar(tahap), kena = pos >= z1 && pos <= z2;
+      if (!kena) {
+        cancelAnimationFrame(raf); jalan = false; btn.textContent = 'Ulang dari tahap 1';
+        bar.classList.remove('salah'); void bar.offsetWidth; bar.classList.add('salah');
+        $a('spMsg').textContent = '😵 Meleset di tahap ' + (tahap + 1) + '. Ulang dari awal!'; tahapInfo(); return;
+      }
+      tahap++; sEl.classList.remove('pas'); void sEl.offsetWidth; sEl.classList.add('pas');
+      if (tahap < TAHAP) { aturTahap(); $a('spMsg').textContent = '✨ Tahap ' + tahap + ' sempurna! Lanjut tahap ' + (tahap + 1); return; }
+      cancelAnimationFrame(raf); jalan = false; tahapInfo(); btn.textContent = 'Racik lagi';
+      if (!sesi) { $a('spMsg').textContent = '🏆 12 tahap sempurna! (latihan) Mulai sesi dengan nomor HP PO untuk mengumpulkan poin.'; catat(g.id, 12); return; }
+      if (Date.now() - sesi.mulaiLokal < SESI_MS) { $a('spMsg').textContent = '🏆 Sempurna! Tapi sesi belum 2 jam, jadi belum bisa jadi poin. Ulangi lagi setelah waktunya habis.'; return; }
+      kunci = true; $a('spMsg').textContent = 'Mengklaim poin…';
+      google.script.run.withSuccessHandler(r => {
+        kunci = false; sesi = { id: r.sesi.id, mulaiLokal: Date.now() - (r.sesi.now - r.sesi.start) }; tampilSesi();
+        $a('spMsg').textContent = '🎉 +1 poin! Total poinmu minggu ini: ' + r.poinku + '. Sesi 2 jam berikutnya sudah dimulai.';
+        catat(g.id, r.poinku); if (window.gambarPapanSWL) gambarPapanSWL(r.papan);
+      }).withFailureHandler(e => { kunci = false; $a('spMsg').textContent = e.message; }).klaimPoin(telp, sesi.id);
+    });
+    tahapInfo(); aturTahap(); gambar();
+    return () => { cancelAnimationFrame(raf); clearInterval(tikTimer); };
+  }
+
   function tebakAngka(el, g) {
     const target = 1 + Math.floor(Math.random() * 50); let n = 0;
     el.innerHTML = '<p>Aku memikirkan angka <b>1–50</b>. Tebak!</p><input class="arc-in" type="number" inputmode="numeric" min="1" max="50" id="tbIn"><br><button class="arc-btn" id="tbGo" type="button">Tebak</button><div class="msg" id="tbMsg"></div>';
@@ -1355,7 +1441,7 @@ body.lembar-buka .fab-game{display:none}
   const papan = document.createElement('div');
   papan.className = 'papan'; papan.id = 'papan';
   papan.innerHTML = '<div class="papan-hd"><span class="piala">🏆</span><div><b>Juara Minggu Ini</b><small id="pGame">Memuat…</small></div></div>' +
-    '<p class="papan-hadiah">🎁 Hadiah juara 1: <b>' + (CFG.hadiah || '1 gelas gratis') + '</b><br><small>Khusus pembeli yang sudah pre-order. Skor dikirim dengan nomor HP saat PO.</small></p>' +
+    '<p class="papan-hadiah">🎁 Hadiah juara 1: <b>' + (CFG.hadiah || '1 gelas gratis') + '</b><br><small>Game <b>Racik Sempurna</b> bisa dimainkan kapan saja. Poin dikumpulkan dengan nomor HP saat pre-order, maksimal 1 poin tiap 2 jam.</small></p>' +
     '<ol id="pList"><li class="kosong">Memuat papan skor…</li></ol><button type="button" class="arc-btn" id="pMain">🎮 Main sekarang</button>';
   arc.querySelector('.arc-thx').after(papan);
   let info = null;
@@ -1363,36 +1449,16 @@ body.lembar-buka .fab-game{display:none}
     info = d; window.SWL_FB = { game: d.game };
     document.getElementById('pGame').textContent = d.namaGame + ' · ' + d.periode;
     const L = document.getElementById('pList');
-    L.innerHTML = d.top.length ? d.top.map((x, i) => '<li class="r' + (i + 1) + '"><span class="no">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + x.nama.replace(/[<>&]/g, '') + ' <small>•••' + x.akhir + '</small></span><b>' + x.skor + '</b></li>').join('')
+    L.innerHTML = d.top.length ? d.top.map((x, i) => '<li class="r' + (i + 1) + '"><span class="no">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="nm">' + x.nama.replace(/[<>&]/g, '') + ' <small>•••' + x.akhir + '</small></span><b>' + x.skor + ' poin</b></li>').join('')
       : '<li class="kosong">Belum ada skor. Jadilah juara pertama! 🚀</li>';
     document.getElementById('pMain').textContent = '🎮 Main ' + d.namaGame;
-    document.querySelectorAll('.arc-t').forEach(t => t.classList.toggle('unggulan', t.querySelector('b') && t.querySelector('b').textContent === d.namaGame));
   }
   function muatPapan() { google.script.run.withSuccessHandler(gambarPapan).withFailureHandler(() => { document.getElementById('pGame').textContent = 'Papan skor belum bisa dimuat'; }).papanSkor(); }
   document.getElementById('pMain').onclick = () => { if (info) SiwalanArcade.main(info.game); };
   muatPapan();
-  new MutationObserver(() => { if (info) gambarPapan(info); }).observe(document.getElementById('arcGrid'), { childList: true });
 
   // Setelah main game unggulan: tawarkan kirim skor
-  window.setelahSkor = function (id, skor) {
-    if (!info || id !== info.game) return;
-    const body = document.getElementById('arcBody'); if (!body) return;
-    let telp = ''; try { telp = localStorage.getItem('swl_telp') || ''; } catch (e) {}
-    const box = document.createElement('div'); box.className = 'kirim-skor';
-    box.innerHTML = '<b>🏆 Kirim skor ' + skor + ' ke papan juara?</b><small>Pakai nomor HP yang sama dengan saat pre-order.</small>' +
-      '<div class="ks-row"><input type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" value="' + telp.replace(/"/g, '') + '"><button type="button" class="arc-btn">Kirim</button></div><div class="ks-msg"></div>';
-    body.appendChild(box);
-    const inp = box.querySelector('input'), btn = box.querySelector('button'), msg = box.querySelector('.ks-msg');
-    btn.onclick = () => {
-      btn.disabled = true; btn.textContent = '…'; msg.textContent = '';
-      google.script.run.withSuccessHandler(d => {
-        try { localStorage.setItem('swl_telp', inp.value); } catch (e) {}
-        gambarPapan(d);
-        const posisi = d.top.findIndex(x => inp.value.replace(/\D/g, '').endsWith(x.akhir) && x.skor >= skor) + 1;
-        box.innerHTML = '<b>✅ Skor terkirim!</b><small>' + (posisi ? 'Posisimu sekarang: #' + posisi + (posisi === 1 ? ' 🥇 Kamu juara sementara!' : '') : 'Skor terbaikmu minggu ini tetap tercatat.') + '</small>';
-      }).withFailureHandler(e => { btn.disabled = false; btn.textContent = 'Kirim'; msg.textContent = e.message || 'Gagal mengirim skor.'; }).kirimSkor(inp.value, id, skor);
-    };
-  };
+  window.gambarPapanSWL = gambarPapan;
 })();
 </script>
 </body>
