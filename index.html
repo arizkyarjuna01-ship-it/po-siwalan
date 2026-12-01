@@ -81,6 +81,16 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
@@ -407,7 +417,7 @@ input,select,.seg button,.info,.var img,.up,.btn,.gs-alamat button,.qr,.nk,.kont
       <label for="vcIn">🎟 Kode voucher <small>(opsional)</small></label>
       <div class="vc-row"><input id="vcIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="SWL-XXXX-XXXXX"><button type="button" id="vcPakai">Pakai</button></div>
       <div class="vc-msg" id="vcMsg"></div>
-      <p class="vc-info">🎁 Kode voucher bisa kamu dapatkan dengan <b>memenangkan game berhadiah mingguan Tantangan Siwalan</b>: 🥇 gratis 1 produk · 🥈 diskon 50% · 🥉 diskon 25% (berlaku untuk 1 produk). Pemenang diumumkan tiap <b>Senin 10.00 WIB</b>. <a href="#" id="vcGame">Main sekarang →</a></p>
+      <button type="button" class="vc-info-btn" id="vcInfoBtn">ℹ️ Cara dapat kode voucher &amp; aturan game</button>
     </div>
     <div class="qr">
       <div class="qr-h"><span>QRIS</span><small>SIPORA, Minuman</small></div>
@@ -839,6 +849,9 @@ body.lembar-buka .fab-game{display:none}
 .papan li .no{width:26px;text-align:center;font-weight:800}
 .papan li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.papan li .nm small{opacity:.6}
 .papan li.r1{background:#FFF3CC;font-weight:700}
+.chip-tutup{font-size:clamp(11px,3.3vw,13px)}#ctTgl{white-space:nowrap}
+@media (max-width:345px){.seg button{font-size:12px;padding:10px 2px}}
+.ts-nama{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:2px solid var(--brown);border-radius:6px;background:#fff;margin:8px 0 6px}
 .papan li.kosong{justify-content:center;opacity:.75}
 .papan .arc-btn{width:100%;margin:6px 0 0}
 .arc-t.unggulan{border-color:#E8961E;box-shadow:3px 3px 0 #E8961E,0 0 0 3px #FFE7B8}
@@ -848,6 +861,18 @@ body.lembar-buka .fab-game{display:none}
 .ks-row{display:flex;gap:6px}.ks-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border:2px solid var(--brown);border-radius:8px;background:#fff}
 .ks-row .arc-btn{margin:0}
 .ks-msg{color:#D9443A;font-size:13px;font-weight:600;margin-top:6px}
+.vc-info-btn{display:block;width:100%;margin-top:8px;font:inherit;font-size:13px;font-weight:700;text-align:left;border:1.5px solid #E8B51E;background:#fff;color:var(--brown);border-radius:6px;padding:9px 10px;cursor:pointer;line-height:1.3}
+.info-m{position:fixed;inset:0;z-index:260;background:rgba(40,20,8,.55);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.info-m.hide{display:none}
+.info-box{background:var(--cream);border:2px solid var(--brown);border-radius:22px;padding:12px;width:100%;max-width:480px;max-height:100%;display:flex;flex-direction:column;animation:popIn .3s cubic-bezier(.3,1.6,.5,1)}
+.info-hd{display:flex;align-items:center;gap:8px;background:var(--brown);color:#fff;border-radius:10px;padding:8px 8px 8px 12px;flex:0 0 auto}
+.info-hd b{flex:1;min-width:0;font-size:15px;line-height:1.3}
+.info-hd button{flex:0 0 auto;font:inherit;font-weight:800;width:34px;height:34px;border:0;border-radius:8px;background:#fff;color:var(--brown);cursor:pointer}
+.info-isi{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 4px 0;font-size:13.5px;line-height:1.5;text-align:left}
+.info-isi h4{margin:12px 0 4px;font-size:14px;color:var(--brown)}
+.info-isi ol,.info-isi ul{margin:0;padding-left:20px}.info-isi li{margin-bottom:3px}
+.info-isi table{width:100%;border-collapse:collapse;font-size:13.5px}.info-isi td{padding:5px 8px;border-bottom:1px dashed #E8B51E}.info-isi td:first-child{white-space:nowrap;width:1%}
+.info-main{flex:0 0 auto;width:100%;margin:10px 0 0 !important}
 </style>
 
 <section class="arc" id="arcade" aria-label="Game Siwalan">
@@ -1010,11 +1035,11 @@ body.lembar-buka .fab-game{display:none}
     const acakI = n => Math.floor(Math.random() * n);
     const kocok = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = acakI(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
-    try { telp = localStorage.getItem('swl_telp') || ''; } catch (e) {}
+    let nama = ''; try { telp = localStorage.getItem('swl_telp') || ''; nama = localStorage.getItem('swl_nama') || ''; } catch (e) {}
 
     el.innerHTML = '<p class="sp-intro">🏅 <b>Game berhadiah, 8 babak.</b> 🧠 kepintaran · 🔍 kecermatan · 💪 kekuatan. Lolos <b>8 babak berturut-turut</b> untuk 1 poin. Gagal di satu babak, ulang dari Babak 1.</p>' +
-      '<div class="sp-sesi" id="tsSesi"><b>Sesi poin</b><small>Isi nomor HP yang dipakai saat pre-order. 1 poin bisa diklaim setelah sesi berjalan <b>2 jam</b> (maksimal 1 poin tiap 2 jam).</small>' +
-      '<div class="ks-row"><input type="tel" inputmode="numeric" id="tsTelp" placeholder="08xxxxxxxxxx" value="' + telp.replace(/"/g, '') + '"><button type="button" class="arc-btn" id="tsMulaiSesi">Mulai sesi</button></div><div class="ks-msg" id="tsMsgS"></div></div>' +
+      '<div class="sp-sesi" id="tsSesi"><b>Sesi poin</b><small>Terbuka untuk <b>semua orang</b>, belum PO juga boleh. Isi nama &amp; nomor HP (WhatsApp aktif, kode hadiah dikirim ke sini). 1 poin bisa diklaim setelah sesi berjalan <b>2 jam</b> (maksimal 1 poin tiap 2 jam).</small>' +
+      '<input type="text" id="tsNama" class="ts-nama" maxlength="40" autocomplete="name" placeholder="Nama kamu" value="' + nama.replace(/"/g, '') + '">' + '<div class="ks-row"><input type="tel" inputmode="numeric" id="tsTelp" placeholder="08xxxxxxxxxx" value="' + telp.replace(/"/g, '') + '"><button type="button" class="arc-btn" id="tsMulaiSesi">Mulai sesi</button></div><div class="ks-msg" id="tsMsgS"></div></div>' +
       '<div class="ts-prog" id="tsProg"></div>' +
       '<div class="ts-panggung" id="tsPanggung"><div class="ts-menu"><button type="button" class="arc-btn" id="tsGas">🏅 Mulai Tantangan (8 babak)</button>' +
       '<div class="ts-latih"><small>Latihan per babak (tidak dihitung poin):</small><div id="tsLatih"></div></div></div></div><div class="msg" id="tsMsg"></div>';
@@ -1032,11 +1057,11 @@ body.lembar-buka .fab-game{display:none}
       $a('tsSesi').innerHTML = '<b>⏳ Sesi poin aktif</b><small>' + (sisa > 0 ? 'Poin bisa diklaim dalam <b>' + fmt(sisa) + '</b>. Selesaikan 8 babak <u>setelah</u> waktu ini habis.' : '✅ Waktu sesi terpenuhi! Lolos 8 babak untuk klaim <b>1 poin</b>.') + '</small><div class="sp-prog"><i style="width:' + Math.min(100, lalu / SESI_MS * 100) + '%"></i></div>';
     };
     $a('tsMulaiSesi').onclick = () => {
-      const t = $a('tsTelp').value; $a('tsMsgS').textContent = ''; $a('tsMulaiSesi').disabled = true;
+      const t = $a('tsTelp').value, nm = $a('tsNama').value.trim(); $a('tsMsgS').textContent = ''; $a('tsMulaiSesi').disabled = true;
       google.script.run.withSuccessHandler(r => {
-        try { localStorage.setItem('swl_telp', t); } catch (e) {}
+        try { localStorage.setItem('swl_telp', t); localStorage.setItem('swl_nama', nm); } catch (e) {}
         telp = t; sesi = { id: r.id, mulaiLokal: Date.now() - (r.now - r.start) }; tampilSesi(); tikSesi = setInterval(tampilSesi, 1000);
-      }).withFailureHandler(e => { $a('tsMulaiSesi').disabled = false; $a('tsMsgS').textContent = e.message; }).mulaiSesi(t);
+      }).withFailureHandler(e => { $a('tsMulaiSesi').disabled = false; $a('tsMsgS').textContent = e.message; }).mulaiSesi(t, nm);
     };
 
     // ---------- alur ----------
@@ -1732,8 +1757,8 @@ body.lembar-buka .fab-game{display:none}
   const papan = document.createElement('div');
   papan.className = 'papan'; papan.id = 'papan';
   papan.innerHTML = '<div class="papan-hd"><span class="piala">🏆</span><div><b>Juara Minggu Ini</b><small id="pGame">Memuat…</small></div></div>' +
-    '<p class="papan-hadiah">🎁 Hadiah juara: <b>' + (CFG.hadiah || '1 gelas gratis') + '</b><br><small>Game <b>Tantangan Siwalan</b> bisa dimainkan kapan saja. Poin dikumpulkan dengan nomor HP saat pre-order, maksimal 1 poin tiap 2 jam. Juara 1–3 diumumkan tiap Senin 10.00 WIB.</small></p>' +
-    '<ol id="pList"><li class="kosong">Memuat papan skor…</li></ol><button type="button" class="arc-btn" id="pMain">🎮 Main sekarang</button>';
+    '<p class="papan-hadiah">🎁 Hadiah juara: <b>' + (CFG.hadiah || '1 gelas gratis') + '</b><br><small>Game <b>Tantangan Siwalan</b> bisa dimainkan kapan saja. Terbuka untuk semua orang (belum PO juga boleh). Poin dikumpulkan per nomor HP, maksimal 1 poin tiap 2 jam. Juara 1–3 diumumkan tiap Senin 10.00 WIB.</small></p>' +
+    '<ol id="pList"><li class="kosong">Memuat papan skor…</li></ol><button type="button" class="arc-btn" id="pMain">🎮 Main sekarang</button><button type="button" class="vc-info-btn" onclick="window.bukaInfoVc && bukaInfoVc()">ℹ️ Aturan game &amp; cara pakai kode voucher</button>';
   arc.querySelector('.arc-thx').after(papan);
   let info = null;
   function gambarPapan(d) {
@@ -1753,6 +1778,35 @@ body.lembar-buka .fab-game{display:none}
 })();
 </script>
 
+<div class="info-m hide" id="infoVc" role="dialog" aria-modal="true" aria-labelledby="infoJudul">
+  <div class="info-box">
+    <div class="info-hd"><b id="infoJudul">🎟 Kode Voucher &amp; Game Berhadiah</b><button type="button" id="infoX" aria-label="Tutup">✕</button></div>
+    <div class="info-isi">
+      <h4>🏆 Hadiah juara mingguan</h4>
+      <table><tr><td>🥇 Juara 1</td><td><b>Gratis 1 produk</b></td></tr><tr><td>🥈 Juara 2</td><td><b>Diskon 50%</b> untuk 1 produk</td></tr><tr><td>🥉 Juara 3</td><td><b>Diskon 25%</b> untuk 1 produk</td></tr></table>
+      <h4>🎮 Cara dapat kode</h4>
+      <ol>
+        <li>Main <b>🏅 Tantangan Siwalan</b> lewat tombol 🎮 Game (bisa kapan saja).</li>
+        <li>Isi <b>nama &amp; nomor HP (WhatsApp aktif)</b>, lalu tekan <b>Mulai sesi</b>.</li>
+        <li>Setelah sesi berjalan <b>2 jam</b>, lolos <b>8 babak berturut-turut</b> = <b>+1 poin</b>. Sesi 2 jam berikutnya langsung dimulai.</li>
+        <li>Poin terbanyak minggu itu (Senin–Minggu) jadi juara. Pemenang diumumkan <b>tiap Senin 10.00 WIB</b> dan kode dikirim lewat WhatsApp.</li>
+      </ol>
+      <h4>📜 Aturan game</h4>
+      <ul>
+        <li>8 babak: 🧠 Sudoku, Hitung Kasir, Logika Antrean · 🔍 Ingat Resep, Cari yang Beda, Tuang Presisi · 💪 Pertahankan Tenaga, Final Kombo.</li>
+        <li>Gagal di satu babak = ulang dari Babak 1. Ada mode <b>latihan per babak</b> (tidak dapat poin).</li>
+        <li>Maksimal <b>1 poin tiap 2 jam</b> per nomor HP. Terbuka untuk <b>semua orang</b>, belum PO juga boleh ikut.</li>
+      </ul>
+      <h4>🧾 Cara pakai kode</h4>
+      <ul>
+        <li>Isi <b>No. telepon pemenang</b> di bagian 1, ketik kode di kolom voucher, lalu tekan <b>Pakai</b>.</li>
+        <li>Kode berlaku <b>1 kali</b> dan hanya untuk nomor HP pemenang. Potongan berlaku untuk <b>1 produk</b>.</li>
+        <li>Potongan langsung mengurangi total bayar &amp; jumlah QRIS.</li>
+      </ul>
+    </div>
+    <button type="button" class="arc-btn info-main" id="infoMain">🏅 Main Tantangan Siwalan</button>
+  </div>
+</div>
 <script type="text/plain" data-tunda>
 // ================= Kode voucher (bagian fitur baru) =================
 (function () {
@@ -1772,7 +1826,13 @@ body.lembar-buka .fab-game{display:none}
     }).withFailureHandler(e => { btn.disabled = false; btn.textContent = 'Pakai'; msg.className = 'vc-msg err'; msg.textContent = e.message; }).cekVoucher(kode, telp);
   };
   $('telp').addEventListener('input', () => { if (VCR) { lepas(); msg.className = 'vc-msg err'; msg.textContent = 'Nomor HP berubah, pasang ulang kode voucher.'; } });
-  $('vcGame').onclick = e => { e.preventDefault(); const f = document.getElementById('fabGame'); if (f) f.click(); setTimeout(() => SiwalanArcade.main('tantangan'), 400); };
+  const info = document.getElementById('infoVc');
+  const bukaInfo = on => { info.classList.toggle('hide', !on); document.body.classList.toggle('lembar-buka', on || document.getElementById('arcade').classList.contains('buka')); };
+  window.bukaInfoVc = () => bukaInfo(true);
+  $('vcInfoBtn').onclick = () => bukaInfo(true);
+  document.getElementById('infoX').onclick = () => bukaInfo(false);
+  info.addEventListener('click', e => { if (e.target === info) bukaInfo(false); });
+  document.getElementById('infoMain').onclick = () => { bukaInfo(false); const f = document.getElementById('fabGame'); if (f) f.click(); setTimeout(() => SiwalanArcade.main('tantangan'), 400); };
 })();
 </script>
 </body>
