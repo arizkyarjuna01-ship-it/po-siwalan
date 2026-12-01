@@ -77,6 +77,10 @@
 
 
 
+
+
+
+
 <meta charset="utf-8">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
@@ -403,7 +407,7 @@ input,select,.seg button,.info,.var img,.up,.btn,.gs-alamat button,.qr,.nk,.kont
       <label for="vcIn">🎟 Kode voucher <small>(opsional)</small></label>
       <div class="vc-row"><input id="vcIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="SWL-XXXX-XXXXX"><button type="button" id="vcPakai">Pakai</button></div>
       <div class="vc-msg" id="vcMsg"></div>
-      <p class="vc-info">🎁 Kode voucher bisa kamu dapatkan dengan <b>memenangkan game berhadiah mingguan Racik Sempurna</b>: 🥇 gratis 1 produk · 🥈 diskon 50% · 🥉 diskon 25% (berlaku untuk 1 produk). Pemenang diumumkan tiap <b>Senin 10.00 WIB</b>. <a href="#" id="vcGame">Main sekarang →</a></p>
+      <p class="vc-info">🎁 Kode voucher bisa kamu dapatkan dengan <b>memenangkan game berhadiah mingguan Tantangan Siwalan</b>: 🥇 gratis 1 produk · 🥈 diskon 50% · 🥉 diskon 25% (berlaku untuk 1 produk). Pemenang diumumkan tiap <b>Senin 10.00 WIB</b>. <a href="#" id="vcGame">Main sekarang →</a></p>
     </div>
     <div class="qr">
       <div class="qr-h"><span>QRIS</span><small>SIPORA, Minuman</small></div>
@@ -449,7 +453,9 @@ if (CFG.tutup) {
   document.getElementById('tutup').classList.remove('hide');
   if (!CFG.buka) {
     document.getElementById('cd').classList.add('hide');
-    document.getElementById('tutupInfo').innerHTML = CFG.habis
+    document.getElementById('tutupInfo').innerHTML = CFG.rawat
+      ? '🛠 Sedang ada <b>pembaruan sistem</b> sebentar.<br>PO dibuka lagi dalam beberapa menit, halaman ini akan memberi tahu otomatis. 🙏'
+      : CFG.habis
       ? 'Yay, stok batch ini sudah <b>habis terjual</b> 🎉<br>Terima kasih! Pantau grup WhatsApp untuk info PO berikutnya.'
       : CFG.lewat
       ? 'PO periode ini sudah <b>ditutup</b>. Terima kasih! 🙏<br>Pantau grup WhatsApp untuk info PO berikutnya.'
@@ -689,6 +695,41 @@ $('kirim').onclick = async () => {
 .arc-t small{display:block;font-size:11px;color:var(--brown);opacity:.8;margin-top:2px}
 .arc-t .lv{display:inline-block;margin-top:6px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--sand);color:var(--brown)}
 .arc-t .lv.l5{background:linear-gradient(90deg,#D9443A,#E8961E);color:#fff}
+.ts-prog{display:flex;gap:4px;justify-content:center;margin:10px 0}
+.ts-prog span{width:30px;height:30px;border-radius:50%;border:2px solid var(--brown);background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;opacity:.55}
+.ts-prog span.ok{background:#E8B51E;opacity:1}.ts-prog span.now{opacity:1;animation:arcPulse 1s infinite}
+.ts-panggung{min-height:200px}
+.ts-menu .arc-btn{width:100%}
+.ts-latih{margin-top:10px;text-align:left}.ts-latih small{display:block;font-size:12px;opacity:.75;margin-bottom:6px}
+.ts-latih div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ts-latih button{font:inherit;font-size:12px;text-align:left;border:1.5px solid var(--brown);background:#fff;border-radius:8px;padding:7px 8px;cursor:pointer}
+.ts-judul{font-weight:800;color:var(--brown);margin-bottom:6px}.ts-judul small{font-weight:400;opacity:.7}
+.ts-ket{font-size:13px;line-height:1.45;margin:4px 0 8px}
+.ts-timer{position:relative;height:18px;border:1.5px solid var(--brown);border-radius:999px;overflow:hidden;background:#fff;margin:4px 0 8px}
+.ts-timer i{position:absolute;inset:0 auto 0 0;background:#E8B51E;transition:width .2s linear}.ts-timer span{position:relative;font-size:11px;font-weight:800}
+.ts-sdk{display:grid;grid-template-columns:repeat(6,1fr);gap:0;max-width:330px;margin:0 auto;border:2.5px solid var(--brown);border-radius:8px;overflow:hidden}
+.ts-sdk button{aspect-ratio:1;font-size:22px;border:0;border-right:1px solid #d9c3a3;border-bottom:1px solid #d9c3a3;background:#fff;padding:0;cursor:pointer}
+.ts-sdk button.kanan{border-right:2.5px solid var(--brown)}.ts-sdk button.bawah{border-bottom:2.5px solid var(--brown)}
+.ts-sdk button.tetap{background:#F3E9DA;cursor:default}.ts-sdk button.pilih{background:#FFE7B8;box-shadow:inset 0 0 0 3px #E8961E}
+.ts-palet{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.ts-palet button{font:inherit;font-size:24px;min-width:48px;height:48px;border:2px solid var(--brown);background:#fff;border-radius:10px;cursor:pointer;touch-action:manipulation}
+.ts-palet.nama button{font-size:14px;font-weight:700;padding:0 12px}.ts-palet.mati{opacity:.35;pointer-events:none}
+.ts-soal{background:#fff;border:2px solid var(--brown);border-radius:10px;padding:10px;margin-bottom:8px;text-align:left;font-size:15px;line-height:1.5}
+.ts-petunjuk{text-align:left;font-size:13px;line-height:1.5;margin:0 0 8px;padding-left:18px}.ts-petunjuk .pesan{list-style:none;margin-left:-18px;font-size:12px;opacity:.8;margin-top:4px}
+.ts-slot{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:12px;font-weight:700}.ts-slot span{background:#fff;border:1.5px dashed var(--brown);border-radius:8px;padding:8px 2px}
+.ts-seq{background:#fff;border:2px solid var(--brown);border-radius:10px;padding:10px;font-size:24px;letter-spacing:2px}.ts-seq b{display:block;font-size:13px;letter-spacing:0}.ts-seq .kosong{opacity:.4}
+.ts-beda{display:grid;gap:4px;max-width:340px;margin:0 auto}.ts-beda button{aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;padding:0}
+.ts-beda.kecil{max-width:150px;margin-top:6px}
+.ts-gelas{position:relative;width:120px;height:180px;margin:6px auto;border:3px solid var(--brown);border-top:0;border-radius:0 0 18px 18px;background:#fff;overflow:hidden}
+.ts-cair{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#F7E3C3,#D9A86C)}
+.ts-garis{position:absolute;left:-4px;right:-4px;height:3px;background:#D9443A}.ts-garis::after{content:'◀ takaran';position:absolute;right:-70px;top:-8px;font-size:11px;color:#D9443A;font-weight:800}
+.ts-tenaga{position:relative;width:60px;height:200px;margin:6px auto;border:3px solid var(--brown);border-radius:12px;background:#fff;overflow:hidden}
+.ts-tenaga i{position:absolute;left:0;right:0;bottom:0;background:#1FA855;transition:height .05s}.ts-tenaga i.bahaya{background:#E8961E}
+.ts-tenaga .zona{position:absolute;left:0;right:0;bottom:30%;height:2px;background:#D9443A}
+.ts-pukul{font:inherit;font-weight:800;font-size:20px;width:100%;max-width:300px;height:64px;border:2px solid var(--brown);background:var(--orange);color:#fff;border-radius:14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.ts-pukul:active{transform:scale(.96)}
+.ts-tugas{min-height:96px;background:#FFF6D6;border:2px dashed #E8B51E;border-radius:10px;padding:8px;margin:8px 0;font-size:14px}
+.ts-pil{display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap}.ts-pil button{font:inherit;font-weight:700;border:2px solid var(--brown);background:#fff;border-radius:8px;padding:8px 10px;cursor:pointer}
 .sp-intro{font-size:13px;line-height:1.5;text-align:left}
 .sp-sesi{text-align:left;background:#FFF6D6;border:2px dashed #E8B51E;border-radius:12px;padding:10px;margin:8px 0}
 .sp-sesi b{display:block}.sp-sesi small{display:block;font-size:12px;margin:2px 0 8px;line-height:1.45}
@@ -895,7 +936,7 @@ body.lembar-buka .fab-game{display:none}
   })).observe($a('arcBody'), { subtree: true, childList: true, characterData: true });
 
   const GAMES = [
-    { id: 'sempurna', gratis: true, hadiah: true, e: '🎁', n: 'Racik Sempurna', d: 'Game berhadiah · sangat sulit', lv: 5, satuan: ' poin', run: sempurna },
+    { id: 'tantangan', gratis: true, hadiah: true, e: '🏅', n: 'Tantangan Siwalan', d: 'Game berhadiah · 8 babak', lv: 5, satuan: ' poin', run: tantangan },
     { id: 'tebak', gratis: true, e: '🔢', n: 'Tebak Angka', d: 'Tebak angka 1–50', lv: 1, satuan: ' tebakan', kecil: true, run: tebakAngka },
     { id: 'tap', gratis: true, e: '🥤', n: 'Tap-tap Dawet', d: 'Isi gelas secepatnya', lv: 1, satuan: ' tap', run: tapDawet },
     { id: 'reaksi', gratis: true, e: '⚡', n: 'Reaksi Kilat', d: 'Seberapa cepat refleksmu?', lv: 1, satuan: ' ms', kecil: true, run: reaksi },
@@ -952,70 +993,298 @@ body.lembar-buka .fab-game{display:none}
   const ulang = (el, g) => { const b = h('button', { type: 'button', className: 'arc-btn' }, '🔁 Main lagi'); b.onclick = () => buka(g); el.appendChild(b); };
 
   // 1. Tebak Angka
-  // 0. RACIK SEMPURNA — game berhadiah. Sangat sulit + aturan server: 1 poin per 2 jam per nomor HP.
-  function sempurna(el, g) {
-    const TAHAP = 12, SESI_MS = 2 * 3600 * 1000;
-    let sesi = null, telp = '', raf = 0, tikTimer = 0, tahap = 0, pos = 0, arah = 1, zona = 0, zonaArah = 1, jalan = false, kunci = false, percobaan = 0;
+
+  // ================= 🏅 TANTANGAN SIWALAN — game berhadiah 8 babak =================
+  // Kepintaran (1-3), Kecermatan (4-6), Kekuatan (7-8). Semua babak harus lolos berturut-turut.
+  // Poin dikunci server: sesi per nomor HP >= 2 jam, maksimal 1 poin tiap 2 jam.
+  function tantangan(el, g) {
+    const SESI_MS = 2 * 3600 * 1000, HARGA = (window.CFG_ARC && CFG_ARC.harga) || 12000;
+    const BAHAN = ['🥥', '🥛', '🍈', '🧊', '🥤', '🍯'];
+    const NAMA = ['Ade', 'Bryan', 'Kenny', 'Nazril', 'Steven'];
+    const BABAK = [
+      { n: 'Sudoku Dawet 6×6', k: '🧠', run: bSudoku }, { n: 'Hitung Kasir', k: '🧠', run: bKasir }, { n: 'Logika Antrean', k: '🧠', run: bAntre },
+      { n: 'Ingat Resep', k: '🔍', run: bIngat }, { n: 'Cari yang Beda', k: '🔍', run: bBeda }, { n: 'Tuang Presisi', k: '🔍', run: bTuang },
+      { n: 'Pertahankan Tenaga', k: '💪', run: bTenaga }, { n: 'Final: Kombo', k: '💪', run: bKombo }
+    ];
+    let sesi = null, telp = '', tikSesi = 0, bersihBabak = null, idx = 0, mode = null, kunci = false;
+    const acakI = n => Math.floor(Math.random() * n);
+    const kocok = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = acakI(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const rp = n => 'Rp' + Number(n).toLocaleString('id-ID');
     try { telp = localStorage.getItem('swl_telp') || ''; } catch (e) {}
-    el.innerHTML = '<p class="sp-intro">🎁 <b>Game berhadiah.</b> Hentikan sendok tepat di zona emas, <b>12 tahap berturut-turut</b> tanpa meleset. Sekali meleset, ulang dari tahap 1. Makin tinggi tahap, zona makin kecil, sendok makin cepat dan zona ikut bergerak.</p>' +
-      '<div class="sp-sesi" id="spSesi"><b>Sesi poin</b><small>Isi nomor HP yang dipakai saat pre-order untuk mulai mengumpulkan poin. 1 poin hanya bisa didapat setelah sesi berjalan <b>2 jam</b>, lalu sesi berikutnya dimulai lagi.</small>' +
-      '<div class="ks-row"><input type="tel" inputmode="numeric" id="spTelp" placeholder="08xxxxxxxxxx" value="' + telp.replace(/"/g, '') + '"><button type="button" class="arc-btn" id="spMulai">Mulai sesi</button></div><div class="ks-msg" id="spMsgS"></div></div>' +
-      '<div class="sp-tahap" id="spTahap"></div><div class="sp-bar" id="spBar"><i class="sp-zona" id="spZona"></i><i class="sp-sendok" id="spSendok">🥄</i></div>' +
-      '<button type="button" class="arc-btn sp-stop" id="spStop">Mulai racik</button><div class="msg" id="spMsg">Latihan bebas tanpa sesi juga boleh.</div>';
-    const bar = $a('spBar'), zEl = $a('spZona'), sEl = $a('spSendok'), btn = $a('spStop');
-    const tahapInfo = () => { let h = ''; for (let i = 0; i < TAHAP; i++) h += '<span class="' + (i < tahap ? 'ok' : i === tahap && jalan ? 'now' : '') + '"></span>'; $a('spTahap').innerHTML = h; };
-    const lebar = t => Math.max(1.1, 11 - t * 0.9);          // % lebar zona: 11% → 1.1%
-    const kec = t => 0.55 + t * 0.17;                        // lebar bar per detik
-    const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return Math.floor(s / 3600) + 'j ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + 'm ' + String(s % 60).padStart(2, '0') + 'd'; };
+
+    el.innerHTML = '<p class="sp-intro">🏅 <b>Game berhadiah, 8 babak.</b> 🧠 kepintaran · 🔍 kecermatan · 💪 kekuatan. Lolos <b>8 babak berturut-turut</b> untuk 1 poin. Gagal di satu babak, ulang dari Babak 1.</p>' +
+      '<div class="sp-sesi" id="tsSesi"><b>Sesi poin</b><small>Isi nomor HP yang dipakai saat pre-order. 1 poin bisa diklaim setelah sesi berjalan <b>2 jam</b> (maksimal 1 poin tiap 2 jam).</small>' +
+      '<div class="ks-row"><input type="tel" inputmode="numeric" id="tsTelp" placeholder="08xxxxxxxxxx" value="' + telp.replace(/"/g, '') + '"><button type="button" class="arc-btn" id="tsMulaiSesi">Mulai sesi</button></div><div class="ks-msg" id="tsMsgS"></div></div>' +
+      '<div class="ts-prog" id="tsProg"></div>' +
+      '<div class="ts-panggung" id="tsPanggung"><div class="ts-menu"><button type="button" class="arc-btn" id="tsGas">🏅 Mulai Tantangan (8 babak)</button>' +
+      '<div class="ts-latih"><small>Latihan per babak (tidak dihitung poin):</small><div id="tsLatih"></div></div></div></div><div class="msg" id="tsMsg"></div>';
+    const P = () => $a('tsPanggung'), M = t => { $a('tsMsg').textContent = t; };
+    const prog = (aktif, lolos) => { $a('tsProg').innerHTML = BABAK.map((b, i) => '<span class="' + (i < lolos ? 'ok' : i === aktif ? 'now' : '') + '" title="' + b.n + '">' + b.k + '</span>').join(''); };
+    prog(-1, 0);
+    $a('tsLatih').innerHTML = BABAK.map((b, i) => '<button type="button" data-i="' + i + '">' + (i + 1) + '. ' + b.k + ' ' + b.n + '</button>').join('');
+    $a('tsLatih').querySelectorAll('button').forEach(b => b.onclick = () => mulai('latih', +b.dataset.i));
+    $a('tsGas').onclick = () => mulai('penuh', 0);
+
+    // ---------- sesi ----------
+    const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 3600) + 'j ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + 'm ' + String(s % 60).padStart(2, '0') + 'd'; };
     const tampilSesi = () => {
-      if (!sesi) return;
-      const lalu = Date.now() - sesi.mulaiLokal, sisa = SESI_MS - lalu;
-      $a('spSesi').innerHTML = '<b>⏳ Sesi poin aktif</b><small>' + (sisa > 0 ? 'Poin bisa diklaim dalam <b>' + fmt(sisa) + '</b>. Selesaikan 12 tahap <u>setelah</u> waktu ini habis.' : '✅ Waktu sesi terpenuhi! Selesaikan 12 tahap untuk klaim <b>1 poin</b>.') + '</small><div class="sp-prog"><i style="width:' + Math.min(100, lalu / SESI_MS * 100) + '%"></i></div>';
+      if (!sesi) return; const lalu = Date.now() - sesi.mulaiLokal, sisa = SESI_MS - lalu;
+      $a('tsSesi').innerHTML = '<b>⏳ Sesi poin aktif</b><small>' + (sisa > 0 ? 'Poin bisa diklaim dalam <b>' + fmt(sisa) + '</b>. Selesaikan 8 babak <u>setelah</u> waktu ini habis.' : '✅ Waktu sesi terpenuhi! Lolos 8 babak untuk klaim <b>1 poin</b>.') + '</small><div class="sp-prog"><i style="width:' + Math.min(100, lalu / SESI_MS * 100) + '%"></i></div>';
     };
-    $a('spMulai').onclick = () => {
-      const t = $a('spTelp').value; $a('spMsgS').textContent = ''; $a('spMulai').disabled = true;
+    $a('tsMulaiSesi').onclick = () => {
+      const t = $a('tsTelp').value; $a('tsMsgS').textContent = ''; $a('tsMulaiSesi').disabled = true;
       google.script.run.withSuccessHandler(r => {
         try { localStorage.setItem('swl_telp', t); } catch (e) {}
-        telp = t; sesi = { id: r.id, mulaiLokal: Date.now() - (r.now - r.start) };
-        tampilSesi(); tikTimer = setInterval(tampilSesi, 1000);
-      }).withFailureHandler(e => { $a('spMulai').disabled = false; $a('spMsgS').textContent = e.message; }).mulaiSesi(t);
+        telp = t; sesi = { id: r.id, mulaiLokal: Date.now() - (r.now - r.start) }; tampilSesi(); tikSesi = setInterval(tampilSesi, 1000);
+      }).withFailureHandler(e => { $a('tsMulaiSesi').disabled = false; $a('tsMsgS').textContent = e.message; }).mulaiSesi(t);
     };
-    const gambar = () => { zEl.style.left = zona + '%'; zEl.style.width = lebar(tahap) + '%'; sEl.style.left = pos + '%'; };
-    const aturTahap = () => { zona = 5 + Math.random() * (90 - lebar(tahap)); zonaArah = Math.random() < .5 ? 1 : -1; pos = Math.random() < .5 ? 0 : 100; arah = pos ? -1 : 1; tahapInfo(); };
-    let t0 = 0;
-    const loop = t => {
-      const dt = Math.min(50, t - (t0 || t)) / 1000; t0 = t;
-      let v = kec(tahap) * 100;
-      if (tahap >= 8) v *= 1 + 0.45 * Math.sin(t / 170);            // kecepatan berdenyut
-      pos += arah * v * dt;
-      if (pos >= 100) { pos = 100; arah = -1; } if (pos <= 0) { pos = 0; arah = 1; }
-      if (tahap >= 5 && Math.random() < 0.004 * tahap) arah *= -1;    // arah berbalik tiba-tiba
-      if (tahap >= 6) { zona += zonaArah * (8 + tahap * 3) * dt; if (zona < 2 || zona > 98 - lebar(tahap)) zonaArah *= -1; }
-      gambar(); raf = requestAnimationFrame(loop);
-    };
-    btn.addEventListener('pointerdown', e => {
-      e.preventDefault(); if (kunci) return;
-      if (!jalan) { jalan = true; tahap = 0; percobaan++; aturTahap(); btn.textContent = '✋ STOP'; $a('spMsg').textContent = 'Percobaan ke-' + percobaan; t0 = 0; raf = requestAnimationFrame(loop); return; }
-      const z1 = zona, z2 = zona + lebar(tahap), kena = pos >= z1 && pos <= z2;
-      if (!kena) {
-        cancelAnimationFrame(raf); jalan = false; btn.textContent = 'Ulang dari tahap 1';
-        bar.classList.remove('salah'); void bar.offsetWidth; bar.classList.add('salah');
-        $a('spMsg').textContent = '😵 Meleset di tahap ' + (tahap + 1) + '. Ulang dari awal!'; tahapInfo(); return;
-      }
-      tahap++; sEl.classList.remove('pas'); void sEl.offsetWidth; sEl.classList.add('pas');
-      if (tahap < TAHAP) { aturTahap(); $a('spMsg').textContent = '✨ Tahap ' + tahap + ' sempurna! Lanjut tahap ' + (tahap + 1); return; }
-      cancelAnimationFrame(raf); jalan = false; tahapInfo(); btn.textContent = 'Racik lagi';
-      if (!sesi) { $a('spMsg').textContent = '🏆 12 tahap sempurna! (latihan) Mulai sesi dengan nomor HP PO untuk mengumpulkan poin.'; catat(g.id, 12); return; }
-      if (Date.now() - sesi.mulaiLokal < SESI_MS) { $a('spMsg').textContent = '🏆 Sempurna! Tapi sesi belum 2 jam, jadi belum bisa jadi poin. Ulangi lagi setelah waktunya habis.'; return; }
-      kunci = true; $a('spMsg').textContent = 'Mengklaim poin…';
+
+    // ---------- alur ----------
+    function menu() { if (bersihBabak) { bersihBabak(); bersihBabak = null; } P().innerHTML = ''; P().appendChild(menuEl); }
+    const menuEl = P().firstChild;
+    function mulai(m, i) { mode = m; idx = i; M(''); jalankan(); }
+    function jalankan() {
+      if (bersihBabak) { bersihBabak(); bersihBabak = null; }
+      const b = BABAK[idx]; prog(idx, mode === 'penuh' ? idx : 0);
+      P().innerHTML = '<div class="ts-judul">Babak ' + (idx + 1) + '/8 · ' + b.k + ' ' + b.n + (mode === 'latih' ? ' <small>(latihan)</small>' : '') + '</div><div class="ts-isi" id="tsIsi"></div>';
+      let beres = false;
+      const selesai = (lolos, alasan) => {
+        if (beres) return; beres = true;
+        if (bersihBabak) { bersihBabak(); bersihBabak = null; }
+        if (!lolos) { goyang($a('tsPanggung'), 'tekan'); M('😵 ' + (alasan || 'Gagal') + ' — ' + (mode === 'penuh' ? 'ulang dari Babak 1.' : 'coba lagi.')); prog(-1, 0); return setTimeout(menu, 1600); }
+        if (mode === 'latih') { M('✅ Lolos babak ' + (idx + 1) + ' (latihan)!'); return setTimeout(menu, 1400); }
+        idx++;
+        if (idx < BABAK.length) { M('✅ Babak ' + idx + ' lolos! Lanjut…'); return setTimeout(jalankan, 900); }
+        prog(-1, 8); tuntas();
+      };
+      if (window.__tsLewati) return setTimeout(() => selesai(true), 30);
+      bersihBabak = b.run($a('tsIsi'), selesai) || null;
+    }
+    function tuntas() {
+      menu();
+      if (!sesi) { M('🏆 8 babak tuntas! (tanpa sesi) Mulai sesi dengan nomor HP PO untuk mengumpulkan poin.'); catat(g.id, 0); return; }
+      if (Date.now() - sesi.mulaiLokal < SESI_MS) { M('🏆 Tuntas! Tapi sesi belum 2 jam, jadi belum jadi poin. Ulangi setelah waktunya habis.'); return; }
+      kunci = true; M('Mengklaim poin…');
       google.script.run.withSuccessHandler(r => {
         kunci = false; sesi = { id: r.sesi.id, mulaiLokal: Date.now() - (r.sesi.now - r.sesi.start) }; tampilSesi();
-        $a('spMsg').textContent = '🎉 +1 poin! Total poinmu minggu ini: ' + r.poinku + '. Sesi 2 jam berikutnya sudah dimulai.';
+        M('🎉 +1 poin! Total poinmu minggu ini: ' + r.poinku + '. Sesi 2 jam berikutnya sudah dimulai.');
         catat(g.id, r.poinku); if (window.gambarPapanSWL) gambarPapanSWL(r.papan);
-      }).withFailureHandler(e => { kunci = false; $a('spMsg').textContent = e.message; }).klaimPoin(telp, sesi.id);
-    });
-    tahapInfo(); aturTahap(); gambar();
-    return () => { cancelAnimationFrame(raf); clearInterval(tikTimer); };
+      }).withFailureHandler(e => { kunci = false; M(e.message); }).klaimPoin(telp, sesi.id);
+    }
+    function timerP(box, detik, habis) { // timer dengan penalti
+      const t = h('div', { className: 'ts-timer' }, '<i></i><span></span>'); box.prepend(t);
+      let akhir = Date.now() + detik * 1000, id = 0;
+      const tik = () => { const s = (akhir - Date.now()) / 1000; t.querySelector('i').style.width = Math.max(0, s / detik * 100) + '%'; t.querySelector('span').textContent = Math.max(0, Math.ceil(s)) + ' dtk'; if (s <= 0) { clearInterval(id); habis(); } };
+      id = setInterval(tik, 200); tik();
+      return { stop: () => clearInterval(id), kurang: d => { akhir -= d * 1000; tik(); } };
+    }
+
+    // ---------- Babak 1: Sudoku 6x6 ----------
+    function bSudoku(box, selesai) {
+      const pola = (r, c) => (3 * (r % 2) + Math.floor(r / 2) + c) % 6;
+      let baris = [0, 1, 2, 3, 4, 5], kolom = [0, 1, 2, 3, 4, 5];
+      const band = kocok([0, 1, 2]); baris = [].concat(...band.map(b => kocok([b * 2, b * 2 + 1])));
+      const tumpuk = kocok([0, 1]); kolom = [].concat(...tumpuk.map(s => kocok([s * 3, s * 3 + 1, s * 3 + 2])));
+      const sim = kocok([0, 1, 2, 3, 4, 5]);
+      const sol = baris.map(r => kolom.map(c => sim[pola(r, c)]));
+      const isi = sol.map(r => r.slice()), kosong = kocok([...Array(36).keys()]).slice(0, 20);
+      kosong.forEach(i => isi[Math.floor(i / 6)][i % 6] = -1);
+      let pilih = -1;
+      box.insertAdjacentHTML('beforeend', '<p class="ts-ket">Isi kotak kosong: tiap baris, kolom & blok (2×3) berisi 6 bahan berbeda.</p><div class="ts-sdk" id="sdk"></div><div class="ts-palet" id="pal"></div>');
+      const tm = timerP(box, 180, () => selesai(false, 'Waktu Sudoku habis'));
+      const gambar = () => {
+        $a('sdk').innerHTML = isi.map((r, ri) => r.map((v, ci) => {
+          const i = ri * 6 + ci, tetap = !kosong.includes(i);
+          return '<button type="button" data-i="' + i + '" class="' + (tetap ? 'tetap' : '') + (pilih === i ? ' pilih' : '') + (ci === 2 ? ' kanan' : '') + (ri % 2 === 1 && ri < 5 ? ' bawah' : '') + '">' + (v >= 0 ? BAHAN[v] : '') + '</button>';
+        }).join('')).join('');
+        $a('sdk').querySelectorAll('button:not(.tetap)').forEach(b => b.onclick = () => { pilih = +b.dataset.i; gambar(); });
+      };
+      $a('pal').innerHTML = BAHAN.map((e, v) => '<button type="button" data-v="' + v + '">' + e + '</button>').join('') + '<button type="button" data-v="-1">⌫</button>';
+      $a('pal').querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (pilih < 0) return; isi[Math.floor(pilih / 6)][pilih % 6] = +b.dataset.v; gambar();
+        if (isi.every(r => r.every(v => v >= 0))) {
+          const ok = a => new Set(a).size === 6, cols = [0, 1, 2, 3, 4, 5].map(c => isi.map(r => r[c])), blok = [];
+          for (let br = 0; br < 3; br++) for (let bc = 0; bc < 2; bc++) { const x = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) x.push(isi[br * 2 + r][bc * 3 + c]); blok.push(x); }
+          if (isi.every(ok) && cols.every(ok) && blok.every(ok)) { tm.stop(); selesai(true); } else M('Masih ada yang kembar, periksa lagi!');
+        }
+      });
+      gambar();
+      return () => tm.stop();
+    }
+
+    // ---------- Babak 2: Hitung Kasir ----------
+    function soalKasir() {
+      const s = acakI(5), u = acakI(5) + (s ? 0 : 1), nk = acakI(s + u + 1);
+      const vc = [null, null, 'FREE', '50', '25'][acakI(5)];
+      let total = (s + u) * HARGA; if (vc === 'FREE') total -= HARGA; if (vc === '50') total -= HARGA / 2; if (vc === '25') total -= HARGA / 4;
+      const teks = (s ? s + ' Santan' : '') + (s && u ? ' + ' : '') + (u ? u + ' Susu' : '') + (nk ? ', tambah nangka ' + nk + ' gelas (gratis)' : '') +
+        (vc === 'FREE' ? ', voucher gratis 1 produk' : vc ? ', voucher diskon ' + vc + '% untuk 1 produk' : '');
+      return { teks: teks, total: total };
+    }
+    function bKasir(box, selesai) {
+      let no = 0, q = null, tm = null;
+      box.insertAdjacentHTML('beforeend', '<p class="ts-ket">Harga 1 gelas ' + rp(HARGA) + '. Hitung total bayar tanpa kalkulator. 5 soal, 20 detik/soal.</p><div class="ts-soal" id="ksSoal"></div><div class="ks-row"><input id="ksIn" inputmode="numeric" placeholder="contoh: 33000"><button type="button" class="arc-btn" id="ksOk">Jawab</button></div>');
+      const baru = () => {
+        if (tm) tm.stop(); if (no >= 5) return selesai(true);
+        q = soalKasir(); no++; $a('ksSoal').innerHTML = '<b>Soal ' + no + '/5</b><br>' + q.teks; $a('ksIn').value = ''; $a('ksIn').focus();
+        const lama = box.querySelector('.ts-timer'); if (lama) lama.remove();
+        tm = timerP(box, 20, () => selesai(false, 'Waktu soal kasir habis'));
+      };
+      const jawab = () => {
+        const v = String($a('ksIn').value).toLowerCase().replace(/rp|\s|\./g, '').replace(/rb$/, '000').replace(/k$/, '000');
+        if (parseInt(v, 10) === q.total) baru(); else { tm.stop(); selesai(false, 'Jawaban salah (benar: ' + rp(q.total) + ')'); }
+      };
+      $a('ksOk').onclick = jawab; $a('ksIn').onkeydown = e => { if (e.key === 'Enter') jawab(); };
+      baru();
+      return () => tm && tm.stop();
+    }
+
+    // ---------- Babak 3: Logika Antrean ----------
+    function bAntre(box, selesai) {
+      const perm = a => a.length <= 1 ? [a] : [].concat(...a.map((x, i) => perm(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x].concat(p))));
+      const semua = perm(NAMA), jawab = kocok(NAMA), pesan = NAMA.reduce((o, n) => (o[n] = Math.random() < .5 ? 'Santan' : 'Susu', o), {});
+      const pos = (urut, n) => urut.indexOf(n);
+      const buat = () => {
+        const a = jawab[acakI(5)], b = NAMA.filter(x => x !== a)[acakI(4)], t = acakI(6);
+        if (t === 0) return pos(jawab, a) < pos(jawab, b) ? { s: a + ' berdiri di depan ' + b, f: u => pos(u, a) < pos(u, b) } : null;
+        if (t === 1) return pos(jawab, a) === pos(jawab, b) + 1 ? { s: a + ' tepat di belakang ' + b, f: u => pos(u, a) === pos(u, b) + 1 } : null;
+        if (t === 2) return pos(jawab, a) !== 0 ? { s: a + ' bukan paling depan', f: u => pos(u, a) !== 0 } : null;
+        if (t === 3) return pos(jawab, a) !== 4 ? { s: a + ' bukan paling belakang', f: u => pos(u, a) !== 4 } : null;
+        if (t === 4) return Math.abs(pos(jawab, a) - pos(jawab, b)) > 1 ? { s: a + ' dan ' + b + ' tidak bersebelahan', f: u => Math.abs(pos(u, a) - pos(u, b)) > 1 } : null;
+        const p = pos(jawab, a); if (p > 0 && pesan[jawab[p - 1]] !== pesan[a]) return { s: 'Orang tepat di depan ' + a + ' memesan ' + pesan[jawab[p - 1]], f: u => pos(u, a) > 0 && pesan[u[pos(u, a) - 1]] === pesan[jawab[p - 1]] };
+        return null;
+      };
+      let petunjuk = [], cocok = semua;
+      while (cocok.length > 1 && petunjuk.length < 12) { const c = buat(); if (!c || petunjuk.some(x => x.s === c.s)) continue; const sisa = cocok.filter(c.f); if (sisa.length < cocok.length) { petunjuk.push(c); cocok = sisa; } }
+      if (cocok.length !== 1) return bAntre(box, selesai);
+      let urut = [];
+      box.insertAdjacentHTML('beforeend', '<p class="ts-ket">Susun antrean dari <b>depan ke belakang</b> sesuai semua petunjuk.</p><ul class="ts-petunjuk">' +
+        petunjuk.map(p => '<li>' + p.s + '</li>').join('') + '<li class="pesan">Pesanan: ' + NAMA.map(n => n + ' = ' + pesan[n]).join(' · ') + '</li></ul><div class="ts-slot" id="atSlot"></div><div class="ts-palet nama" id="atNama"></div><button type="button" class="arc-btn b2" id="atUlang">Ulang susunan</button>');
+      const tm = timerP(box, 150, () => selesai(false, 'Waktu menyusun antrean habis'));
+      const gambar = () => {
+        $a('atSlot').innerHTML = [0, 1, 2, 3, 4].map(i => '<span>' + (i + 1) + '. ' + (urut[i] || '…') + '</span>').join('');
+        $a('atNama').innerHTML = NAMA.filter(n => !urut.includes(n)).map(n => '<button type="button">' + n + '</button>').join('');
+        $a('atNama').querySelectorAll('button').forEach(b => b.onclick = () => {
+          urut.push(b.textContent); gambar();
+          if (urut.length === 5) { tm.stop(); urut.join() === jawab.join() ? selesai(true) : selesai(false, 'Urutan salah (benar: ' + jawab.join(' → ') + ')'); }
+        });
+      };
+      $a('atUlang').onclick = () => { urut = []; gambar(); };
+      gambar();
+      return () => tm.stop();
+    }
+
+    // ---------- Babak 4: Ingat Resep ----------
+    function bIngat(box, selesai) {
+      const pjg = [8, 9, 10]; let ronde = 0, seq = [], masuk = [], to = 0;
+      box.insertAdjacentHTML('beforeend', '<p class="ts-ket">Hafalkan urutan bahan, lalu ulangi tepat. 3 ronde (8, 9, 10 bahan).</p><div class="ts-seq" id="igSeq"></div><div class="ts-palet" id="igPal"></div>');
+      const pal = $a('igPal');
+      const mulaiRonde = () => {
+        seq = [...Array(pjg[ronde])].map(() => acakI(6)); masuk = [];
+        pal.classList.add('mati'); $a('igSeq').innerHTML = '<b>Ronde ' + (ronde + 1) + '/3 · hafalkan!</b><div>' + seq.map(v => BAHAN[v]).join(' ') + '</div>';
+        to = setTimeout(() => { $a('igSeq').innerHTML = '<b>Ronde ' + (ronde + 1) + '/3 · ulangi urutannya</b><div class="kosong">' + '▢ '.repeat(seq.length) + '</div>'; pal.classList.remove('mati'); }, 4000 + ronde * 500);
+      };
+      pal.innerHTML = BAHAN.map((e, v) => '<button type="button" data-v="' + v + '">' + e + '</button>').join('');
+      pal.querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (pal.classList.contains('mati')) return;
+        const v = +b.dataset.v; masuk.push(v);
+        $a('igSeq').querySelector('div').textContent = masuk.map(x => BAHAN[x]).join(' ') + ' ' + '▢ '.repeat(seq.length - masuk.length);
+        if (v !== seq[masuk.length - 1]) return selesai(false, 'Urutan resep salah');
+        if (masuk.length === seq.length) { ronde++; if (ronde >= 3) return selesai(true); mulaiRonde(); }
+      });
+      mulaiRonde();
+      return () => clearTimeout(to);
+    }
+
+    // ---------- Babak 5: Cari yang Beda ----------
+    function bBeda(box, selesai) {
+      const lv = [[4, 22], [5, 16], [6, 12], [6, 9], [7, 7], [8, 5]]; let i = 0;
+      box.insertAdjacentHTML('beforeend', '<p class="ts-ket">Ketuk satu gelas yang warnanya berbeda. 6 level, salah ketuk −8 detik.</p><div class="ts-beda" id="bdG"></div>');
+      const tm = timerP(box, 75, () => selesai(false, 'Waktu mencari habis'));
+      const level = () => {
+        if (i >= lv.length) { tm.stop(); return selesai(true); }
+        const [n, d] = lv[i], hue = acakI(360), beda = acakI(n * n), G = $a('bdG');
+        G.style.gridTemplateColumns = 'repeat(' + n + ',1fr)';
+        G.innerHTML = [...Array(n * n)].map((_, k) => '<button type="button" data-k="' + k + '" style="background:hsl(' + hue + ',60%,' + (k === beda ? 55 + d : 55) + '%)"></button>').join('');
+        G.querySelectorAll('button').forEach(b => b.onclick = () => { if (+b.dataset.k === beda) { i++; level(); } else { tm.kurang(8); goyang(b, 'tekan'); } });
+      };
+      level();
+      return () => tm.stop();
+    }
+
+    // ---------- Babak 6: Tuang Presisi ----------
+    function bTuang(box, selesai) {
+      const tol = [6, 5, 4, 3.5, 3]; let gelas = 0, isi = 0, target = 0, tuang = false, raf = 0, t0 = 0;
+      box.insertAdjacentHTML('beforeend', '<p class="ts-ket">Tahan tombol untuk menuang, lepas tepat di garis takaran. 5 gelas, toleransi makin kecil.</p><div class="ts-gelas"><div class="ts-cair" id="tgCair"></div><div class="ts-garis" id="tgGaris"></div></div><div class="ts-ket" id="tgInfo"></div><button type="button" class="arc-btn sp-stop" id="tgBtn">Tahan untuk menuang</button>');
+      const btn = $a('tgBtn');
+      const set = () => { isi = 0; target = 35 + Math.random() * 50; $a('tgGaris').style.bottom = target + '%'; $a('tgCair').style.height = '0%'; $a('tgInfo').textContent = 'Gelas ' + (gelas + 1) + '/5 · toleransi ±' + tol[gelas] + '%'; };
+      const loop = t => { const dt = Math.min(50, t - (t0 || t)) / 1000; t0 = t; isi += (28 + gelas * 4) * dt; $a('tgCair').style.height = Math.min(100, isi) + '%'; if (isi >= 100) { tuang = false; return selesai(false, 'Dawet tumpah!'); } raf = requestAnimationFrame(loop); };
+      const tekan = e => { e.preventDefault(); if (tuang) return; tuang = true; t0 = 0; raf = requestAnimationFrame(loop); };
+      const lepas = e => {
+        if (!tuang) return; e.preventDefault(); tuang = false; cancelAnimationFrame(raf);
+        if (Math.abs(isi - target) <= tol[gelas]) { gelas++; if (gelas >= 5) return selesai(true); M('👌 Pas! (selisih ' + Math.abs(isi - target).toFixed(1) + '%)'); set(); }
+        else selesai(false, 'Takaran meleset ' + Math.abs(isi - target).toFixed(1) + '%');
+      };
+      btn.addEventListener('pointerdown', tekan); btn.addEventListener('pointerup', lepas); btn.addEventListener('pointerleave', lepas); btn.addEventListener('pointercancel', lepas);
+      set();
+      return () => cancelAnimationFrame(raf);
+    }
+
+    // ---------- Babak 7: Pertahankan Tenaga ----------
+    function meteran(box, label) {
+      box.insertAdjacentHTML('beforeend', '<div class="ts-tenaga"><i id="tnBar"></i><span class="zona"></span></div><button type="button" class="ts-pukul" id="tnBtn">💪 ' + label + '</button>');
+      return { bar: $a('tnBar'), btn: $a('tnBtn') };
+    }
+    function bTenaga(box, selesai) {
+      const DUR = 40; let tenaga = 70, raf = 0, t0 = 0, mulaiT = 0;
+      box.insertAdjacentHTML('beforeend', '<p class="ts-ket">Ketuk terus supaya tenaga tetap di atas garis merah selama ' + DUR + ' detik. Makin lama makin cepat turun!</p><div class="ts-ket" id="tnInfo">Ketuk untuk mulai</div>');
+      const m = meteran(box, 'KETUK!');
+      const loop = t => {
+        const dt = Math.min(50, t - (t0 || t)) / 1000; t0 = t; const lalu = (t - mulaiT) / 1000;
+        tenaga -= (22 + lalu * 0.9) * dt; m.bar.style.height = Math.max(0, Math.min(100, tenaga)) + '%'; m.bar.classList.toggle('bahaya', tenaga < 45);
+        $a('tnInfo').textContent = 'Bertahan: ' + Math.max(0, DUR - lalu).toFixed(1) + ' dtk';
+        if (tenaga < 30) return selesai(false, 'Tenaga habis');
+        if (lalu >= DUR) return selesai(true);
+        raf = requestAnimationFrame(loop);
+      };
+      m.btn.addEventListener('pointerdown', e => { e.preventDefault(); if (!mulaiT) { mulaiT = performance.now(); raf = requestAnimationFrame(loop); } tenaga = Math.min(100, tenaga + 7); });
+      m.bar.style.height = tenaga + '%';
+      return () => cancelAnimationFrame(raf);
+    }
+
+    // ---------- Babak 8: Final Kombo ----------
+    function bKombo(box, selesai) {
+      const DUR = 45; let tenaga = 70, raf = 0, t0 = 0, mulaiT = 0, tugasAkhir = 0, tugasN = 0, aktifTugas = false;
+      box.insertAdjacentHTML('beforeend', '<p class="ts-ket">Jaga tenaga (ketuk 💪) <b>sambil</b> menyelesaikan tugas yang muncul tiap beberapa detik. ' + DUR + ' detik.</p><div class="ts-ket" id="kbInfo">Ketuk 💪 untuk mulai</div><div class="ts-tugas" id="kbTugas"></div>');
+      const m = meteran(box, 'TENAGA');
+      const tugasBaru = () => {
+        aktifTugas = true; tugasN++; tugasAkhir = performance.now() + 6000; const T = $a('kbTugas');
+        if (tugasN % 2) {
+          const s = 1 + acakI(3), u = acakI(3), benar = (s + u) * HARGA, pil = kocok([benar, benar + HARGA, benar - HARGA / 2]);
+          T.innerHTML = '<b>Kasir:</b> ' + s + ' Santan + ' + u + ' Susu = ?<div class="ts-pil">' + pil.map(v => '<button type="button" data-v="' + v + '">' + rp(v) + '</button>').join('') + '</div>';
+          T.querySelectorAll('button').forEach(b => b.onclick = () => +b.dataset.v === benar ? (aktifTugas = false, T.innerHTML = '✅') : selesai(false, 'Jawaban kasir salah'));
+        } else {
+          const hue = acakI(360), beda = acakI(9);
+          T.innerHTML = '<b>Cari yang beda:</b><div class="ts-beda kecil" style="grid-template-columns:repeat(3,1fr)">' + [...Array(9)].map((_, k) => '<button type="button" data-k="' + k + '" style="background:hsl(' + hue + ',60%,' + (k === beda ? 70 : 55) + '%)"></button>').join('') + '</div>';
+          T.querySelectorAll('button').forEach(b => b.onclick = () => +b.dataset.k === beda ? (aktifTugas = false, T.innerHTML = '✅') : selesai(false, 'Salah pilih gelas'));
+        }
+      };
+      const loop = t => {
+        const dt = Math.min(50, t - (t0 || t)) / 1000; t0 = t; const lalu = (t - mulaiT) / 1000;
+        tenaga -= (20 + lalu * 0.6) * dt; m.bar.style.height = Math.max(0, Math.min(100, tenaga)) + '%'; m.bar.classList.toggle('bahaya', tenaga < 45);
+        $a('kbInfo').textContent = 'Sisa ' + Math.max(0, DUR - lalu).toFixed(1) + ' dtk' + (aktifTugas ? ' · tugas: ' + Math.max(0, (tugasAkhir - t) / 1000).toFixed(1) + ' dtk' : '');
+        if (tenaga < 30) return selesai(false, 'Tenaga habis');
+        if (aktifTugas && t > tugasAkhir) return selesai(false, 'Tugas tidak selesai tepat waktu');
+        if (!aktifTugas && lalu < DUR - 4 && Math.floor(lalu / 6.5) >= tugasN) tugasBaru();
+        if (lalu >= DUR && !aktifTugas) return selesai(true);
+        raf = requestAnimationFrame(loop);
+      };
+      m.btn.addEventListener('pointerdown', e => { e.preventDefault(); if (!mulaiT) { mulaiT = performance.now(); raf = requestAnimationFrame(loop); } tenaga = Math.min(100, tenaga + 6); });
+      m.bar.style.height = tenaga + '%';
+      return () => cancelAnimationFrame(raf);
+    }
+
+    return () => { if (bersihBabak) bersihBabak(); clearInterval(tikSesi); };
   }
 
   function tebakAngka(el, g) {
@@ -1463,7 +1732,7 @@ body.lembar-buka .fab-game{display:none}
   const papan = document.createElement('div');
   papan.className = 'papan'; papan.id = 'papan';
   papan.innerHTML = '<div class="papan-hd"><span class="piala">🏆</span><div><b>Juara Minggu Ini</b><small id="pGame">Memuat…</small></div></div>' +
-    '<p class="papan-hadiah">🎁 Hadiah juara: <b>' + (CFG.hadiah || '1 gelas gratis') + '</b><br><small>Game <b>Racik Sempurna</b> bisa dimainkan kapan saja. Poin dikumpulkan dengan nomor HP saat pre-order, maksimal 1 poin tiap 2 jam. Juara 1–3 diumumkan tiap Senin 10.00 WIB.</small></p>' +
+    '<p class="papan-hadiah">🎁 Hadiah juara: <b>' + (CFG.hadiah || '1 gelas gratis') + '</b><br><small>Game <b>Tantangan Siwalan</b> bisa dimainkan kapan saja. Poin dikumpulkan dengan nomor HP saat pre-order, maksimal 1 poin tiap 2 jam. Juara 1–3 diumumkan tiap Senin 10.00 WIB.</small></p>' +
     '<ol id="pList"><li class="kosong">Memuat papan skor…</li></ol><button type="button" class="arc-btn" id="pMain">🎮 Main sekarang</button>';
   arc.querySelector('.arc-thx').after(papan);
   let info = null;
@@ -1503,7 +1772,7 @@ body.lembar-buka .fab-game{display:none}
     }).withFailureHandler(e => { btn.disabled = false; btn.textContent = 'Pakai'; msg.className = 'vc-msg err'; msg.textContent = e.message; }).cekVoucher(kode, telp);
   };
   $('telp').addEventListener('input', () => { if (VCR) { lepas(); msg.className = 'vc-msg err'; msg.textContent = 'Nomor HP berubah, pasang ulang kode voucher.'; } });
-  $('vcGame').onclick = e => { e.preventDefault(); const f = document.getElementById('fabGame'); if (f) f.click(); setTimeout(() => SiwalanArcade.main('sempurna'), 400); };
+  $('vcGame').onclick = e => { e.preventDefault(); const f = document.getElementById('fabGame'); if (f) f.click(); setTimeout(() => SiwalanArcade.main('tantangan'), 400); };
 })();
 </script>
 </body>
