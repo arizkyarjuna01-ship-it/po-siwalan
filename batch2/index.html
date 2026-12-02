@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html>
-<head><title>PO Es Dawet Siwalan</title>
+<head><title>[TES] PO Batch 2 Siwalan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FDF4E3">
 <meta property="og:title" content="PO Es Dawet Siwalan">
@@ -20,7 +20,7 @@
     return fetch(url, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { clearTimeout(t); return r.json(); }, function (e) { clearTimeout(t); throw e; });
   }
-  var EXEC = "https://script.google.com/macros/s/AKfycbxpz6CvxRzqv8N94-SxqjSx168--vg5AMCBqFM3bF1vAX4By4BDG-Zt9MFBWJyQTVla/exec";
+  var EXEC = "https://script.google.com/macros/s/AKfycbztHxDcFgl6JwZDojjT1DnJVcZQ86MUKlzk0onqeTgTEWGl7jUodVQSM9QR-JpHocx3EQ/exec";
   // Pengganti google.script.run: memanggil Apps Script lewat fetch (tanpa cookie, jadi aman dari bug multi-akun Google)
   function runner(ok, gagal) {
     return new Proxy({}, { get: function (_, nama) {
@@ -61,6 +61,14 @@
   muatPO();
 })();
 </script>
+
+
+
+
+
+
+
+
 
 
 
@@ -417,7 +425,7 @@ input,select,.seg button,.info,.var img,.up,.btn,.gs-alamat button,.qr,.nk,.kont
       <label for="vcIn">🎟 Kode voucher <small>(opsional)</small></label>
       <div class="vc-row"><input id="vcIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="SWL-XXXX-XXXXX"><button type="button" id="vcPakai">Pakai</button></div>
       <div class="vc-msg" id="vcMsg"></div>
-      <button type="button" class="vc-info-btn" id="vcInfoBtn">ℹ️ Cara dapat kode voucher &amp; aturan game</button>
+      <button type="button" class="vc-info-btn" id="vcInfoBtn">ℹ️ Cara dapat voucher gratis &amp; aturan game</button>
     </div>
     <div class="qr">
       <div class="qr-h"><span>QRIS</span><small>SIPORA, Minuman</small></div>
@@ -667,15 +675,18 @@ $('kirim').onclick = async () => {
   if (!v('nama')) return err('Isi nama kamu dulu.');
   if (!/^[0-9+ \-]{9,16}$/.test(v('telp'))) return err('Nomor telepon belum valid.');
   if (cara === 'Diantar' && (!v('lantai') || !v('ruangan') || !v('jam'))) return err('Lengkapi lantai, ruangan, dan deskripsi tempat.');
-  if (!hitung()) return err('Pilih minimal 1 gelas.');
+  const tot = hitung();
+  if (!(+$('santan').value + +$('susu').value)) return err('Pilih minimal 1 gelas.');
+  if (CFG.klaim && !VCR) return err('Saat ini PO hanya untuk klaim voucher pemenang. Pasang kode voucher kamu dulu ya.');
+  if (CFG.klaim && (+$('santan').value + +$('susu').value) !== 1) return err('Mode klaim voucher: pilih 1 gelas saja ya.');
   if (!v('promotor')) return err('Pilih siapa yang mengajak kamu.');
   if (!$('setujuWa').checked) return err('Centang persetujuan dihubungi lewat WhatsApp dulu ya.');
   const f = $('bukti').files[0];
-  if (!f) return err('Upload bukti pembayaran dulu.');
+  if (!f && tot > 0) return err('Upload bukti pembayaran dulu.');
   $('err').textContent = '';
   $('kirim').disabled = true; $('kirim').textContent = 'Mengirim…';
   try {
-    const file = await kecilkan(f);
+    const file = f && tot > 0 ? await kecilkan(f) : { data: '', type: '' };
     google.script.run
       .withSuccessHandler(r => {
         $('f').classList.add('hide'); $('bar').classList.add('hide'); $('done').classList.remove('hide');
@@ -988,7 +999,7 @@ body.lembar-buka .fab-game{display:none}
       ? 'Sebagai ucapan terima kasih dari Tim Siwalan, <b>15 game</b> sudah terbuka buat kamu. Dari yang santai sampai yang bikin mikir. Skor terbaik tersimpan di HP-mu!'
       : 'Coba <b>5 game gratis</b> di bawah ini! 🔒 10 game lainnya terbuka otomatis setelah kamu <b>pre-order</b>, sebagai ucapan terima kasih dari Tim Siwalan.';
     GAMES.forEach(x => {
-      if (x.hadiah && !(window.CFG_ARC && CFG_ARC.fitur)) return;
+      if (x.hadiah && (!(window.CFG_ARC && CFG_ARC.fitur) || (CFG_ARC.misteri && CFG_ARC.misteri.aktif))) return;
       const b = ambil(x.id), kunci = !semua && !x.gratis;
       const t = h('button', { type: 'button', className: 'arc-t' + (kunci ? ' kunci' : '') + (x.hadiah ? ' hadiah' : '') },
         `${kunci ? '<span class="gembok">🔒</span>' : (x.gratis && !semua ? '<span class="gratis">GRATIS</span>' : '')}<span class="e">${x.e}</span><b>${x.n}</b><small>${kunci ? 'Terbuka setelah pre-order' : x.d}</small><span class="lv l${x.lv}">${LV[x.lv]}</span><span class="best">${b != null && !kunci ? '🏆 ' + b + x.satuan : ''}</span>`);
@@ -1780,31 +1791,30 @@ body.lembar-buka .fab-game{display:none}
 
 <div class="info-m hide" id="infoVc" role="dialog" aria-modal="true" aria-labelledby="infoJudul">
   <div class="info-box">
-    <div class="info-hd"><b id="infoJudul">🎟 Kode Voucher &amp; Game Berhadiah</b><button type="button" id="infoX" aria-label="Tutup">✕</button></div>
+    <div class="info-hd"><b id="infoJudul">🎟 Game Berhadiah &amp; Kode Voucher</b><button type="button" id="infoX" aria-label="Tutup">✕</button></div>
     <div class="info-isi">
-      <h4>🏆 Hadiah juara mingguan</h4>
-      <table><tr><td>🥇 Juara 1</td><td><b>Gratis 1 produk</b></td></tr><tr><td>🥈 Juara 2</td><td><b>Diskon 50%</b> untuk 1 produk</td></tr><tr><td>🥉 Juara 3</td><td><b>Diskon 25%</b> untuk 1 produk</td></tr></table>
-      <h4>🎮 Cara dapat kode</h4>
+      <h4>🏆 Hadiah</h4>
+      <p><b>Top 5</b> skor total game <b>🔎 Misteri Resep Mama Siwalan</b> masing-masing dapat <b>1 Es Dawet Siwalan GRATIS</b>.</p>
+      <h4>🎮 Cara ikut</h4>
       <ol>
-        <li>Main <b>🏅 Tantangan Siwalan</b> lewat tombol 🎮 Game (bisa kapan saja).</li>
-        <li>Isi <b>nama &amp; nomor HP (WhatsApp aktif)</b>, lalu tekan <b>Mulai sesi</b>.</li>
-        <li>Setelah sesi berjalan <b>2 jam</b>, lolos <b>8 babak berturut-turut</b> = <b>+1 poin</b>. Sesi 2 jam berikutnya langsung dimulai.</li>
-        <li>Poin terbanyak minggu itu (Senin–Minggu) jadi juara. Pemenang diumumkan <b>tiap Senin 10.00 WIB</b> dan kode dikirim lewat WhatsApp.</li>
+        <li>Tekan tombol <b>🔎 Misteri Resep Mama</b>, isi nama &amp; nomor HP (WhatsApp aktif). Semua orang boleh ikut, belum PO juga bisa.</li>
+        <li>4 episode, satu terbuka tiap hari: Jumat 🧠 Resep yang Hilang, Sabtu 🔍 Pasar Pagi, Minggu 💪 Dapur Panas, Senin ⚔️ Duel Final.</li>
+        <li>Skor <b>terbaik</b> tiap episode dijumlahkan. Episode yang sudah terbuka boleh diulang untuk memperbaiki skor.</li>
+        <li>Cari <b>🔑 kode rahasia</b> harian di poster, story, atau grup WhatsApp: bonus +150 per episode.</li>
       </ol>
-      <h4>📜 Aturan game</h4>
+      <h4>📅 Jadwal</h4>
       <ul>
-        <li>8 babak: 🧠 Sudoku, Hitung Kasir, Logika Antrean · 🔍 Ingat Resep, Cari yang Beda, Tuang Presisi · 💪 Pertahankan Tenaga, Final Kombo.</li>
-        <li>Gagal di satu babak = ulang dari Babak 1. Ada mode <b>latihan per babak</b> (tidak dapat poin).</li>
-        <li>Maksimal <b>1 poin tiap 2 jam</b> per nomor HP. Terbuka untuk <b>semua orang</b>, belum PO juga boleh ikut.</li>
+        <li>Game &amp; PO ditutup <b>Senin, 7 Des 23.59 WIB</b>.</li>
+        <li>Top 5 diumumkan <b>Selasa, 8 Des</b>, kode voucher dikirim lewat WhatsApp.</li>
       </ul>
-      <h4>🧾 Cara pakai kode</h4>
+      <h4>🧾 Cara klaim hadiah</h4>
       <ul>
-        <li>Isi <b>No. telepon pemenang</b> di bagian 1, ketik kode di kolom voucher, lalu tekan <b>Pakai</b>.</li>
-        <li>Kode berlaku <b>1 kali</b> dan hanya untuk nomor HP pemenang. Potongan berlaku untuk <b>1 produk</b>.</li>
-        <li>Potongan langsung mengurangi total bayar &amp; jumlah QRIS.</li>
+        <li>Selasa sampai <b>22.00 WIB</b> link PO dibuka khusus untuk klaim voucher. Lewat dari itu voucher <b>hangus</b>.</li>
+        <li>Isi data dengan <b>nomor HP pemenang</b>, pilih <b>1 gelas</b>, ketik kode di kolom voucher, tekan <b>Pakai</b>, lalu kirim (tidak perlu bukti bayar).</li>
+        <li>Pembagian PO hari <b>Rabu</b> di UC Walk depan SAIKI.</li>
       </ul>
     </div>
-    <button type="button" class="arc-btn info-main" id="infoMain">🏅 Main Tantangan Siwalan</button>
+    <button type="button" class="arc-btn info-main" id="infoMain">🔎 Main Misteri Resep Mama</button>
   </div>
 </div>
 <script type="text/plain" data-tunda>
@@ -1832,8 +1842,385 @@ body.lembar-buka .fab-game{display:none}
   $('vcInfoBtn').onclick = () => bukaInfo(true);
   document.getElementById('infoX').onclick = () => bukaInfo(false);
   info.addEventListener('click', e => { if (e.target === info) bukaInfo(false); });
-  document.getElementById('infoMain').onclick = () => { bukaInfo(false); const f = document.getElementById('fabGame'); if (f) f.click(); setTimeout(() => SiwalanArcade.main('tantangan'), 400); };
+  document.getElementById('infoMain').onclick = () => { bukaInfo(false); if (window.bukaMisteri) window.bukaMisteri(); };
 })();
 </script>
+<style>
+.ms{position:fixed;inset:0;z-index:400;background:#24130A;color:#FDF4E3;font-family:Poppins,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.ms.hide{display:none}
+.ms *{box-sizing:border-box}
+.ms-top{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:#3A2012;border-bottom:2px solid #E8961E}
+.ms-top b{flex:1;min-width:0;font-size:15px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-top button{flex:0 0 auto;font:inherit;font-weight:800;min-width:40px;height:40px;border:2px solid #E8961E;background:transparent;color:#FDF4E3;border-radius:10px;cursor:pointer;padding:0 10px}
+.ms-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 40px}
+.ms-wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.ms h2{margin:0;font-size:22px;line-height:1.2;color:#F7E3C3}
+.ms p{margin:0;line-height:1.5;font-size:14px}
+.ms small{opacity:.75;font-size:12px;line-height:1.4}
+.ms-hero{background:linear-gradient(160deg,#4A2816,#2C170C);border:2px solid #6B3A1E;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.ms-hero .k{font-size:11px;letter-spacing:2px;color:#E8961E;font-weight:800}
+.ms-card{background:#33190D;border:2px solid #5A3019;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ms-btn{font:inherit;font-weight:800;font-size:15px;min-height:46px;border:0;border-radius:12px;background:#E8961E;color:#24130A;cursor:pointer;padding:10px 16px;touch-action:manipulation}
+.ms-btn.sek{background:transparent;color:#FDF4E3;border:2px solid #6B3A1E}
+.ms-btn:disabled{opacity:.45;cursor:default}
+.ms-btn:active{transform:scale(.97)}
+.ms input{font:inherit;font-size:16px;width:100%;padding:11px 12px;border-radius:10px;border:2px solid #6B3A1E;background:#FDF4E3;color:#1B1B1B}
+.ms-row{display:flex;gap:8px}.ms-row>*{flex:1;min-width:0}
+.ms-err{color:#FFB4A8;font-size:13px;min-height:1em}
+.ms-eps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ms-ep{font:inherit;text-align:left;color:#FDF4E3;background:#33190D;border:2px solid #5A3019;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-height:118px}
+.ms-ep.on{border-color:#E8961E}
+.ms-ep.kunci{opacity:.55;cursor:default}
+.ms-ep .n{font-size:11px;font-weight:800;letter-spacing:1px;color:#E8961E}
+.ms-ep b{font-size:15px;line-height:1.25}
+.ms-ep .s{margin-top:auto;font-size:12px;font-weight:700;color:#F7E3C3}
+.ms-papan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ms-papan li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#2C170C;font-size:14px}
+.ms-papan li.top{background:#4A2816;border:1px solid #E8961E}
+.ms-papan li .no{width:24px;text-align:center;font-weight:800;color:#E8961E}
+.ms-papan li .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-papan li.aku{outline:2px solid #FDF4E3}
+.ms-dlg{display:flex;flex-direction:column;gap:10px}
+.ms-bub{background:#FDF4E3;color:#1B1B1B;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px;line-height:1.5;max-width:92%;animation:msIn .35s ease both}
+.ms-bub.aku{align-self:flex-end;background:#E8961E;border-radius:16px 16px 4px 16px}
+.ms-bub .sp{display:block;font-size:11px;font-weight:800;color:#6B3A1E;margin-bottom:2px}
+@keyframes msIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ms-hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;background:#33190D;border-radius:12px;padding:8px 12px}
+.ms-bar{height:10px;border-radius:99px;background:#2C170C;overflow:hidden}.ms-bar i{display:block;height:100%;background:#E8961E;transition:width .1s linear}
+.ms-slots{display:flex;gap:8px;justify-content:center}
+.ms-slot{width:56px;height:56px;border-radius:12px;border:2px dashed #E8961E;display:flex;align-items:center;justify-content:center;font-size:30px;background:#2C170C}
+.ms-pal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ms-pal button,.ms-dap button{font:inherit;font-size:13px;font-weight:700;color:#24130A;background:#FDF4E3;border:0;border-radius:12px;min-height:58px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation}
+.ms-pal button span,.ms-dap button span{font-size:24px;line-height:1}
+.ms-hist{display:flex;flex-direction:column;gap:6px}
+.ms-hist div{display:flex;align-items:center;justify-content:space-between;background:#2C170C;border-radius:10px;padding:6px 10px;font-size:22px}
+.ms-hist em{font-style:normal;font-size:14px;letter-spacing:2px;color:#F7E3C3}
+.ms-prod{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ms-prod button{font:inherit;text-align:left;background:#FDF4E3;color:#1B1B1B;border:3px solid transparent;border-radius:14px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:108px;touch-action:manipulation}
+.ms-prod button b{font-size:14px}.ms-prod button .h{margin-top:auto;font-weight:800;color:#6B3A1E}
+.ms-prod button.ok{border-color:#3FA34D}.ms-prod button.no{border-color:#D9443A}
+.ms-req{background:#FDF4E3;color:#1B1B1B;border-radius:14px;padding:12px;font-size:14px;line-height:1.5}
+.ms-req b{color:#6B3A1E}
+.ms-tiket{background:#FDF4E3;color:#1B1B1B;border-radius:14px;padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;min-height:64px}
+.ms-tiket span{font-size:28px;padding:4px 6px;border-radius:8px}
+.ms-tiket span.ok{background:#CDEBC9;opacity:.6}
+.ms-dap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ms-aduk{font:inherit;font-weight:900;font-size:22px;min-height:120px;border-radius:20px;border:4px solid #FDF4E3;background:#E8961E;color:#24130A;cursor:pointer;touch-action:manipulation}
+.ms-vs{display:flex;flex-direction:column;gap:8px;background:#33190D;border-radius:14px;padding:12px}
+.ms-vs .l{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.ms-vs .ms-bar.lw i{background:#F7E3C3}
+.ms-skor{font-size:56px;font-weight:900;color:#E8961E;line-height:1;text-align:center}
+.ms-goy{animation:msGoy .3s}
+@keyframes msGoy{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ms-fab{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;font:inherit;font-weight:800;font-size:14px;border:2px solid #E8961E;background:#24130A;color:#FDF4E3;border-radius:999px;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;gap:6px}
+.ms-fab.hide{display:none}
+.ms-fab.di-atas-bar{bottom:calc(96px + env(safe-area-inset-bottom))}
+body.lembar-buka .ms-fab{display:none}
+.ms-on #papan{display:none}
+.ms-klaim{background:#24130A;color:#FDF4E3;border:2px solid #E8961E;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:12px}
+.ms-tes{background:#D9443A;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}
+@media (max-width:360px){.ms-slot{width:48px;height:48px;font-size:26px}.ms h2{font-size:19px}.ms-eps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<button type="button" class="ms-fab hide" id="msFab">🔎 Misteri Resep Mama</button>
+<div class="ms hide" id="ms" role="dialog" aria-modal="true" aria-label="Misteri Resep Mama Siwalan">
+  <div class="ms-top"><button type="button" id="msBack" aria-label="Kembali">←</button><b id="msJudul">MISTERI RESEP MAMA</b><button type="button" id="msX" aria-label="Tutup game">✕</button></div>
+  <div class="ms-body"><div class="ms-wrap" id="msIsi"></div></div>
+</div>
+<script type="text/plain" data-tunda>
+(function () {
+  const C = (typeof CFG !== 'undefined' && CFG) || window.__CFG || {};
+  const M = C.misteri;
+  if (C.klaim && document.getElementById('f')) {
+    const w = new Date(C.klaimSampai + 7 * 3600e3);
+    document.getElementById('f').insertAdjacentHTML('afterbegin', '<div class="ms-klaim">🎟 <b>Mode klaim voucher pemenang.</b> PO hari ini hanya untuk Top 5 Misteri Resep Mama: isi data dengan nomor HP pemenang, pilih <b>1 gelas</b>, lalu pasang kode voucher. Berlaku sampai pukul <b>' + String(w.getUTCHours()).padStart(2, '0') + '.' + String(w.getUTCMinutes()).padStart(2, '0') + ' WIB</b>, setelah itu hangus.</div>');
+  }
+  if (!M || !M.aktif) return;
+  document.body.classList.add('ms-on');
+  const $ = id => document.getElementById(id);
+  const isi = $('msIsi'), ms = $('ms');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const run = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+  const acak = n => Math.floor(Math.random() * n);
+  const kocok = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = acak(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const tunggu = ms => new Promise(r => setTimeout(r, ms));
+  const getar = () => { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} };
+  let akun = null; try { akun = JSON.parse(localStorage.getItem('ms_akun') || 'null'); } catch (e) {}
+  let data = null, kembali = null, berhenti = null;
+
+  const EP = [
+    { n: 1, j: 'Resep yang Hilang', k: '🧠 Kepintaran', d: 'Bongkar 3 gembok lemari resep Mama.' },
+    { n: 2, j: 'Pasar Pagi', k: '🔍 Kecermatan', d: 'Belanja bahan asli, hindari jebakan.' },
+    { n: 3, j: 'Dapur Panas', k: '💪 Kekuatan', d: 'Layani pesanan yang makin cepat.' },
+    { n: 4, j: 'Duel Final', k: '⚔️ Duel', d: 'Adu racik lawan pemain lain.' }
+  ];
+  const CERITA = {
+    1: [['Mama', 'Nak, gawat! Buku resep dawet siwalan warisan Nenek hilang dari dapur. Besok pesanan Batch 2 mulai masuk!'], ['Kamu', 'Tenang Ma, aku bantu cari. Terakhir Mama taruh di mana?'], ['Mama', 'Di lemari tua bergembok tiga. Kodenya pakai bahan dawet, tapi Mama lupa urutannya. Petunjuk: ● bahan dan posisinya benar, ○ bahannya ada tapi posisinya salah.']],
+    2: [['Mama', 'Halaman pertama ketemu! Tapi bahan di dapur habis. Tolong belanja ke pasar pagi ya.'], ['Kamu', 'Siap, Ma. Ada yang perlu kuperhatikan?'], ['Mama', 'Pedagang nakal suka menjual barang palsu: namanya sedikit beda, ukurannya salah, sudah kedaluwarsa, atau harganya kemahalan. Pilih yang benar-benar sesuai catatan Mama, cepat sebelum pasar ramai!']],
+    3: [['Mama', 'Resep lengkap, bahan siap. Tapi... antrean pembeli sudah mengular!'], ['Kamu', 'Aku yang racik, Mama yang kasih kembalian!'], ['Mama', 'Ikuti urutan di tiket pesanan. Setelah bahan lengkap, ADUK sekuat tenaga sampai gelas penuh. Salah 3 kali, dapur tutup!']],
+    4: [['Mama', 'Kabar heboh: ada peracik lain yang mengaku punya resep yang sama!'], ['Kamu', 'Kalau begitu kita buktikan siapa peracik terbaik.'], ['Mama', 'Duel final: 8 pesanan, racik dan pilih kembalian yang tepat lebih cepat dari lawanmu. Salah tekan kena penalti 2 detik. Buktikan resep Nenek!']]
+  };
+
+  // ---------- kerangka ----------
+  function buka() { ms.classList.remove('hide'); document.body.style.overflow = 'hidden'; beranda(); }
+  function tutup() { if (berhenti) berhenti(); ms.classList.add('hide'); document.body.style.overflow = ''; }
+  $('msX').onclick = tutup;
+  $('msBack').onclick = () => { if (berhenti) berhenti(); (kembali || beranda)(); };
+  $('msFab').classList.remove('hide');
+  if (!C.tutup) $('msFab').classList.add('di-atas-bar');
+  $('msFab').onclick = buka;
+  window.bukaMisteri = buka;
+  const judul = t => { $('msJudul').textContent = t; };
+  const layar = (html, back) => { kembali = back || null; isi.innerHTML = html; $('ms').querySelector('.ms-body').scrollTop = 0; };
+
+  const epBuka = n => M.tes || Date.now() >= M.buka[n - 1];
+  const tglEp = n => { const w = new Date(M.buka[n - 1] + 7 * 3600e3); return ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][w.getUTCDay()] + ', ' + w.getUTCDate() + ' Des'; };
+  const selesai = () => Date.now() >= M.tutup;
+
+  async function muatData() {
+    try { data = await run('misteriPapan', akun ? akun.telp : ''); } catch (e) { data = data || { top: [], aku: null }; }
+  }
+
+  async function beranda() {
+    berhenti = null; judul('MISTERI RESEP MAMA');
+    layar('<div class="ms-hero"><span class="k">EPISODE GAME · BATCH 2' + (M.tes ? ' <span class="ms-tes">MODE TES</span>' : '') + '</span><h2>🔎 Misteri Resep Mama Siwalan</h2><p>Buku resep dawet warisan Nenek hilang! Bantu Mama menemukannya dalam 4 episode. Skor terbaik tiap episode dijumlahkan.</p><p><b>🏆 Top 5 skor total dapat 1 Es Dawet Siwalan GRATIS.</b></p><small>Episode baru terbuka tiap hari · Game ditutup Senin, 7 Des 23.59 WIB · Pemenang diumumkan Selasa, 8 Des. Episode yang sudah terbuka boleh diulang untuk memperbaiki skor.</small></div><div id="msAkun"></div><div class="ms-eps" id="msEps"></div><div class="ms-card"><b>🏆 Papan skor</b><ul class="ms-papan" id="msPapan"><li>Memuat…</li></ul></div>');
+    gambarAkun(); gambarEps(); gambarPapan();
+    await muatData(); gambarEps(); gambarPapan();
+  }
+  function gambarAkun() {
+    const el = $('msAkun'); if (!el) return;
+    if (akun) { el.innerHTML = '<div class="ms-card"><div class="ms-row" style="align-items:center"><p>Main sebagai <b>' + esc(akun.nama) + '</b> · •••' + esc(akun.telp.slice(-3)) + '</p><button type="button" class="ms-btn sek" id="msGanti" style="flex:0 0 auto;min-height:40px;font-size:13px">Ganti</button></div></div>'; $('msGanti').onclick = () => { akun = null; try { localStorage.removeItem('ms_akun'); } catch (e) {} gambarAkun(); gambarEps(); }; return; }
+    el.innerHTML = '<div class="ms-card"><b>Daftar dulu untuk main</b><small>Semua orang boleh ikut, belum PO juga bisa. Nomor HP dipakai untuk mengirim hadiah lewat WhatsApp.</small><input id="msNama" maxlength="40" autocomplete="name" placeholder="Nama kamu"><input id="msTelp" type="tel" inputmode="numeric" autocomplete="tel" placeholder="No. HP / WhatsApp (08xxxxxxxxxx)"><button type="button" class="ms-btn" id="msDaftar">Mulai petualangan</button><div class="ms-err" id="msErrA"></div></div>';
+    $('msDaftar').onclick = () => {
+      const nama = $('msNama').value.trim(), telp = $('msTelp').value.replace(/[^\d+]/g, '');
+      if (nama.length < 2) return $('msErrA').textContent = 'Isi nama minimal 2 huruf.';
+      if (telp.replace(/\D/g, '').length < 9) return $('msErrA').textContent = 'Nomor HP belum benar.';
+      akun = { nama, telp }; try { localStorage.setItem('ms_akun', JSON.stringify(akun)); } catch (e) {}
+      beranda();
+    };
+  }
+  function gambarEps() {
+    const el = $('msEps'); if (!el) return;
+    const aku = data && data.aku;
+    el.innerHTML = EP.map(e => {
+      const b = epBuka(e.n), sk = aku && aku.ep[e.n];
+      return '<button type="button" class="ms-ep ' + (b ? 'on' : 'kunci') + '" data-n="' + e.n + '"><span class="n">EPISODE ' + e.n + ' · ' + e.k + '</span><b>' + e.j + '</b><small>' + (b ? e.d : '🔒 Terbuka ' + tglEp(e.n)) + '</small><span class="s">' + (sk ? '⭐ Terbaik: ' + sk : (b ? '▶ Main' : '')) + (aku && aku.kode[e.n] ? ' · 🔑 +' + aku.kode[e.n] : '') + '</span></button>';
+    }).join('');
+    el.querySelectorAll('.ms-ep').forEach(b => b.onclick = () => {
+      const n = +b.dataset.n;
+      if (!epBuka(n)) return;
+      if (!akun) { const a = $('msNama'); if (a) { a.focus(); $('msErrA').textContent = 'Daftar dulu ya sebelum main.'; } return; }
+      intro(n);
+    });
+  }
+  function gambarPapan() {
+    const el = $('msPapan'); if (!el) return;
+    if (!data) return;
+    const top = data.top || [];
+    el.innerHTML = top.length ? top.map((x, i) => '<li class="' + (i < 5 ? 'top' : '') + (x.aku ? ' aku' : '') + '"><span class="no">' + (i + 1) + '</span><span class="nm">' + esc(x.nama) + ' <small>•••' + esc(x.akhir) + '</small></span><b>' + x.total + '</b></li>').join('') : '<li>Belum ada skor. Jadilah yang pertama!</li>';
+    if (data.aku && data.aku.peringkat > top.length) el.innerHTML += '<li class="aku"><span class="no">' + data.aku.peringkat + '</span><span class="nm">Kamu</span><b>' + data.aku.total + '</b></li>';
+  }
+
+  // ---------- intro episode ----------
+  async function intro(n) {
+    const e = EP[n - 1]; judul('EPISODE ' + n + ' · ' + e.j.toUpperCase());
+    layar('<div class="ms-dlg" id="msDlg"></div><div id="msMulaiBox"></div>', beranda);
+    const dlg = $('msDlg');
+    for (const [sp, t] of CERITA[n]) { dlg.insertAdjacentHTML('beforeend', '<div class="ms-bub ' + (sp === 'Kamu' ? 'aku' : '') + '"><span class="sp">' + (sp === 'Mama' ? '👩‍🍳 Mama' : '🙋 Kamu') + '</span>' + esc(t) + '</div>'); await tunggu(350); }
+    const kd = data && data.aku && data.aku.kode[n];
+    $('msMulaiBox').innerHTML = '<div class="ms-card"><button type="button" class="ms-btn" id="msGo">▶ Mulai Episode ' + n + '</button><div class="ms-err" id="msErrG"></div></div>' +
+      '<div class="ms-card"><b>🔑 Kode rahasia Episode ' + n + '</b><small>Kode tersembunyi di poster, story, atau grup WhatsApp Siwalan hari ini. Bonus +150 poin, sekali per episode.</small>' + (kd ? '<p>✅ Sudah diklaim (+' + kd + ')</p>' : '<div class="ms-row"><input id="msKode" maxlength="20" placeholder="Kode rahasia"><button type="button" class="ms-btn" id="msKodeOk" style="flex:0 0 auto">Klaim</button></div><div class="ms-err" id="msErrK"></div>') + '</div>';
+    $('msGo').onclick = () => main(n);
+    if (!kd) $('msKodeOk').onclick = async () => {
+      $('msKodeOk').disabled = true; $('msErrK').textContent = '';
+      try { await run('misteriKode', akun.telp, akun.nama, n, $('msKode').value); $('msErrK').style.color = '#9BE08F'; $('msErrK').textContent = '🎉 Benar! +150 poin.'; await muatData(); }
+      catch (er) { $('msErrK').textContent = er.message; $('msKodeOk').disabled = false; }
+    };
+  }
+
+  async function main(n) {
+    $('msGo').disabled = true; $('msErrG').textContent = 'Menyiapkan…';
+    let tiket;
+    try { tiket = await run('misteriMulai', akun.telp, akun.nama, n); }
+    catch (er) { $('msErrG').textContent = er.message; $('msGo').disabled = false; return; }
+    judul('EPISODE ' + n);
+    layar('<div id="msMain"></div>', () => intro(n));
+    const hasil = await [ep1, ep2, ep3, ep4][n - 1]($('msMain'), tiket);
+    if (!hasil) return;
+    akhir(n, tiket, hasil);
+  }
+
+  async function akhir(n, tiket, h) {
+    berhenti = null; judul('HASIL EPISODE ' + n);
+    layar('<div class="ms-card" style="align-items:center;text-align:center"><small>' + esc(h.catatan || '') + '</small><div class="ms-skor">' + h.skor + '</div><b>poin</b><p id="msKirim">Menyimpan skor…</p></div><div class="ms-row"><button type="button" class="ms-btn sek" id="msUlang">↻ Main lagi</button><button type="button" class="ms-btn" id="msKeBeranda">Papan skor</button></div><button type="button" class="ms-btn sek" id="msShare">📤 Tantang teman di WhatsApp</button>', beranda);
+    $('msUlang').onclick = () => intro(n); $('msKeBeranda').onclick = beranda;
+    $('msShare').onclick = () => { const t = 'Aku dapat ' + h.skor + ' poin di Episode ' + n + ' "' + EP[n - 1].j + '" Misteri Resep Mama Siwalan 🔎🥤 Top 5 dapat Es Dawet gratis! Berani kalahin? ' + (C.url || location.href.split('#')[0]); window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); };
+    try {
+      const r = await run('misteriSkor', akun.telp, tiket.id, h.skor, h.ghost || null);
+      $('msKirim').innerHTML = (r.rekor ? '🎉 <b>Rekor baru!</b> ' : 'Skor terbaikmu di episode ini: <b>' + r.terbaik + '</b>. ') + 'Total: <b>' + r.total + '</b> · peringkat <b>#' + r.peringkat + '</b>';
+      data = r.papan;
+    } catch (er) { $('msKirim').textContent = '⚠️ ' + er.message; }
+  }
+
+  // ---------- EPISODE 1: Mastermind 3 gembok ----------
+  const BAHAN = [['🥥', 'Santan'], ['🥛', 'Susu'], ['🍈', 'Nangka'], ['🟢', 'Cendol'], ['🧊', 'Es'], ['🍯', 'Gula']];
+  function ep1(el) {
+    return new Promise(selesaiEp => {
+      const GEMBOK = [{ p: 3, b: 5, c: 8, dup: false }, { p: 4, b: 6, c: 8, dup: false }, { p: 4, b: 6, c: 7, dup: true }];
+      let g = 0, total = 0, mati = false;
+      berhenti = () => { mati = true; };
+      const lanjut = () => {
+        if (mati) return;
+        if (g >= GEMBOK.length) return selesaiEp({ skor: total, catatan: 'Ketiga gembok terbuka! 🔓' });
+        const G = GEMBOK[g], kode = [];
+        const pool = BAHAN.slice(0, G.b).map((x, i) => i);
+        if (G.dup) for (let i = 0; i < G.p; i++) kode.push(acak(G.b)); else kocok(pool).slice(0, G.p).forEach(x => kode.push(x));
+        let tebak = [], sisa = G.c; const t0 = Date.now();
+        el.innerHTML = '<div class="ms-hud"><span>🔒 Gembok ' + (g + 1) + '/3' + (G.dup ? ' · bahan boleh kembar' : '') + '</span><span>Skor ' + total + '</span></div><div class="ms-hud"><span>Sisa percobaan: <b id="e1c">' + sisa + '</b></span><span id="e1t">0 dtk</span></div><div class="ms-slots" id="e1s"></div><div class="ms-pal" id="e1p"></div><div class="ms-row"><button type="button" class="ms-btn sek" id="e1h">⌫ Hapus</button><button type="button" class="ms-btn" id="e1k" disabled>Coba kode</button></div><div class="ms-hist" id="e1r"></div>';
+        const tik = setInterval(() => { if (mati || !$('e1t')) return clearInterval(tik); $('e1t').textContent = Math.floor((Date.now() - t0) / 1000) + ' dtk'; }, 500);
+        const slot = () => { $('e1s').innerHTML = Array.from({ length: G.p }, (_, i) => '<div class="ms-slot">' + (tebak[i] != null ? BAHAN[tebak[i]][0] : '') + '</div>').join(''); $('e1k').disabled = tebak.length !== G.p; };
+        $('e1p').innerHTML = BAHAN.slice(0, G.b).map((x, i) => '<button type="button" data-i="' + i + '"><span>' + x[0] + '</span>' + x[1] + '</button>').join('');
+        $('e1p').querySelectorAll('button').forEach(b => b.onclick = () => { if (tebak.length < G.p && (G.dup || !tebak.includes(+b.dataset.i))) { tebak.push(+b.dataset.i); slot(); } });
+        $('e1h').onclick = () => { tebak.pop(); slot(); };
+        $('e1k').onclick = () => {
+          let tepat = 0, ada = 0; const sk = [], st = [];
+          tebak.forEach((x, i) => { if (x === kode[i]) tepat++; else { sk.push(kode[i]); st.push(x); } });
+          st.forEach(x => { const j = sk.indexOf(x); if (j >= 0) { ada++; sk.splice(j, 1); } });
+          sisa--;
+          $('e1r').insertAdjacentHTML('afterbegin', '<div><span>' + tebak.map(x => BAHAN[x][0]).join(' ') + '</span><em>' + '●'.repeat(tepat) + '○'.repeat(ada) + '·'.repeat(G.p - tepat - ada) + '</em></div>');
+          $('e1c').textContent = sisa;
+          if (tepat === G.p) {
+            clearInterval(tik);
+            const dtk = (Date.now() - t0) / 1000;
+            total += 300 + sisa * 40 + Math.max(0, Math.round(120 - dtk));
+            g++; setTimeout(lanjut, 900); return;
+          }
+          tebak = []; slot();
+          if (sisa <= 0) { clearInterval(tik); getar(); el.querySelector('#e1s').innerHTML = kode.map(x => '<div class="ms-slot">' + BAHAN[x][0] + '</div>').join(''); setTimeout(() => selesaiEp({ skor: total, catatan: 'Gembok ' + (g + 1) + ' gagal dibuka. Kodenya ada di atas.' }), 1600); }
+        };
+        slot();
+      };
+      lanjut();
+    });
+  }
+
+  // ---------- EPISODE 2: Pasar Pagi ----------
+  const BARANG = [['Santan Kara', '65 ml', 5000], ['Gula Aren', '250 g', 9000], ['Daun Pandan', '1 ikat', 3000], ['Tepung Hunkwe', '100 g', 7000], ['Susu Kental Manis', '370 g', 12000], ['Nangka Kupas', '250 g', 15000], ['Es Batu Kristal', '1 kg', 4000], ['Garam Halus', '250 g', 3000], ['Cendol Hijau', '500 g', 10000], ['Gula Pasir', '1 kg', 16000]];
+  const UKURAN_LAIN = { 'ml': [200, 1000], 'g': [100, 500, 1000], 'ikat': [2, 3], 'kg': [2, 5] };
+  const typo = s => { const w = s.split(' '); const i = acak(w.length); const x = w[i]; if (x.length < 4) { w[i] = x + x.slice(-1); return w.join(' '); } const j = 1 + acak(x.length - 2); w[i] = x.slice(0, j) + x[j + 1] + x[j] + x.slice(j + 2); const r = w.join(' '); return r === s ? s.replace(/a/, 'e') : r; };
+  const ukLain = u => { const [v, s] = u.split(' '); const L = (UKURAN_LAIN[s] || [2]).filter(x => String(x) !== v); return L[acak(L.length)] + ' ' + s; };
+  const rp = n => 'Rp' + n.toLocaleString('id-ID');
+  function ep2(el) {
+    return new Promise(selesaiEp => {
+      let ronde = 0, nyawa = 3, total = 0, mati = false, tik = null;
+      berhenti = () => { mati = true; clearInterval(tik); };
+      const urut = kocok(BARANG).slice(0, 8);
+      const lanjut = () => {
+        if (mati) return;
+        if (ronde >= 8 || nyawa <= 0) return selesaiEp({ skor: total, catatan: nyawa <= 0 ? 'Kena tipu 3 kali, pasar keburu tutup!' : 'Belanjaan lengkap! 🛒' });
+        const [nm, uk, hg] = urut[ronde], maks = hg + 1000, batas = Math.max(4500, 9000 - ronde * 600);
+        const asli = { n: nm, u: uk, h: hg - acak(3) * 500, e: 10 + acak(15), ok: true };
+        const palsu = [{ n: typo(nm), u: uk, h: asli.h, e: asli.e }, { n: nm, u: ukLain(uk), h: asli.h, e: asli.e }, { n: nm, u: uk, h: asli.h, e: -(1 + acak(6)) }, { n: nm, u: uk, h: maks + 500 + acak(4) * 500, e: asli.e }];
+        const pilih = kocok([asli].concat(kocok(palsu).slice(0, 3)));
+        const tglExp = e => { const d = new Date(Date.UTC(2026, 11, 9 + e)); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCFullYear()).slice(2); };
+        el.innerHTML = '<div class="ms-hud"><span>🛒 Ronde ' + (ronde + 1) + '/8</span><span>' + '❤️'.repeat(nyawa) + '🖤'.repeat(3 - nyawa) + '</span><span>Skor ' + total + '</span></div><div class="ms-bar"><i id="e2b" style="width:100%"></i></div><div class="ms-req">📝 Catatan Mama: <b>' + nm + ' ' + uk + '</b>, harga maksimal <b>' + rp(maks) + '</b>, kedaluwarsa <b>setelah 09/12/26</b>.</div><div class="ms-prod" id="e2p"></div>';
+        $('e2p').innerHTML = pilih.map((p, i) => '<button type="button" data-i="' + i + '"><b>' + esc(p.n) + '</b><span>' + esc(p.u) + '</span><small>Exp ' + tglExp(p.e) + '</small><span class="h">' + rp(p.h) + '</span></button>').join('');
+        const t0 = Date.now(); let jawab = false;
+        const hasil = (i) => {
+          if (jawab) return; jawab = true; clearInterval(tik);
+          const bt = $('e2p').querySelectorAll('button');
+          const benar = i != null && pilih[i].ok;
+          pilih.forEach((p, k) => { if (p.ok) bt[k].classList.add('ok'); else if (k === i) bt[k].classList.add('no'); });
+          if (benar) total += 200 + Math.round(Math.max(0, batas - (Date.now() - t0)) / 40); else { nyawa--; getar(); el.classList.add('ms-goy'); setTimeout(() => el.classList.remove('ms-goy'), 300); }
+          ronde++; setTimeout(lanjut, benar ? 700 : 1400);
+        };
+        $('e2p').querySelectorAll('button').forEach(b => b.onclick = () => hasil(+b.dataset.i));
+        tik = setInterval(() => { if (mati) return clearInterval(tik); const s = 1 - (Date.now() - t0) / batas; if ($('e2b')) $('e2b').style.width = Math.max(0, s * 100) + '%'; if (s <= 0) hasil(null); }, 80);
+      };
+      lanjut();
+    });
+  }
+
+  // ---------- EPISODE 3: Dapur Panas ----------
+  const RACIK = [['🧊', 'Es'], ['🟢', 'Cendol'], ['🥥', 'Santan'], ['🥛', 'Susu'], ['🍯', 'Gula'], ['🍈', 'Nangka']];
+  function buatTiket(level) {
+    const pjg = Math.min(5, 3 + Math.floor(level / 4));
+    const t = [0, 1]; const dasar = acak(2) ? 2 : 3; t.push(dasar);
+    while (t.length < pjg) t.push(acak(2) ? 4 : 5);
+    return t;
+  }
+  function ep3(el) {
+    return new Promise(selesaiEp => {
+      let lvl = 0, nyawa = 3, total = 0, kombo = 0, mati = false, tik = null;
+      berhenti = () => { mati = true; clearInterval(tik); };
+      const lanjut = () => {
+        if (mati) return;
+        if (nyawa <= 0 || lvl >= 20) return selesaiEp({ skor: total, catatan: nyawa <= 0 ? 'Dapur kewalahan! ' + lvl + ' pesanan terlayani.' : '20 pesanan beres! Dapur juara! 🔥' });
+        const tk = buatTiket(lvl), batas = Math.max(5200, 11000 - lvl * 320), butuhAduk = 8 + Math.min(10, Math.floor(lvl / 2));
+        let pos = 0, aduk = 0, fase = 'racik'; const t0 = Date.now();
+        el.innerHTML = '<div class="ms-hud"><span>🍳 Pesanan ' + (lvl + 1) + '/20</span><span>' + '❤️'.repeat(nyawa) + '🖤'.repeat(3 - nyawa) + '</span><span>Skor ' + total + '</span></div><div class="ms-bar"><i id="e3b" style="width:100%"></i></div><div class="ms-tiket" id="e3t"></div><div id="e3a"></div>' + (kombo > 1 ? '<small style="text-align:center">🔥 Kombo x' + kombo + '</small>' : '');
+        const gTiket = () => { $('e3t').innerHTML = tk.map((x, i) => '<span class="' + (i < pos ? 'ok' : '') + '">' + RACIK[x][0] + '</span>').join(''); };
+        const gagal = () => { if (fase === 'x') return; fase = 'x'; clearInterval(tik); nyawa--; kombo = 0; getar(); el.classList.add('ms-goy'); setTimeout(() => { el.classList.remove('ms-goy'); lvl++; lanjut(); }, 600); };
+        const sukses = () => { fase = 'x'; clearInterval(tik); kombo++; const sisa = Math.max(0, 1 - (Date.now() - t0) / batas); total += 100 + Math.round(sisa * 80) + Math.min(60, kombo * 10); lvl++; setTimeout(lanjut, 350); };
+        const gDapur = () => {
+          if (fase === 'racik') {
+            $('e3a').innerHTML = '<div class="ms-dap">' + kocok(RACIK.map((x, i) => i)).map(i => '<button type="button" data-i="' + i + '"><span>' + RACIK[i][0] + '</span>' + RACIK[i][1] + '</button>').join('') + '</div>';
+            $('e3a').querySelectorAll('button').forEach(b => b.onclick = () => {
+              if (fase !== 'racik') return;
+              if (+b.dataset.i === tk[pos]) { pos++; gTiket(); if (pos >= tk.length) { fase = 'aduk'; gDapur(); } }
+              else gagal();
+            });
+          } else if (fase === 'aduk') {
+            $('e3a').innerHTML = '<button type="button" class="ms-aduk" id="e3d">💪 ADUK! <span id="e3n">0</span>/' + butuhAduk + '</button>';
+            $('e3d').onclick = () => { if (fase !== 'aduk') return; aduk++; $('e3n').textContent = aduk; if (aduk >= butuhAduk) sukses(); };
+          }
+        };
+        gTiket(); gDapur();
+        tik = setInterval(() => { if (mati) return clearInterval(tik); const s = 1 - (Date.now() - t0) / batas; if ($('e3b')) $('e3b').style.width = Math.max(0, s * 100) + '%'; if (s <= 0) gagal(); }, 80);
+      };
+      lanjut();
+    });
+  }
+
+  // ---------- EPISODE 4: Duel Final (lawan rekaman pemain lain / bot) ----------
+  function ep4(el, tiket) {
+    return new Promise(selesaiEp => {
+      const lawan = tiket.lawan || { nama: 'Bot Mbok Darmi', bot: true, t: [] };
+      if (!lawan.t || lawan.t.length < 8) { let c = 0; lawan.t = Array.from({ length: 8 }, () => (c += 6500 + acak(3000))); }
+      const N = 8; let k = 0, mati = false, tik = null, pen = 0; const waktu = [];
+      berhenti = () => { mati = true; clearInterval(tik); };
+      el.innerHTML = '<div class="ms-vs"><div class="l"><span>🙋 ' + esc(akun.nama) + '</span><span id="e4m">0/8</span></div><div class="ms-bar"><i id="e4a" style="width:0"></i></div><div class="l"><span>⚔️ ' + esc(lawan.nama) + (lawan.bot ? '' : ' (rekaman)') + '</span><span id="e4l">0/8</span></div><div class="ms-bar lw"><i id="e4b" style="width:0"></i></div><div class="l"><span>⏱ <b id="e4w">0.0</b> dtk</span><span id="e4p"></span></div></div><div id="e4g" style="display:flex;flex-direction:column;gap:12px"><div class="ms-skor" id="e4c">3</div></div>';
+      let t0 = 0;
+      const lap = () => { const now = Date.now() - t0 + pen, lw = lawan.t.filter(x => x <= now).length; $('e4w').textContent = (now / 1000).toFixed(1); $('e4b').style.width = (lw / N * 100) + '%'; $('e4l').textContent = lw + '/8'; };
+      const penalti = () => { pen += 2000; getar(); $('e4p').textContent = '+2 dtk!'; el.classList.add('ms-goy'); setTimeout(() => { el.classList.remove('ms-goy'); if ($('e4p')) $('e4p').textContent = ''; }, 500); };
+      const pesanan = () => {
+        if (mati) return;
+        if (k >= N) {
+          clearInterval(tik);
+          const t = waktu[N - 1], menang = t < lawan.t[N - 1];
+          const skor = Math.max(0, Math.round(2400 - t / 50)) + (menang ? 600 : 0);
+          return selesaiEp({ skor, ghost: waktu, catatan: (menang ? '🏆 MENANG' : '😤 Kalah tipis') + ' melawan ' + lawan.nama + ' · ' + (t / 1000).toFixed(1) + ' dtk vs ' + (lawan.t[N - 1] / 1000).toFixed(1) + ' dtk' });
+        }
+        const tk = buatTiket(3 + k), qty = 1 + acak(3), bayar = [20000, 50000, 100000].filter(x => x >= qty * 12000)[acak(2)] || 50000, benar = bayar - qty * 12000;
+        let pos = 0;
+        $('e4g').innerHTML = '<small style="text-align:center">Pesanan ' + (k + 1) + ' · ' + qty + ' gelas · dibayar ' + rp(bayar) + '</small><div class="ms-tiket" id="e4t"></div><div id="e4d"></div>';
+        const gT = () => { $('e4t').innerHTML = tk.map((x, i) => '<span class="' + (i < pos ? 'ok' : '') + '">' + RACIK[x][0] + '</span>').join(''); };
+        const gD = () => {
+          if (pos < tk.length) {
+            $('e4d').innerHTML = '<div class="ms-dap">' + RACIK.map((x, i) => '<button type="button" data-i="' + i + '"><span>' + x[0] + '</span>' + x[1] + '</button>').join('') + '</div>';
+            $('e4d').querySelectorAll('button').forEach(b => b.onclick = () => { if (+b.dataset.i === tk[pos]) { pos++; gT(); if (pos >= tk.length) gD(); } else penalti(); });
+          } else {
+            const ops = kocok([benar, benar + 2000, Math.max(0, benar - 3000)].filter((v, i, a) => a.indexOf(v) === i));
+            $('e4d').innerHTML = '<p style="text-align:center">💰 Kembaliannya berapa? (' + qty + ' × Rp12.000)</p><div class="ms-pal">' + ops.map(v => '<button type="button" data-v="' + v + '"><span>💵</span>' + rp(v) + '</button>').join('') + '</div>';
+            $('e4d').querySelectorAll('button').forEach(b => b.onclick = () => { if (+b.dataset.v === benar) { waktu.push(Date.now() - t0 + pen); k++; $('e4a').style.width = (k / N * 100) + '%'; $('e4m').textContent = k + '/8'; pesanan(); } else penalti(); });
+          }
+        };
+        gT(); gD();
+      };
+      (async () => { for (const c of ['3', '2', '1', 'RACIK!']) { if (mati) return; $('e4c').textContent = c; await tunggu(700); } t0 = Date.now(); tik = setInterval(lap, 100); pesanan(); })();
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
