@@ -750,6 +750,7 @@ function renderDaftar(){
 $('cari').oninput = renderDaftar; $('filterMode').onchange = renderDaftar; $('filterGenre').onchange = renderDaftar;
 
 let gameAktif = null, roomKode = null, roomRef = null, peranSaya = null, duelTimer = null;
+let timHostMode = null, cdUntil = 0, cdTimer = null; // timHostMode: 'tim2'/'tim3' bila saya host tim; cdUntil: cooldown tantangan (5 detik)
 function namaGame(id){ const g = GAMES.find(x=>x.id===id); return g ? g.nama : id; }
 function pilihGame(id){
   gameAktif = GAMES.find(x=>x.id===id);
@@ -760,7 +761,7 @@ function pilihGame(id){
   show('duelMenu');
 }
 function keluarDuel(){
-  clearInterval(duelTimer); duelTimer = null;
+  clearInterval(duelTimer); duelTimer = null; timHostMode = null;
   if(roomRef){
     const rr = roomRef; roomRef = null; rr.off('value');
     rr.once('value').then(s=>{ const r = s.val(); if(r && !r.b && peranSaya==='a') rr.remove(); });
@@ -777,9 +778,10 @@ function renderOnline(){
     daftar.sort((a,b)=> ((b[1].stars||0) - (a[1].stars||0)) || String(a[1].nama).localeCompare(String(b[1].nama)));
     $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>{
       const st = x.stars||0, T = TIERS[tierOf(st)];
-      return `<div class="orow"><div class="obadge" style="background-image:url(${T.img});--glow:${T.glow}"></div><div class="owho"><span class="oname">${esc(x.nama)}</span><span class="ostar">★ ${st} · ${T.nama}</span></div><button class="btn ghost ochal" data-lawan="${esc(k)}" data-nama="${esc(x.nama)}">⚔️ Challenge</button></div>`;
+      return `<div class="orow"><div class="obadge" style="background-image:url(${T.img});--glow:${T.glow}"></div><div class="owho"><span class="oname">${esc(x.nama)}</span><span class="ostar">★ ${st} · ${T.nama}</span></div><button class="btn ghost ochal" data-lawan="${esc(k)}" data-nama="${esc(x.nama)}">${timHostMode ? '➕ Invite tim' : '⚔️ Challenge'}</button></div>`;
     }).join('') : '<small>Belum ada pemain online yang tersedia</small>';
     document.querySelectorAll('[data-lawan]').forEach(b=> b.onclick = ()=> tantang(b.dataset.lawan, b.dataset.nama));
+    updateCdBtn();
   });
 }
 
@@ -793,6 +795,7 @@ async function kodeRoomBaru(){
   throw new Error('kode habis');
 }
 async function buatRoomBaru(targetUid){
+  timHostMode = null;
   if(roomRef){ roomRef.off('value'); }
   const kode = await kodeRoomBaru();
   roomKode = kode; peranSaya = 'a'; roomRef = db.ref('rooms/'+kode);
@@ -808,8 +811,32 @@ $('btnBuatKode').onclick = async ()=>{
     $('duelMsg').textContent = 'Menunggu lawan bergabung...';
   } catch(e){ $('duelMsg').textContent = 'Gagal membuat undangan'; }
 };
+// Cooldown 5 detik untuk setiap tombol Challenge / Invite
+const CD_MS = 5000;
+function updateCdBtn(){
+  const sisa = cdUntil - Date.now();
+  if(sisa <= 0 && cdTimer){ clearInterval(cdTimer); cdTimer = null; }
+  document.querySelectorAll('.ochal').forEach(b=>{
+    b.disabled = sisa > 0;
+    b.textContent = sisa > 0 ? '⏳ ' + Math.ceil(sisa/1000) + 's' : (timHostMode ? '➕ Invite tim' : '⚔️ Challenge');
+  });
+}
+function mulaiCd(){
+  cdUntil = Date.now() + CD_MS;
+  updateCdBtn();
+  if(!cdTimer) cdTimer = setInterval(updateCdBtn, 200);
+}
 async function tantang(uidLawan, namaLawan){
+  if(Date.now() < cdUntil) return;
+  mulaiCd();
   try{
+    // Host tim: undang lawan ke room tim yang sudah dibuat (tidak membuat room 1v1 baru)
+    if(timHostMode){
+      if(!roomKode) throw new Error('room tim tidak ada');
+      await db.ref('invites/'+uidLawan+'/'+roomKode).set({nama:P.nama, game:gameAktif.id, mode:timHostMode, t:srvNow()});
+      $('duelMsg').textContent = 'Undangan tim ' + (timHostMode==='tim2' ? '2v2' : '3v3') + ' dikirim ke ' + namaLawan + '. Menunggu jawaban...';
+      return;
+    }
     const kode = await buatRoomBaru(uidLawan);
     await db.ref('invites/'+uidLawan+'/'+kode).set({nama:P.nama, game:gameAktif.id, t:srvNow()});
     $('kodeBox').textContent = 'Kode undangan: ' + kode;
@@ -839,7 +866,7 @@ async function gabungKode(kode){
       const cek = (await ref.once('value')).val();
       if(!cek || !cek.b || cek.b.uid!==P.uid) return tampil('Undangan ini sudah dipakai');
     }
-    roomKode = kode; peranSaya = 'b';
+    roomKode = kode; peranSaya = 'b'; timHostMode = null;
     if(roomRef) roomRef.off('value');
     roomRef = ref;
     dengarRoom();
@@ -863,7 +890,7 @@ function tampilUndangan(kode, u){
     box.style.cssText = 'position:fixed;left:50%;top:50px;transform:translateX(-50%);background:#1c2540;border:2px solid #ffb938;border-radius:14px;padding:14px 18px;z-index:10;text-align:center;width:min(360px,92vw)';
     document.body.appendChild(box);
   }
-  box.innerHTML = `<div><b>${esc(u.nama)}</b> menantangmu di <b>${esc(namaGame(u.game))}</b></div><div class="sub">Kode: ${esc(kode)}</div><div class="row" style="margin-top:8px"><button class="btn" id="uTerima">✅ Accept</button><button class="btn ghost" id="uTolak">❌ Decline</button></div>`;
+  box.innerHTML = `<div><b>${esc(u.nama)}</b> ${u.mode ? 'mengajakmu tim ' + (u.mode==='tim2' ? '2v2' : '3v3') + ' di' : 'menantangmu di'} <b>${esc(namaGame(u.game))}</b></div><div class="sub">Kode: ${esc(kode)}</div><div class="row" style="margin-top:8px"><button class="btn" id="uTerima">✅ Accept</button><button class="btn ghost" id="uTolak">❌ Decline</button></div>`;
   box.style.display = 'block';
   const tutup = ()=>{ box.style.display = 'none'; ref.remove(); };
   $('uTolak').onclick = tutup;
@@ -1494,8 +1521,10 @@ async function buatRoomTim(mode){
 async function mulaiBuatTim(mode){
   try{
     const kode = await buatRoomTim(mode);
+    timHostMode = mode;
     $('kodeBox').textContent = 'Kode tim ' + (mode==='tim2' ? '2v2' : '3v3') + ': ' + kode;
-    $('duelMsg').textContent = 'Menunggu pemain bergabung...';
+    $('duelMsg').textContent = 'Menunggu pemain bergabung... bisa juga Invite pemain online';
+    renderOnline();
   } catch(e){ $('duelMsg').textContent = 'Gagal membuat tim'; }
 }
 $('btnBuatTim2').onclick = ()=> mulaiBuatTim('tim2');
@@ -1514,7 +1543,7 @@ async function gabungTim(kode, ref){
       return cur;
     });
     if(!res.committed) return tampil('Tim sudah penuh atau sudah dimulai');
-    roomKode = kode; peranSaya = 'b'; roomRef = ref;
+    roomKode = kode; peranSaya = 'b'; roomRef = ref; timHostMode = null;
     dengarRoom();
     tampil('Kamu sudah masuk tim, menunggu pemain lain...');
   } catch(e){ tampil('Gagal terhubung ke server'); }
