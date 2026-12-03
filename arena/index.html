@@ -147,7 +147,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   <div class="toolbar">
     <input id="cari" placeholder="Cari game...">
     <select id="filterMode"><option value="">Semua mode</option><option value="1v1">1v1</option><option value="2v2">2v2</option><option value="3v3">3v3</option></select>
-    <select id="filterGenre"><option value="">Semua genre</option><option value="Matematika">Matematika</option><option value="Refleks">Refleks</option><option value="Tap">Tap</option></select>
+    <select id="filterGenre"><option value="">Semua genre</option><option value="Matematika">Matematika</option><option value="Refleks">Refleks</option><option value="Tap">Tap</option><option value="Memori">Memori</option><option value="Kata">Kata</option><option value="Keberuntungan">Keberuntungan</option><option value="Strategi">Strategi</option></select>
     <button class="btn ghost" id="btnDaftarBack">Kembali</button>
   </div>
   <div class="glist" id="glist"></div>
@@ -317,7 +317,13 @@ $('btnLeaderBack').onclick = () => show('lobby');
 const GAMES = [
   {id:'hitung', nama:'Hitung Cepat', mode:'1v1', genre:'Matematika', desc:'10 soal penjumlahan. Tercepat & benar menang.'},
   {id:'tap',    nama:'Tap Duel',     mode:'1v1', genre:'Tap',        desc:'Ketuk sebanyak mungkin dalam 10 detik.'},
-  {id:'reaksi', nama:'Reaksi Kilat', mode:'1v1', genre:'Refleks',    desc:'Tekan saat layar hijau. Reaksi tercepat menang.'}
+  {id:'reaksi', nama:'Reaksi Kilat', mode:'1v1', genre:'Refleks',    desc:'Tekan saat layar hijau. Reaksi tercepat menang.'},
+  {id:'warna',   nama:'Warna Kilat',   mode:'1v1', genre:'Refleks',    desc:'Pilih WARNA tulisan, bukan artinya. 10 soal.'},
+  {id:'ketik',   nama:'Ketik Cepat',   mode:'1v1', genre:'Kata',       desc:'Ketik kata yang muncul secepat mungkin dalam 15 detik.'},
+  {id:'ingat',   nama:'Ingat Urutan',  mode:'1v1', genre:'Memori',     desc:'Hafalkan urutan angka. Level tertinggi menang.'},
+  {id:'bintang', nama:'Tangkap Bintang', mode:'1v1', genre:'Tap',      desc:'Ketuk bintang yang muncul di 9 kotak dalam 15 detik.'},
+  {id:'dadu',    nama:'Lempar Dadu',   mode:'1v1', genre:'Keberuntungan', desc:'Lempar dadu 3 kali. Total tertinggi menang.'},
+  {id:'tebak',   nama:'Tebak Angka',   mode:'1v1', genre:'Strategi',   desc:'Tebak angka 1–50 dalam 6 percobaan. Lebih sedikit percobaan, skor lebih tinggi.'}
 ];
 function renderDaftar(){
   const q = $('cari').value.trim().toLowerCase(), m = $('filterMode').value, g = $('filterGenre').value;
@@ -403,7 +409,8 @@ function mulaiGame(room){
   const seed = room.seed; let rnd = seed; const acak = () => (rnd = (rnd*9301+49297)%233280)/233280;
   if(gameAktif.id==='hitung') mainHitung(acak);
   else if(gameAktif.id==='tap') mainTap();
-  else mainReaksi(acak);
+  else if(gameAktif.id==='reaksi') mainReaksi(acak);
+  else jalankanGameBaru(gameAktif.id, acak);
 }
 function kirimSkor(skor){
   roomRef.child('skor/'+P.uid).set({skor, waktu: Date.now()}).then(()=>{
@@ -470,6 +477,132 @@ function mainReaksi(acak){
   setTimeout(()=>{ hijau=true; mulai=Date.now(); layar.style.background='#22c55e'; layar.textContent='SEKARANG!'; }, 1500 + Math.floor(acak()*2500));
 }
 
+// ---------- Game 1v1 tambahan ----------
+function jalankanGameBaru(id, acak){
+  const body = $('gameBody');
+  let sudahKirim = false;
+  const selesai = (skor, waktu) => { if(sudahKirim) return; sudahKirim = true; kirimSkor({skor, waktu}); };
+  const tunggu = () => { body.innerHTML = '<div class="sub">Menunggu lawan...</div>'; };
+  const t0 = Date.now();
+
+  if(id==='warna'){
+    const W = ['MERAH','BIRU','HIJAU','KUNING'], HEX = {MERAH:'#ef4444',BIRU:'#3b82f6',HIJAU:'#22c55e',KUNING:'#facc15'};
+    const soal = []; for(let i=0;i<10;i++) soal.push({teks:W[Math.floor(acak()*4)], warna:W[Math.floor(acak()*4)]});
+    let no=0, benar=0;
+    const tampil = () => {
+      if(no>=10){ selesai(benar, Date.now()-t0); tunggu(); return; }
+      const s = soal[no];
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10 · pilih WARNA tulisannya</div><div class="big-num" style="color:${HEX[s.warna]}">${s.teks}</div><div class="opts">${W.map(w=>`<button class="btn" data-w="${w}">${w}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-w]').forEach(b=> b.onclick = ()=>{ if(b.dataset.w===s.warna) benar++; no++; tampil(); });
+    };
+    tampil();
+  }
+
+  else if(id==='ketik'){
+    const KATA = ['siwalan','arena','juara','cepat','bintang','tantangan','pemenang','kilat','strategi','tangkas','fokus','semangat','mantap','ajaib','hebat','sigap','lincah','kompak','percaya','berani'];
+    const urutan = Array.from({length:40}, ()=> Math.floor(acak()*KATA.length)); // sama untuk kedua pemain
+    let n=0, benar=0;
+    body.innerHTML = `<div class="sub" id="kTimer">15 detik</div><div class="big-num" id="kKata"></div><input id="kIn" autocomplete="off" autocapitalize="off" style="text-align:center;font-size:24px"><div class="sub">Tekan Enter untuk tiap kata</div>`;
+    const tampilKata = () => { const el = $('kKata'); if(el) el.textContent = KATA[urutan[n % urutan.length]]; };
+    tampilKata();
+    const inp = $('kIn'); inp.focus();
+    inp.onkeydown = e => {
+      if(e.key!=='Enter') return;
+      if(inp.value.trim().toLowerCase()===KATA[urutan[n % urutan.length]]) benar++;
+      n++; inp.value=''; tampilKata();
+    };
+    const jam = setInterval(()=>{ const s = Math.max(0, 15-Math.floor((Date.now()-t0)/1000)); const el=$('kTimer'); if(el) el.textContent = s+' detik'; }, 250);
+    setTimeout(()=>{ clearInterval(jam); if(inp) inp.disabled=true; selesai(benar, Date.now()-t0); tunggu(); }, 15000);
+  }
+
+  else if(id==='ingat'){
+    let level = 1, urut = [];
+    const pilih = () => {
+      let k = 0;
+      body.innerHTML = `<div class="sub">Ketuk urutannya · ${urut.length} angka</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="btn" data-n="${n}">${n}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-n]').forEach(b=> b.onclick = ()=>{
+        if(+b.dataset.n === urut[k]){
+          k++;
+          if(k===urut.length){ body.innerHTML = '<div class="sub">Benar! Lanjut level berikutnya...</div>'; level++; setTimeout(mulaiLevel, 800); }
+        } else { selesai(level-1, Date.now()-t0); tunggu(); }
+      });
+    };
+    const mulaiLevel = () => {
+      urut.push(1 + Math.floor(acak()*9));
+      body.innerHTML = `<div class="sub">Level ${level} · hafalkan urutannya</div><div class="big-num" id="iAngka"></div>`;
+      let i = 0;
+      const jam = setInterval(()=>{
+        const el = $('iAngka'); if(!el){ clearInterval(jam); return; }
+        if(i>=urut.length){ clearInterval(jam); el.textContent='?'; setTimeout(pilih, 500); return; }
+        el.textContent = urut[i]; i++;
+      }, 700);
+    };
+    mulaiLevel();
+  }
+
+  else if(id==='bintang'){
+    let benar = 0;
+    body.innerHTML = `<div class="sub" id="bT">15 detik · ketuk ⭐</div><div id="bGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:12px auto"></div>`;
+    const grid = $('bGrid'), cells = [];
+    for(let i=0;i<9;i++){
+      const c = document.createElement('button');
+      c.className = 'btn ghost'; c.style.height='90px'; c.style.fontSize='34px';
+      c.onclick = ()=>{ if(c.dataset.star){ benar++; c.dataset.star=''; c.textContent=''; } };
+      grid.appendChild(c); cells.push(c);
+    }
+    const munculkan = () => {
+      const c = cells[Math.floor(Math.random()*9)];
+      if(c.dataset.star) return;
+      c.dataset.star='1'; c.textContent='⭐';
+      setTimeout(()=>{ if(c.dataset.star){ c.dataset.star=''; c.textContent=''; } }, 1200);
+    };
+    const iv = setInterval(munculkan, 700);
+    const jam = setInterval(()=>{ const s=Math.max(0,15-Math.floor((Date.now()-t0)/1000)); const el=$('bT'); if(el) el.textContent = s+' detik · ketuk ⭐'; }, 250);
+    setTimeout(()=>{ clearInterval(iv); clearInterval(jam); cells.forEach(c=> c.disabled=true); selesai(benar, Date.now()-t0); tunggu(); }, 15000);
+  }
+
+  else if(id==='dadu'){
+    let total = 0, r = 0;
+    body.innerHTML = `<div class="sub" id="dInfo">Lempar 3 kali</div><div class="big-num" id="dAngka">🎲</div><button class="btn big" id="dBtn">LEMPAR</button>`;
+    const lempar = () => 1 + Math.floor(Math.random()*6);
+    $('dBtn').onclick = ()=>{
+      if(r>=3) return;
+      $('dBtn').disabled = true;
+      let c = 0;
+      const jam = setInterval(()=>{
+        c++;
+        const el=$('dAngka'); if(el) el.textContent = lempar()+' + '+lempar();
+        if(c>=8){
+          clearInterval(jam);
+          const a = lempar(), b = lempar(); total += a+b; r++;
+          const el2=$('dAngka'); if(el2) el2.textContent = a+' + '+b+' = '+(a+b);
+          const info=$('dInfo'); if(info) info.textContent = 'Lemparan '+r+'/3 · total '+total;
+          if(r>=3){ setTimeout(()=>{ selesai(total, Date.now()-t0); tunggu(); }, 1000); }
+          else { const bt=$('dBtn'); if(bt) bt.disabled=false; }
+        }
+      }, 80);
+    };
+  }
+
+  else if(id==='tebak'){
+    const target = 1 + Math.floor(acak()*50);
+    let sisa = 6;
+    body.innerHTML = `<div class="sub" id="tInfo">Tebak angka 1–50 · ${sisa} percobaan</div><div class="big-num" id="tHint">?</div><div class="row"><input id="tIn" type="number" min="1" max="50" style="width:160px;text-align:center;font-size:22px"><button class="btn" id="tBtn">Tebak</button></div>`;
+    const cek = () => {
+      const inp = $('tIn'); if(!inp) return;
+      const v = +inp.value;
+      if(!v || v<1 || v>50) return;
+      sisa--;
+      if(v===target){ $('tHint').textContent = '✅ '+v; selesai((sisa+1)*10, Date.now()-t0); tunggu(); return; }
+      $('tHint').textContent = v<target ? 'Lebih tinggi ↑' : 'Lebih rendah ↓';
+      $('tInfo').textContent = 'Tebak angka 1–50 · '+sisa+' percobaan';
+      inp.value = '';
+      if(sisa<=0){ selesai(0, Date.now()-t0); tunggu(); }
+    };
+    $('tBtn').onclick = cek;
+    $('tIn').onkeydown = e => { if(e.key==='Enter') cek(); };
+  }
+}
 // ---------- Leaderboard: semua pemain terdaftar, termasuk 0 bintang ----------
 function loadLeaderboard(){
   db.ref('players').once('value').then(snap=>{
