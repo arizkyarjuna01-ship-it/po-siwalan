@@ -217,7 +217,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   <div class="card" style="text-align:center">
     <h2 id="duelTitle"></h2>
     <div class="row" style="margin:12px 0">
-      <button class="btn" id="btnBuatKode">Buat undangan 1v1</button>
+      <button class="btn" id="btnBuatKode">Buat undangan 1v1</button><button class="btn ghost" id="btnBuatTim2">Tim 2v2</button><button class="btn ghost" id="btnBuatTim3">Tim 3v3</button>
     </div>
     <div id="kodeBox" class="sub" style="font-size:22px;color:#ffd166;min-height:28px"></div>
     <label>Kode undangan (6 angka)<input id="inKode" inputmode="numeric" type="tel" pattern="[0-9]*" maxlength="6" placeholder="6 angka" autocomplete="off"></label>
@@ -518,6 +518,7 @@ async function gabungKode(kode){
     const r = (await ref.once('value')).val();
     if(!r) return tampil('Kode tidak ditemukan');
     if(!gameAktif || r.game!==gameAktif.id) return tampil('Kode ini untuk game lain: ' + namaGame(r.game));
+    if(r.mode) return gabungTim(kode, ref);
     if(r.a.uid===P.uid) return tampil('Tidak bisa melawan diri sendiri');
     if(r.target && r.target!==P.uid) return tampil('Tantangan ini bukan untukmu');
     if(r.b || r.status!=='menunggu') return tampil('Undangan ini sudah dipakai');
@@ -574,9 +575,10 @@ function dengarRoom(){
   roomRef.on('value', snap=>{
     const r = snap.val();
     if(!r) return;
-    if(r.status==='mulai' && r.a && r.b && !sudahMulai){
+    if(r.mode && r.status==='menunggu') $('duelMsg').textContent = 'Pemain: ' + Object.keys(r.pemain||{}).length + '/' + r.slots + ' · menunggu tim penuh';
+    if(r.status==='mulai' && (r.mode || (r.a && r.b)) && !sudahMulai){
       sudahMulai = true;
-      $('duelMsg').textContent = 'Lawan: ' + (peranSaya==='a' ? r.b.nama : r.a.nama) + ' · mulai dalam 3 detik';
+      $('duelMsg').textContent = r.mode ? 'Tim lengkap · mulai dalam 3 detik' : 'Lawan: ' + (peranSaya==='a' ? r.b.nama : r.a.nama) + ' · mulai dalam 3 detik';
       setTimeout(()=>{ try { mulaiGame(r); } catch(err){ toast('Gagal memuat game: '+err.message); console.error(err); } }, Math.max(0, r.mulai - srvNow()));
     }
     if(r.status==='selesai') hasilAkhir(r);
@@ -585,10 +587,11 @@ function dengarRoom(){
 
 // ---------- Game ----------
 function mulaiGame(room){
+  roomModeAktif = room.mode || null;
   statusGame = 'in-game'; mulaiOnline();
   show('game');
   $('hudLeft').textContent = gameAktif.nama;
-  $('hudRight').textContent = (peranSaya==='a'?room.a.nama:room.b.nama) + ' vs ' + (peranSaya==='a'?room.b.nama:room.a.nama);
+  $('hudRight').textContent = room.mode ? (room.mode==='tim2' ? 'Tim 2v2' : 'Tim 3v3') : (peranSaya==='a'?room.a.nama:room.b.nama) + ' vs ' + (peranSaya==='a'?room.b.nama:room.a.nama);
   const seed = room.seed; let rnd = seed; const acak = () => (rnd = (rnd*9301+49297)%233280)/233280;
   hitungMundur(()=>{ if(gameAktif.id==='hitung') mainHitung(acak);
   else if(gameAktif.id==='tap') mainTap();
@@ -596,6 +599,7 @@ function mulaiGame(room){
   else jalankanGameBaru(gameAktif.id, acak); });
 }
 function kirimSkor(skor){
+  if(roomModeAktif) return kirimSkorTim(skor);
   roomRef.child('skor/'+P.uid).set({skor, waktu: Date.now()}).then(()=>{
     roomRef.once('value').then(s=>{
       const r = s.val();
@@ -612,11 +616,13 @@ function nilaiMenang(r, sa, sb){
 let hasilSudahDitampilkan = false;
 function hasilAkhir(r){
   if(hasilSudahDitampilkan) return; hasilSudahDitampilkan = true;
-  const menang = r.pemenang === P.uid;
+  const timSaya = r.pemain && r.pemain[P.uid] ? r.pemain[P.uid].tim : null;
+  const seri = r.pemenangTim==='seri';
+  const menang = r.mode ? r.pemenangTim === timSaya : r.pemenang === P.uid;
   const lindungSebelum = P.lindung>0;
-  if(menang){ catatMenang(); confettiBurst(); } else catatKalah();
+  if(seri){ } else if(menang){ catatMenang(); confettiBurst(); } else catatKalah();
   statusGame = 'online'; mulaiOnline();
-  $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${menang?'+1 ★ · streak '+P.streak:(lindungSebelum?'Perlindungan terpakai, bintang aman':'-1 ★ · coba lagi!')}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">Kembali ke Lobi</button></div>`;
+  $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${seri?'🤝 SERI':menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${seri?'Tidak ada perubahan bintang':menang?'+1 ★ · streak '+P.streak:(lindungSebelum?'Perlindungan terpakai, bintang aman':'-1 ★ · coba lagi!')}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">Kembali ke Lobi</button></div>`;
   $('btnSelesai').onclick = ()=> resetKeLobi();
 }
 function resetKeLobi(){
@@ -990,6 +996,59 @@ function jalankanGameBaru(id, acak){
     $('tIn').onkeydown = e => { if(e.key==='Enter') cek(); };
   }
 }
+// ---------- Mode tim 2v2 dan 3v3 ----------
+let roomModeAktif = null;
+async function buatRoomTim(mode){
+  if(roomRef){ roomRef.off('value'); }
+  const kode = await kodeRoomBaru();
+  roomKode = kode; peranSaya = 'a'; roomRef = db.ref('rooms/'+kode);
+  const slots = mode==='tim2' ? 4 : 6;
+  await roomRef.set({game:gameAktif.id, mode, slots, host:P.uid, pemain:{[P.uid]:{nama:P.nama, tim:'A'}}, status:'menunggu', skor:{}, mulai:null, seed:Math.floor(Math.random()*1e9)});
+  roomRef.onDisconnect().remove();
+  dengarRoom();
+  return kode;
+}
+async function mulaiBuatTim(mode){
+  try{
+    const kode = await buatRoomTim(mode);
+    $('kodeBox').textContent = 'Kode tim ' + (mode==='tim2' ? '2v2' : '3v3') + ': ' + kode;
+    $('duelMsg').textContent = 'Menunggu pemain bergabung...';
+  } catch(e){ $('duelMsg').textContent = 'Gagal membuat tim'; }
+}
+$('btnBuatTim2').onclick = ()=> mulaiBuatTim('tim2');
+$('btnBuatTim3').onclick = ()=> mulaiBuatTim('tim3');
+async function gabungTim(kode, ref){
+  const tampil = t => { if($('duelMenu').classList.contains('on')) $('duelMsg').textContent = t; else toast(t); };
+  try{
+    const res = await ref.transaction(cur => {
+      if(cur===null) return cur;
+      if(cur.status!=='menunggu') return;
+      const ids = Object.keys(cur.pemain||{});
+      if(ids.length>=cur.slots || cur.pemain[P.uid]) return;
+      const jumlahA = ids.filter(id=> cur.pemain[id].tim==='A').length;
+      cur.pemain[P.uid] = {nama:P.nama, tim: jumlahA <= ids.length - jumlahA ? 'A' : 'B'};
+      if(Object.keys(cur.pemain).length >= cur.slots){ cur.status = 'mulai'; cur.mulai = srvNow() + 3000; }
+      return cur;
+    });
+    if(!res.committed) return tampil('Tim sudah penuh atau sudah dimulai');
+    roomKode = kode; peranSaya = 'b'; roomRef = ref;
+    dengarRoom();
+    tampil('Kamu sudah masuk tim, menunggu pemain lain...');
+  } catch(e){ tampil('Gagal terhubung ke server'); }
+}
+function kirimSkorTim(skor){
+  roomRef.child('skor/'+P.uid).set(skor).then(()=> roomRef.once('value')).then(s=>{
+    const r = s.val(); if(!r || r.status==='selesai') return;
+    const ids = Object.keys(r.pemain||{}); const sk = r.skor || {};
+    if(ids.length && ids.every(id=> sk[id])){
+      const tot = {A:0, B:0};
+      ids.forEach(id=>{ tot[r.pemain[id].tim] += sk[id].skor; });
+      const pemenangTim = tot.A===tot.B ? 'seri' : (tot.A>tot.B ? 'A' : 'B');
+      roomRef.update({status:'selesai', pemenangTim, totalTim:tot});
+    }
+  });
+}
+
 // ---------- Hitung mundur sebelum game ----------
 function hitungMundur(cb){
   const body = $('gameBody'); const langkah = ['3','2','1','MULAI!'];
