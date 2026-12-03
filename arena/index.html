@@ -114,7 +114,8 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 @property --tc{syntax:'<color>';inherits:true;initial-value:#ffd166}
 @property --tcA{syntax:'<color>';inherits:true;initial-value:#ffd16640}
 @property --tcB{syntax:'<color>';inherits:true;initial-value:#ffd16618}
-.lobby{--tc:#ffd166;--tcA:#ffd16640;--tcB:#ffd16618;--lb1:#080b18;--lb2:#05060e;--lt:#f5f1e6;--lcard:rgba(8,12,28,.45);transition:--tc .9s ease,--tcA .9s ease,--tcB .9s ease;isolation:isolate;color:var(--lt);background:
+:root{--tc:#ffd166;--tcA:#ffd16640;--tcB:#ffd16618;--lb1:#080b18;--lb2:#05060e;--lt:#f5f1e6;--lcard:rgba(8,12,28,.45);--acc:#ffd166;transition:--tc .9s ease,--tcA .9s ease,--tcB .9s ease}
+.lobby{transition:--tc .9s ease,--tcA .9s ease,--tcB .9s ease;isolation:isolate;color:var(--lt);background:
   radial-gradient(circle at 50% -10%,var(--tcA) 0,transparent 60%),
   radial-gradient(circle at 50% 110%,var(--tcB) 0,transparent 60%),
   linear-gradient(180deg,var(--lb1),var(--lb2));
@@ -142,6 +143,22 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .lobby .lblBar{color:var(--lt);opacity:.8}
 .lobby .starX,.lobby .starX .sxS{color:var(--acc,#ffd166)!important;text-shadow:none}
 .lobby .sa.on{color:var(--acc,#ffd166)}
+/* layar daftar game dan duel: ikut palet tier, dengan latar bergerak */
+.themed{isolation:isolate;color:var(--lt);background:linear-gradient(180deg,var(--lb1),var(--lb2));overflow-y:auto}
+.themed::before{content:'';position:absolute;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 20% 30%,var(--tcA) 0,transparent 35%),radial-gradient(circle at 80% 70%,var(--tcA) 0,transparent 40%),radial-gradient(circle at 60% 10%,var(--tcB) 0,transparent 30%);animation:auroraDrift 14s ease-in-out infinite alternate}
+.themed::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 6px);animation:scanDown 6s linear infinite}
+@keyframes auroraDrift{0%{transform:translate(-4%,-2%) scale(1)}100%{transform:translate(4%,3%) scale(1.12)}}
+@keyframes scanDown{to{background-position:0 60px}}
+.themed .gcard{background:var(--lcard);border-color:var(--tcA);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.themed .gcard:hover{border-color:var(--tc);box-shadow:0 12px 30px var(--tcA)}
+.themed .gcard b{color:var(--lt)}
+.themed .gcard p{color:var(--lt)!important;opacity:.8}
+.themed .gchip{background:var(--tcB);color:var(--acc)}
+.themed .toolbar input,.themed .toolbar select{background:rgba(8,12,28,.6);color:var(--lt);border-color:var(--tcA)}
+.themed .btn.ghost{background:rgba(8,14,34,.7);color:var(--lt);border:1px solid var(--tc);box-shadow:0 0 14px var(--tcA)}
+.themed .sub,.themed small,.themed h2,.themed h3{color:var(--lt)}
+.themed .lrow{background:var(--lcard);border-color:var(--tcA)}
+.themed .orow{background:var(--lcard);border-color:var(--tcA)}
 .badge.evolve{animation:tuBurst 1s cubic-bezier(.2,1.3,.4,1) both}
 .lbox{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(420px,40vw)}
 .menu{display:flex;flex-direction:column;gap:12px;width:min(340px,40vw)}
@@ -366,7 +383,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 </section>
 
 <!-- 5. Pilih game -->
-<section id="daftarGame" class="screen">
+<section id="daftarGame" class="screen themed">
   <div class="toolbar">
     <input id="cari" placeholder="Cari game...">
     <select id="filterMode"><option value="">Semua mode</option><option value="1v1">1v1</option><option value="2v2">2v2</option><option value="3v3">3v3</option></select>
@@ -377,7 +394,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 </section>
 
 <!-- 6. Mode & lawan -->
-<section id="duelMenu" class="screen">
+<section id="duelMenu" class="screen themed">
   <div class="card" style="text-align:center">
     <h2 id="duelTitle"></h2>
     <div class="row" style="margin:12px 0">
@@ -583,7 +600,7 @@ function renderLobby(){
   $('ringFront').innerHTML = ringSVG(t, 'front');
   $('tierName').textContent = T.nama;
   // palet lobi mengikuti warna tier (latar gelap, atau putih untuk Mythic)
-  const lobi = $('lobby'), base = TIER_BASE[t];
+  const lobi = document.documentElement, base = TIER_BASE[t];
   lobi.style.setProperty('--lb1', base[0]); lobi.style.setProperty('--lb2', base[1]);
   lobi.style.setProperty('--lt', base[2]); lobi.style.setProperty('--lcard', base[3]);
   lobi.style.setProperty('--acc', base[4] || '#ffd166');
