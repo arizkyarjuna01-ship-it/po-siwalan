@@ -335,7 +335,7 @@ function starHTML(t, stars){
   if(isArcTier(t)){
     const n = t===0 ? stars : stars - T.min + 1;
     // Busur mengikuti lingkaran badge: pusat = pusat badge (150,110 di dalam wrapper 300x220)
-    const cx = 150, cy = 110, r = 92; let h = '';
+    const cx = 150, cy = 101, r = 85; let h = '';
     [-80,-40,0,40,80].forEach((deg,i)=>{
       const a = deg*Math.PI/180;
       const x = cx + r*Math.sin(a), y = cy - r*Math.cos(a);
