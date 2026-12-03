@@ -120,7 +120,9 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .ringBack{z-index:1}
 .ringFront{z-index:3}
 .ringBack svg,.ringFront svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,209,102,.7))}
-.badge.t8,.badge.t9{animation:badgeGlow 1.6s ease-in-out infinite,pulseScale 2.4s ease-in-out infinite}
+.badge.t8{animation:badgeGlow 1.6s ease-in-out infinite,pulseScale 2.4s ease-in-out infinite}
+.badge.t9{animation:badgeGlow 1.2s ease-in-out infinite,pulseScale 2s ease-in-out infinite;box-shadow:0 0 40px #fde047,0 0 80px #ff8a3d}
+.badge.t9::after{animation:sweep 2.2s linear infinite;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%)}
 .bar{position:relative}
 .bar::after{content:'';position:absolute;inset:0;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(11,15,26,.95) calc(20% - 2px) 20%);pointer-events:none}
 .bar.full{box-shadow:0 0 10px rgba(74,222,128,.6)}
@@ -311,7 +313,8 @@ function catatKalah(){
 // ---------- Cincin Saturnus untuk tier Immortal dan Apex ----------
 const RING = {
   8: {warna:['#ff8a3d','#ff4d6d','#ffd166','#ff8a3d'], garis:'rgba(255,138,61,.45)', rings:[{rx:118,ry:34,tilt:-16,n:5,dur:8},{rx:100,ry:52,tilt:24,n:5,dur:11}]},
-  9: {warna:['#fde047','#ffd166','#fff7d6','#ff8a3d'], garis:'rgba(253,224,71,.5)', rings:[{rx:124,ry:38,tilt:-14,n:6,dur:7},{rx:104,ry:56,tilt:26,n:6,dur:10}]}
+  7: {warna:['#c084fc','#a855f7','#e9d5ff','#7e22ce'], garis:'rgba(192,132,252,.6)', rings:[{rx:116,ry:40,tilt:-12,n:3,dur:9}]},
+  9: {warna:['#fde047','#ffd166','#fff7d6','#ffffff','#ff8a3d'], garis:'rgba(253,224,71,.55)', rings:[{rx:130,ry:30,tilt:-10,n:6,dur:6},{rx:112,ry:60,tilt:30,n:8,dur:9},{rx:98,ry:44,tilt:-58,n:6,dur:12}]}
 };
 function ringSVG(t, layer){
   const cfg = RING[t]; if(!cfg) return '';
@@ -424,7 +427,9 @@ const GAMES = [
   {id:'polawarna', nama:'Pola Warna',    mode:'1v1', genre:'Memori',   desc:'Ingat urutan warna yang menyala, lalu ulangi. Level tertinggi menang.'},
   {id:'ketukhuruf', nama:'Ketuk Huruf', mode:'1v1', genre:'Kata', desc:'Cari huruf yang diminta di papan 4x4 secepatnya. 10 soal.'},
   {id:'angkahilang', nama:'Angka Hilang', mode:'1v1', genre:'Matematika', desc:'Lengkapi penjumlahan yang hilang. 10 soal, benar paling banyak menang.'},
-  {id:'tepat', nama:'Tepat Waktu', mode:'1v1', genre:'Refleks', desc:'Tekan saat penanda berada di zona hijau. 3 ronde, skor tertinggi menang.'}
+  {id:'tepat', nama:'Tepat Waktu', mode:'1v1', genre:'Refleks', desc:'Tekan saat penanda berada di zona hijau. 3 ronde, skor tertinggi menang.'},
+  {id:'simbol', nama:'Simbol Sama', mode:'1v1', genre:'Refleks', desc:'Cari simbol yang sama dengan contoh secepatnya. 10 soal.'},
+  {id:'perkalian', nama:'Perkalian Cepat', mode:'1v1', genre:'Matematika', desc:'Jawab perkalian 2 sampai 9 sebanyak mungkin dalam 10 soal.'}
 ];
 function renderDaftar(){
   const q = $('cari').value.trim().toLowerCase(), m = $('filterMode').value, g = $('filterGenre').value;
@@ -918,6 +923,46 @@ function jalankanGameBaru(id, acak){
     mulaiRonde();
   }
 
+  else if(id==='simbol'){
+    const SIMBOL = ['●','■','▲','★','◆','♥','⬟','✚'];
+    const soal = [];
+    for(let i=0;i<10;i++){
+      const target = SIMBOL[Math.floor(acak()*SIMBOL.length)];
+      const opsi = [target];
+      while(opsi.length<4){ const s = SIMBOL[Math.floor(acak()*SIMBOL.length)]; if(!opsi.includes(s)) opsi.push(s); }
+      soal.push({target, opsi: opsi.sort(()=> acak()-0.5)});
+    }
+    let no = 0, benar = 0, salah = 0; const tm = Date.now();
+    const tampil = () => {
+      if(no>=10){ selesai(Math.max(0, benar*100 - salah*20), Date.now()-tm); tunggu(); return; }
+      const s = soal[no];
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10 · cari simbol yang sama</div><div class="big-num">${s.target}</div><div class="grid4" style="grid-template-columns:repeat(4,1fr)">${s.opsi.map((o,i)=>`<button class="btn ghost cell2" data-o="${i}">${o}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-o]').forEach(b=> b.onclick = ()=>{
+        if(s.opsi[+b.dataset.o]===s.target){ benar++; no++; tampil(); }
+        else { salah++; b.classList.add('bad'); setTimeout(()=> b.classList.remove('bad'), 300); }
+      });
+    };
+    tampil();
+  }
+
+  else if(id==='perkalian'){
+    const soal = [];
+    for(let i=0;i<10;i++){
+      const a = 2+Math.floor(acak()*8), b = 2+Math.floor(acak()*8);
+      const opsi = [a*b];
+      while(opsi.length<4){ const v = a*b + (Math.floor(acak()*7)-3) * (1+Math.floor(acak()*3)); if(v>0 && !opsi.includes(v)) opsi.push(v); }
+      soal.push({a, b, c:a*b, opsi: opsi.sort((x,y)=>x-y)});
+    }
+    let no = 0, benar = 0; const tm = Date.now();
+    const tampil = () => {
+      if(no>=10){ selesai(benar, Date.now()-tm); tunggu(); return; }
+      const s = soal[no];
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10</div><div class="big-num">${s.a} × ${s.b} = ?</div><div class="opts">${s.opsi.map(v=>`<button class="btn" data-v="${v}">${v}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-v]').forEach(b=> b.onclick = ()=>{ if(+b.dataset.v===s.c) benar++; no++; tampil(); });
+    };
+    tampil();
+  }
+
   else if(id==='tebak'){
     const target = 1 + Math.floor(acak()*50);
     let sisa = 6;
@@ -950,7 +995,7 @@ function hitungMundur(cb){
 }
 
 // ---------- Ikon & efek kemenangan ----------
-const IKON = {ketukhuruf:'🔤', angkahilang:'❓', tepat:'🎯', hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
+const IKON = {simbol:'🔷', perkalian:'✖️', ketukhuruf:'🔤', angkahilang:'❓', tepat:'🎯', hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
 function confettiBurst(){
   const warna = ['#ffd166','#ff8a3d','#ff4d6d','#4ade80','#60a5fa','#c084fc'];
   for(let i=0;i<70;i++){
