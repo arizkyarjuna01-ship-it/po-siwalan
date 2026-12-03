@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siwalan Arena</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0f1a;color:#f5f1e6;font-family:system-ui,Segoe UI,Arial,sans-serif;overflow:hidden}
+.screen{display:none;position:absolute;inset:0;padding:16px;overflow:auto}
+.screen.on{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.btn{background:linear-gradient(180deg,#ffb938,#e8861e);color:#2a1505;border:0;border-radius:14px;padding:12px 22px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #9a5a10;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9a5a10}
+.btn.ghost{background:#1c2540;color:#f5f1e6;box-shadow:0 6px 0 #0a0f1e}
+.btn.big{font-size:26px;padding:16px 40px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input,select{background:#141b30;color:#f5f1e6;border:2px solid #2a3558;border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
+.card{background:#131a2e;border:2px solid #25305a;border-radius:18px;padding:18px;width:min(560px,94vw)}
+.title{font-size:clamp(34px,7vw,64px);font-weight:900;background:linear-gradient(90deg,#ffd166,#ff8a3d,#ff4d6d);-webkit-background-clip:text;color:transparent;text-align:center;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{filter:brightness(1.25)}}
+.poster{text-align:center;gap:14px}
+.sub{color:#9fb0d8;font-size:16px;text-align:center}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.msg{color:#ffd166;min-height:20px;font-size:14px;text-align:center;margin-top:8px}
+/* lobby */
+.lobby{flex-direction:row;justify-content:space-between;gap:18px;align-items:center}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:8px;width:240px}
+.badge{width:150px;height:150px;border-radius:50%;background:#1b2440 center/cover no-repeat;border:4px solid #ffd166;box-shadow:0 0 24px var(--glow,#ffd166);animation:badgeGlow 2.2s ease-in-out infinite}
+@keyframes badgeGlow{50%{box-shadow:0 0 42px var(--glow,#ffd166)}}
+.bars{width:220px}
+.bar{height:14px;border-radius:8px;background:#222b48;overflow:hidden;margin:4px 0;border:1px solid #33406a}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#22c55e);transition:width .5s}
+.bar.r>i{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+.stars{color:#ffd166;font-size:20px;letter-spacing:2px}
+.lbox{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(420px,40vw)}
+.menu{display:flex;flex-direction:column;gap:12px;width:min(340px,40vw)}
+/* list */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;width:min(900px,96vw)}
+.toolbar input{flex:1;min-width:160px}
+.toolbar select{width:auto;min-width:130px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;width:min(900px,96vw);margin-top:10px}
+.gcard{background:#131a2e;border:2px solid #25305a;border-radius:14px;padding:14px;cursor:pointer;text-align:left}
+.gcard:hover{border-color:#ffb938}
+.gcard small{color:#9fb0d8}
+/* leaderboard */
+.lrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#0f1528}
+.lrank{width:36px;text-align:center;font-weight:900;color:#9fb0d8}
+.lrank.top{color:#2a1505;background:linear-gradient(180deg,#ffd166,#e8861e);border-radius:8px;padding:4px 0;box-shadow:0 0 14px #ffb938}
+.lname{flex:1}
+.lstar{color:#ffd166;font-weight:700}
+/* game */
+#gameArea{width:min(720px,96vw);text-align:center}
+.big-num{font-size:64px;font-weight:900;margin:14px 0}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.opts .btn{font-size:24px}
+.tap{width:200px;height:200px;border-radius:50%;margin:10px auto;font-size:26px}
+.hud{display:flex;justify-content:space-between;width:100%;color:#9fb0d8;font-size:15px;margin-bottom:6px}
+.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.flash{animation:fl .5s}
+@keyframes fl{0%{background:#ff4d6d55}100%{background:transparent}}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1c2540;padding:10px 16px;border-radius:12px;display:none;z-index:9;border:2px solid #ffb938}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- 1. Poster -->
+<section id="poster" class="screen on poster">
+  <div class="title">SIWALAN ARENA</div>
+  <div class="sub">Mini game 1v1 · Kumpulkan bintang · Naik tier · Masuk Top 5</div>
+  <button class="btn big" id="btnMulai">▶ Mulai</button>
+</section>
+
+<!-- 2. Pilih PO atau Game -->
+<section id="pilih" class="screen">
+  <div class="card" style="text-align:center">
+    <h2 style="margin-bottom:14px">Pilih tujuan</h2>
+    <div class="menu" style="margin:0 auto">
+      <button class="btn ghost" id="btnKePO">🛒 Halaman PO</button>
+      <button class="btn big" id="btnKeGame">🎮 Game</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Sign-in -->
+<section id="login" class="screen">
+  <div class="card">
+    <h2 style="text-align:center;margin-bottom:8px">Masuk ke Arena</h2>
+    <label>Nama<input id="inNama" maxlength="30" placeholder="Nama kamu"></label>
+    <label>Nomor HP<input id="inHp" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx"></label>
+    <label>Kode jurusan<input id="inJur" maxlength="6" placeholder="Contoh: IMT26 atau ARS24"></label>
+    <div class="row" style="margin-top:14px"><button class="btn" id="btnMasuk">Masuk</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+</section>
+
+<!-- 4. Lobby (landscape) -->
+<section id="lobby" class="screen lobby">
+  <div class="pcard">
+    <div class="badge" id="badgeImg"></div>
+    <div id="tierName" style="font-weight:800;font-size:20px"></div>
+    <div class="stars" id="starRow"></div>
+    <div id="pNama" style="font-size:18px"></div>
+    <div class="bars">
+      <small>Perlindungan (bar kiri)</small>
+      <div class="bar"><i id="barKiri"></i></div>
+      <small>Bonus (bar kanan)</small>
+      <div class="bar r"><i id="barKanan"></i></div>
+    </div>
+  </div>
+  <div class="menu">
+    <button class="btn big" id="btnPlay">PLAY</button>
+    <button class="btn ghost" id="btnLeader">🏆 Leaderboard</button>
+    <button class="btn ghost" id="btnKeluarLobby">Keluar</button>
+  </div>
+</section>
+
+<!-- 5. Pilih game -->
+<section id="daftarGame" class="screen">
+  <div class="toolbar">
+    <input id="cari" placeholder="Cari game...">
+    <select id="filterMode"><option value="">Semua mode</option><option value="1v1">1v1</option><option value="2v2">2v2</option><option value="3v3">3v3</option></select>
+    <select id="filterGenre"><option value="">Semua genre</option><option value="Matematika">Matematika</option><option value="Refleks">Refleks</option><option value="Tap">Tap</option></select>
+    <button class="btn ghost" id="btnDaftarBack">Kembali</button>
+  </div>
+  <div class="glist" id="glist"></div>
+</section>
+
+<!-- 6. Mode & lawan -->
+<section id="duelMenu" class="screen">
+  <div class="card" style="text-align:center">
+    <h2 id="duelTitle"></h2>
+    <div class="row" style="margin:12px 0">
+      <button class="btn" id="btnBuatKode">Buat undangan 1v1</button>
+    </div>
+    <div id="kodeBox" class="sub" style="font-size:22px;color:#ffd166;min-height:28px"></div>
+    <label>Kode undangan dari lawan<input id="inKode" maxlength="6" placeholder="6 karakter"></label>
+    <div class="row"><button class="btn ghost" id="btnGabung">Gabung</button><button class="btn ghost" id="btnDuelBack">Kembali</button></div>
+    <h3 style="margin:14px 0 6px">Pemain online</h3>
+    <div id="onlineList" style="max-height:160px;overflow:auto;text-align:left"></div>
+    <div class="msg" id="duelMsg"></div>
+  </div>
+</section>
+
+<!-- 7. Game -->
+<section id="game" class="screen">
+  <div id="gameArea">
+    <div class="hud"><span id="hudLeft"></span><span id="hudRight"></span></div>
+    <div id="gameBody"></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="btnKeluarGame">Keluar</button></div>
+  </div>
+</section>
+
+<!-- 8. Leaderboard -->
+<section id="leader" class="screen">
+  <div class="card">
+    <h2 style="text-align:center;margin-bottom:10px">Leaderboard</h2>
+    <div class="lbox" id="leaderList"></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnLeaderBack">Kembali</button></div>
+  </div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ---------- Konfigurasi Firebase (web config, aman dipasang di sisi browser) ----------
+firebase.initializeApp({
+  apiKey: "AIzaSyCJWMRT_s8v94b1edwvxTZEjeOhhVrRj7Y",
+  authDomain: "siwala-arena.firebaseapp.com",
+  databaseURL: "https://siwala-arena-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "siwala-arena",
+  storageBucket: "siwala-arena.firebasestorage.app",
+  messagingSenderId: "497079250998",
+  appId: "1:497079250998:web:154163c54884cccd836897"
+});
+const db = firebase.database();
+
+// ---------- Tier: 10 tingkat, ambang bintang, nama, warna, glow ----------
+const TIERS = [
+  {min:0,   nama:'Bronze',   glow:'#cd7f32', img:'img/badge1.png'},
+  {min:5,   nama:'Silver',   glow:'#c0c0c0', img:'img/badge2.png'},
+  {min:10,  nama:'Gold',     glow:'#ffd166', img:'img/badge3.png'},
+  {min:15,  nama:'Emerald',  glow:'#22c55e', img:'img/badge4.png'},
+  {min:20,  nama:'Sapphire', glow:'#3b82f6', img:'img/badge5.png'},
+  {min:25,  nama:'Ruby',     glow:'#ef4444', img:'img/badge6.png'},
+  {min:30,  nama:'Diamond',  glow:'#e0f2fe', img:'img/badge7.png'},
+  {min:50,  nama:'Amethyst', glow:'#a855f7', img:'img/badge8.png'},
+  {min:75,  nama:'Obsidian', glow:'#f97316', img:'img/badge9.png'},
+  {min:100, nama:'Mythic',   glow:'#fde047', img:'img/badge10.png'}
+];
+function tierOf(stars){ let t=0; TIERS.forEach((x,i)=>{ if(stars>=x.min) t=i; }); return t; }
+
+// ---------- Status pemain ----------
+let P = null; // {uid, nama, hp, jurusan, stars, streak, lindung, bonusBar}
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); };
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none',2200); }
+
+function loadLokal(){ try { return JSON.parse(localStorage.getItem('arenaP')||'null'); } catch(e){ return null; } }
+function simpanLokal(){ try { localStorage.setItem('arenaP', JSON.stringify(P)); } catch(e){} }
+
+// Simpan ke Firebase, kunci = nomor HP (dibersihkan)
+function kunciHp(hp){ return hp.replace(/[^0-9]/g,''); }
+function simpanPemain(){
+  if(!P) return;
+  simpanLokal();
+  db.ref('players/'+kunciHp(P.hp)).set({nama:P.nama, jurusan:P.jurusan, stars:P.stars, streak:P.streak, lindung:P.lindung, bonusBar:P.bonusBar, lastSeen:Date.now()});
+}
+
+// ---------- Aturan bintang & bar ----------
+// Menang: +1 bintang (jika bar kiri belum penuh) ; streak 1-5 isi bar kiri, 6-10 isi bar kanan.
+// Bar kanan penuh (10 kemenangan beruntun) = +1 bintang bonus, lalu reset.
+// Kalah: bar kiri (perlindungan) habis dulu; jika sudah kosong, -1 bintang.
+function catatMenang(){
+  P.streak++;
+  P.stars++;
+  P.lindung = Math.min(5, P.streak);
+  P.bonusBar = Math.max(0, Math.min(5, P.streak-5));
+  if(P.streak>=10){ P.stars++; toast('Bonus! +1 bintang dari bar kanan penuh'); P.streak=0; P.lindung=0; P.bonusBar=0; }
+  simpanPemain();
+}
+function catatKalah(){
+  P.streak = 0; P.bonusBar = 0;
+  if(P.lindung>0){ P.lindung = 0; toast('Perlindungan hilang, bintang aman'); }
+  else { P.stars = Math.max(0, P.stars-1); toast('Kalah, -1 bintang'); }
+  simpanPemain();
+}
+
+// ---------- Lobby ----------
+function renderLobby(){
+  const t = tierOf(P.stars), T = TIERS[t];
+  $('badgeImg').style.backgroundImage = `url(${T.img}), linear-gradient(135deg,#1b2440,#0f1528)`;
+  $('badgeImg').style.setProperty('--glow', T.glow);
+  $('tierName').textContent = T.nama;
+  $('starRow').textContent = '★'.repeat(Math.min(P.stars,10)) + (P.stars>10 ? ' +'+(P.stars-10) : '') || '☆';
+  $('pNama').textContent = P.nama + ' · ' + P.jurusan;
+  $('barKiri').style.width = (P.lindung/5*100)+'%';
+  $('barKanan').style.width = (P.bonusBar/5*100)+'%';
+}
+
+// ---------- Sign-in ----------
+function validJur(s){ return /^[A-Z]{2,4}\d{2}$/.test(s.trim().toUpperCase()); }
+function validHp(s){ return /^08\d{8,13}$/.test(s.replace(/[\s-]/g,'')); }
+$('btnMasuk').onclick = () => {
+  const nama = $('inNama').value.trim(), hp = $('inHp').value.trim(), jur = $('inJur').value.trim().toUpperCase();
+  if(!nama) return $('loginMsg').textContent='Isi nama dulu';
+  if(!validHp(hp)) return $('loginMsg').textContent='Nomor HP harus diawali 08';
+  if(!validJur(jur)) return $('loginMsg').textContent='Kode jurusan contoh: IMT26 atau ARS24';
+  const key = kunciHp(hp);
+  db.ref('players/'+key).once('value').then(snap=>{
+    const d = snap.val() || {};
+    P = {uid:key, nama, hp, jurusan:jur, stars:d.stars||0, streak:d.streak||0, lindung:d.lindung||0, bonusBar:d.bonusBar||0};
+    simpanPemain();
+    mulaiOnline();
+    show('lobby'); renderLobby();
+  }).catch(()=> $('loginMsg').textContent='Gagal terhubung ke server');
+};
+
+// ---------- Presence online ----------
+let statusGame = 'online';
+function mulaiOnline(){
+  const ref = db.ref('online/'+P.uid);
+  ref.onDisconnect().remove();
+  setInterval(()=> { if(P) ref.set({nama:P.nama, stars:P.stars, status:statusGame, t:Date.now()}); }, 20000);
+  ref.set({nama:P.nama, stars:P.stars, status:statusGame, t:Date.now()});
+}
+
+// ---------- Navigasi awal ----------
+$('btnMulai').onclick = () => show('pilih');
+$('btnKePO').onclick = () => { location.href = 'https://arizkyarjuna01-ship-it.github.io/po-siwalan/'; };
+$('btnKeGame').onclick = () => {
+  const s = loadLokal();
+  if(s && s.hp){ P = s; mulaiOnline(); show('lobby'); renderLobby(); }
+  else show('login');
+};
+$('btnKeluarLobby').onclick = () => { P=null; show('poster'); };
+$('btnPlay').onclick = () => { renderDaftar(); show('daftarGame'); };
+$('btnDaftarBack').onclick = () => show('lobby');
+$('btnLeader').onclick = () => { loadLeaderboard(); show('leader'); };
+$('btnLeaderBack').onclick = () => show('lobby');
+
+// ---------- Daftar game (cari & filter) ----------
+const GAMES = [
+  {id:'hitung', nama:'Hitung Cepat', mode:'1v1', genre:'Matematika', desc:'10 soal penjumlahan. Tercepat & benar menang.'},
+  {id:'tap',    nama:'Tap Duel',     mode:'1v1', genre:'Tap',        desc:'Ketuk sebanyak mungkin dalam 10 detik.'},
+  {id:'reaksi', nama:'Reaksi Kilat', mode:'1v1', genre:'Refleks',    desc:'Tekan saat layar hijau. Reaksi tercepat menang.'}
+];
+function renderDaftar(){
+  const q = $('cari').value.trim().toLowerCase(), m = $('filterMode').value, g = $('filterGenre').value;
+  const list = GAMES.filter(x => (!q || x.nama.toLowerCase().includes(q)) && (!m || x.mode===m) && (!g || x.genre===g));
+  $('glist').innerHTML = list.length ? list.map(x=>`<div class="gcard" data-id="${x.id}"><b>${x.nama}</b><br><small>${x.mode} · ${x.genre}</small><p style="margin-top:6px;font-size:14px">${x.desc}</p></div>`).join('') : '<div class="sub">Game tidak ditemukan</div>';
+  document.querySelectorAll('.gcard').forEach(c=> c.onclick = ()=> pilihGame(c.dataset.id));
+}
+$('cari').oninput = renderDaftar; $('filterMode').onchange = renderDaftar; $('filterGenre').onchange = renderDaftar;
+
+let gameAktif = null, roomKode = null, roomRef = null, peranSaya = null;
+function pilihGame(id){
+  gameAktif = GAMES.find(x=>x.id===id);
+  $('duelTitle').textContent = gameAktif.nama + ' · 1v1';
+  $('kodeBox').textContent=''; $('inKode').value=''; $('duelMsg').textContent='';
+  renderOnline();
+  show('duelMenu');
+}
+$('btnDuelBack').onclick = () => { if(roomRef) roomRef.off(); show('daftarGame'); };
+
+function renderOnline(){
+  db.ref('online').once('value').then(snap=>{
+    const v = snap.val() || {}, now = Date.now();
+    const daftar = Object.entries(v).filter(([k,x])=> k!==P.uid && now - x.t < 60000 && x.status==='online');
+    $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>`<div class="lrow"><span class="lname">${x.nama}</span><span class="lstar">★${x.stars}</span><button class="btn ghost" style="padding:6px 10px;font-size:13px" data-lawan="${k}">Tantang</button></div>`).join('') : '<small>Belum ada pemain online yang tersedia</small>';
+    document.querySelectorAll('[data-lawan]').forEach(b=> b.onclick = ()=> tantang(b.dataset.lawan));
+  });
+}
+
+function kodeAcak(){ return Math.random().toString(36).slice(2,8).toUpperCase(); }
+function buatRoom(kode, targetUid){
+  roomKode = kode; peranSaya = 'a';
+  const ref = db.ref('rooms/'+kode);
+  ref.set({game:gameAktif.id, a:{uid:P.uid,nama:P.nama}, b:null, target:targetUid||null, status:'menunggu', skor:{}, mulai: null, seed: Math.floor(Math.random()*1e9)});
+  ref.onDisconnect().remove();
+  return ref;
+}
+$('btnBuatKode').onclick = () => {
+  const kode = kodeAcak();
+  roomRef = buatRoom(kode, null);
+  $('kodeBox').textContent = 'Kode undangan: ' + kode + ' (bagikan ke lawan)';
+  dengarRoom();
+};
+function tantang(uidLawan){
+  const kode = kodeAcak();
+  roomRef = buatRoom(kode, uidLawan);
+  $('duelMsg').textContent = 'Tantangan terkirim, menunggu lawan...';
+  dengarRoom();
+}
+$('btnGabung').onclick = () => {
+  const kode = $('inKode').value.trim().toUpperCase();
+  if(!kode) return $('duelMsg').textContent='Isi kode undangan';
+  const ref = db.ref('rooms/'+kode);
+  ref.once('value').then(snap=>{
+    const r = snap.val();
+    if(!r) return $('duelMsg').textContent='Kode tidak ditemukan';
+    if(r.game!==gameAktif.id) return $('duelMsg').textContent='Kode ini untuk game lain';
+    if(r.b) return $('duelMsg').textContent='Room sudah penuh';
+    if(r.a.uid===P.uid) return $('duelMsg').textContent='Tidak bisa melawan diri sendiri';
+    if(r.target && r.target!==P.uid) return $('duelMsg').textContent='Tantangan ini bukan untukmu';
+    roomKode = kode; peranSaya = 'b'; roomRef = ref;
+    return ref.update({b:{uid:P.uid,nama:P.nama}, status:'mulai', mulai: Date.now()+3000});
+  });
+};
+function dengarRoom(){
+  roomRef.on('value', snap=>{
+    const r = snap.val();
+    if(!r){ return; }
+    if(r.status==='mulai' && r.b && r.a && !gameAktif._sudahMulai){
+      gameAktif._sudahMulai = true;
+      $('duelMsg').textContent='Lawan ditemukan: '+(peranSaya==='a'?r.b.nama:r.a.nama);
+      setTimeout(()=> mulaiGame(r), Math.max(0, r.mulai-Date.now()));
+    }
+    if(r.status==='selesai'){ hasilAkhir(r); }
+  });
+}
+
+// ---------- Game ----------
+function mulaiGame(room){
+  statusGame = 'in-game'; mulaiOnline();
+  show('game');
+  $('hudLeft').textContent = gameAktif.nama;
+  $('hudRight').textContent = (peranSaya==='a'?room.a.nama:room.b.nama) + ' vs ' + (peranSaya==='a'?room.b.nama:room.a.nama);
+  const seed = room.seed; let rnd = seed; const acak = () => (rnd = (rnd*9301+49297)%233280)/233280;
+  if(gameAktif.id==='hitung') mainHitung(acak);
+  else if(gameAktif.id==='tap') mainTap();
+  else mainReaksi(acak);
+}
+function kirimSkor(skor){
+  roomRef.child('skor/'+P.uid).set({skor, waktu: Date.now()}).then(()=>{
+    roomRef.once('value').then(s=>{
+      const r = s.val();
+      const sa = r.skor && r.skor[r.a.uid], sb = r.skor && r.skor[r.b && r.b.uid];
+      if(sa && sb) roomRef.update({status:'selesai', pemenang: nilaiMenang(r, sa, sb)});
+    });
+  });
+}
+function nilaiMenang(r, sa, sb){
+  // skor lebih tinggi menang; skor sama, waktu paling cepat menang
+  if(sa.skor!==sb.skor) return sa.skor>sb.skor ? r.a.uid : r.b.uid;
+  return sa.waktu<sb.waktu ? r.a.uid : r.b.uid;
+}
+let hasilSudahDitampilkan = false;
+function hasilAkhir(r){
+  if(hasilSudahDitampilkan) return; hasilSudahDitampilkan = true;
+  const menang = r.pemenang === P.uid;
+  if(menang) catatMenang(); else catatKalah();
+  statusGame = 'online'; mulaiOnline();
+  $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${menang?'+1 bintang':'Coba lagi, bar perlindungan membantu'}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">Kembali ke Lobi</button></div>`;
+  $('btnSelesai').onclick = ()=> resetKeLobi();
+}
+function resetKeLobi(){
+  hasilSudahDitampilkan = false; gameAktif._sudahMulai = false;
+  if(roomRef){ roomRef.off(); roomRef.remove().catch(()=>{}); roomRef = null; }
+  show('lobby'); renderLobby();
+}
+$('btnKeluarGame').onclick = () => { if(confirm('Keluar dari pertandingan?')) resetKeLobi(); };
+
+function mainHitung(acak){
+  let no=0, benar=0, mulai=Date.now();
+  const soal=[]; for(let i=0;i<10;i++){ const a=Math.floor(acak()*50)+1, b=Math.floor(acak()*50)+1; soal.push({a,b,j:a+b}); }
+  const tampil = () => {
+    if(no>=10){ kirimSkor({skor:benar, waktu:Date.now()-mulai}); $('gameBody').innerHTML='<div class="sub">Menunggu lawan...</div>'; return; }
+    const s = soal[no];
+    const pilihan = [s.j, s.j+ (Math.floor(acak()*5)+1), Math.max(0,s.j-(Math.floor(acak()*5)+1)), s.j+7].sort(()=>acak()-0.5);
+    $('gameBody').innerHTML = `<div class="sub">Soal ${no+1}/10</div><div class="big-num">${s.a} + ${s.b} = ?</div><div class="opts">${[...new Set(pilihan)].slice(0,4).map(v=>`<button class="btn" data-v="${v}">${v}</button>`).join('')}</div>`;
+    document.querySelectorAll('[data-v]').forEach(b=> b.onclick = ()=>{
+      if(+b.dataset.v===s.j) benar++; no++; tampil();
+    });
+  };
+  tampil();
+}
+function mainTap(){
+  let n=0, aktif=false;
+  $('gameBody').innerHTML = `<div class="sub">Ketuk tombol di bawah. Mulai dalam 3...</div><button class="btn tap" id="btnTap" disabled>TAP</button>`;
+  setTimeout(()=>{
+    aktif=true; $('btnTap').disabled=false; $('gameBody').querySelector('.sub').textContent='Ketuk!';
+    $('btnTap').onclick = ()=> { n++; $('btnTap').textContent = n; };
+    setTimeout(()=>{ aktif=false; $('btnTap').disabled=true; kirimSkor({skor:n, waktu:Date.now()}); $('gameBody').querySelector('.sub').textContent='Selesai, menunggu lawan...'; }, 10000);
+  }, 3000);
+}
+function mainReaksi(acak){
+  let hijau=false, mulai=0, selesai=false;
+  $('gameBody').innerHTML = `<div class="big-num" id="layarR" style="height:220px;border-radius:18px;background:#ef4444;display:flex;align-items:center;justify-content:center">Tunggu...</div>`;
+  const layar = $('layarR');
+  layar.onclick = ()=>{
+    if(selesai) return;
+    if(!hijau){ selesai=true; layar.textContent='Terlalu cepat!'; kirimSkor({skor:0, waktu:99999}); return; }
+    selesai=true; const ms = Date.now()-mulai; layar.textContent = ms+' ms'; kirimSkor({skor: Math.max(1, 1000-ms), waktu: ms});
+  };
+  setTimeout(()=>{ hijau=true; mulai=Date.now(); layar.style.background='#22c55e'; layar.textContent='SEKARANG!'; }, 1500 + Math.floor(acak()*2500));
+}
+
+// ---------- Leaderboard: semua pemain terdaftar, termasuk 0 bintang ----------
+function loadLeaderboard(){
+  db.ref('players').once('value').then(snap=>{
+    const v = snap.val() || {};
+    const list = Object.values(v).sort((a,b)=> (b.stars-a.stars) || (a.lastSeen-b.lastSeen));
+    $('leaderList').innerHTML = list.length ? list.map((p,i)=>`<div class="lrow"><span class="lrank ${i<5?'top':''}">${i+1}</span><span class="lname">${p.nama}</span><span class="lstar">★ ${p.stars||0}</span></div>`).join('') : '<div class="sub">Belum ada pemain</div>';
+  });
+}
+
+// ---------- Cegah layar tersimpan otomatis ----------
+window.addEventListener('beforeunload', ()=>{ if(P) simpanLokal(); });
+</script>
+</body>
+</html>
