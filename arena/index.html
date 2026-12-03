@@ -114,10 +114,10 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 @property --tc{syntax:'<color>';inherits:true;initial-value:#ffd166}
 @property --tcA{syntax:'<color>';inherits:true;initial-value:#ffd16640}
 @property --tcB{syntax:'<color>';inherits:true;initial-value:#ffd16618}
-.lobby{--tc:#ffd166;--tcA:#ffd16640;--tcB:#ffd16618;transition:--tc .9s ease,--tcA .9s ease,--tcB .9s ease;isolation:isolate;background:
+.lobby{--tc:#ffd166;--tcA:#ffd16640;--tcB:#ffd16618;--lb1:#080b18;--lb2:#05060e;--lt:#f5f1e6;--lcard:rgba(8,12,28,.45);transition:--tc .9s ease,--tcA .9s ease,--tcB .9s ease;isolation:isolate;color:var(--lt);background:
   radial-gradient(circle at 50% -10%,var(--tcA) 0,transparent 60%),
   radial-gradient(circle at 50% 110%,var(--tcB) 0,transparent 60%),
-  linear-gradient(180deg,#080b18 0%,#0b0f1f 55%,#05060e 100%);
+  linear-gradient(180deg,var(--lb1),var(--lb2));
   overflow:hidden}
 .lobby::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:
@@ -131,7 +131,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   animation:scanMove 6s linear infinite}
 @keyframes glitchFlicker{0%,100%{opacity:1}22%{opacity:.7}23%{opacity:1}61%{opacity:.85}62%{opacity:1}}
 @keyframes scanMove{to{background-position:0 0,0 60px}}
-.lobby .pcard{background:rgba(8,12,28,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:22px;box-shadow:0 0 40px var(--tcB),0 0 36px var(--tcA)}
+.lobby .pcard{background:var(--lcard);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:22px;box-shadow:0 0 40px var(--tcB),0 0 36px var(--tcA)}
 .lobby .menu .btn.big{box-shadow:0 6px 0 #9a5a10,0 0 26px rgba(255,170,70,.55)}
 .lobby .menu .btn.ghost{background:rgba(8,14,34,.7);color:#f5fbff;border:1px solid var(--tc);box-shadow:0 0 16px var(--tcA),inset 0 0 12px var(--tcB);transition:--tc .9s ease,box-shadow .3s}
 .lobby .menu .btn.ghost:hover{box-shadow:0 0 24px var(--tc),inset 0 0 14px var(--tcA)}
@@ -432,6 +432,19 @@ const TIERS = [
   {min:100, nama:'Apex Siwalan', glow:'#fde047', img:'img/badge10.png'}
 ];
 function tierOf(stars){ let t=0; TIERS.forEach((x,i)=>{ if(stars>=x.min) t=i; }); return t; }
+// Latar lobi per tier: [atas, bawah, warna teks, warna kartu]
+const TIER_BASE = [
+  ['#2a1608','#0c0703','#f5f1e6','rgba(20,10,4,.5)'],
+  ['#2a2f38','#0b0d12','#f5f1e6','rgba(14,16,22,.5)'],
+  ['#2e2409','#0c0a03','#f5f1e6','rgba(20,16,4,.5)'],
+  ['#082a18','#03100a','#f0fff6','rgba(4,20,12,.5)'],
+  ['#0a1c3a','#040a18','#eef6ff','rgba(6,14,30,.5)'],
+  ['#3a0a0a','#120303','#fff1f1','rgba(28,6,6,.5)'],
+  ['#ffffff','#dfe9f5','#14213d','rgba(255,255,255,.62)'],
+  ['#2a0f3e','#0b0415','#f7efff','rgba(20,8,30,.5)'],
+  ['#3a1a06','#120700','#fff4ea','rgba(30,14,4,.5)'],
+  ['#2e2a06','#0c0b02','#fffbea','rgba(26,24,4,.5)']
+];
 // Tampilan bintang di atas badge. Tier 5 bintang (Rookie..Vanguard): bintang ulang dari 1 tiap ganti tier, tampil 5 slot melengkung.
 // Tier lebih lebar (Mythic ke atas): satu bintang besar + jumlah total, contoh x50.
 function isArcTier(t){ const next = TIERS[t+1]; return !!next && next.min - TIERS[t].min === 5; }
@@ -556,8 +569,10 @@ function renderLobby(){
   $('ringBack').innerHTML = ringSVG(t, 'back');
   $('ringFront').innerHTML = ringSVG(t, 'front');
   $('tierName').textContent = T.nama;
-  // palet lobi mengikuti warna tier
-  const lobi = $('lobby');
+  // palet lobi mengikuti warna tier (latar gelap, atau putih untuk Mythic)
+  const lobi = $('lobby'), base = TIER_BASE[t];
+  lobi.style.setProperty('--lb1', base[0]); lobi.style.setProperty('--lb2', base[1]);
+  lobi.style.setProperty('--lt', base[2]); lobi.style.setProperty('--lcard', base[3]);
   lobi.style.setProperty('--tc', T.glow);
   lobi.style.setProperty('--tcA', T.glow + '66');
   lobi.style.setProperty('--tcB', T.glow + '26');
