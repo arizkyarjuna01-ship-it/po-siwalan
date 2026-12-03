@@ -80,6 +80,23 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .ltier{font-size:11px;font-weight:700;color:var(--glow,#ffd166)}
 .lstar{color:#ffd166;font-weight:800;font-size:16px;white-space:nowrap}
 .lstar small{color:#8fa0c8;font-weight:600;font-size:11px;margin-left:2px}
+/* efek per tier di leaderboard */
+.lrow{position:relative;overflow:hidden;--glow:#ffd166}
+.lrow.lt0,.lrow.lt1,.lrow.lt2{box-shadow:0 0 10px -2px var(--glow)}
+.lrow.lt3,.lrow.lt4,.lrow.lt5{animation:lrPulse 2.2s ease-in-out infinite}
+.lrow.lt6,.lrow.lt7{animation:lrPulse 1.5s ease-in-out infinite}
+.lrow.lt6::after,.lrow.lt7::after,.lrow.lt8::after,.lrow.lt9::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);animation:lrSweep 2.6s linear infinite;pointer-events:none}
+.lrow.lt8{animation:lrPulse 1.2s ease-in-out infinite;border-color:var(--glow)}
+.lrow.lt9{animation:lrHue 3s linear infinite;border-color:#fde047}
+.lbWrap{position:relative;width:46px;height:46px;flex-shrink:0}
+.lbWrap .lbadge{width:46px;height:46px}
+.od{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--glow);box-shadow:0 0 8px var(--glow);display:none;animation:orbV 2.4s linear infinite;z-index:3}
+.od.d2{animation-delay:-1.2s;opacity:.7;width:5px;height:5px;margin:-2.5px 0 0 -2.5px}
+.lbWrap.top3 .od{display:block}
+@keyframes orbV{0%{transform:translate(0,30px) scale(1)}25%{transform:translate(-26px,0) scale(.8)}50%{transform:translate(0,-30px) scale(1)}75%{transform:translate(26px,0) scale(1.2)}100%{transform:translate(0,30px) scale(1)}}
+@keyframes lrPulse{0%,100%{box-shadow:0 0 8px -2px var(--glow)}50%{box-shadow:0 0 20px 1px var(--glow)}}
+@keyframes lrSweep{0%{left:-60%}100%{left:120%}}
+@keyframes lrHue{0%{box-shadow:0 0 16px #fde047}33%{box-shadow:0 0 16px #ff8a3d}66%{box-shadow:0 0 16px #a855f7}100%{box-shadow:0 0 16px #fde047}}
 /* game */
 #gameArea{width:min(720px,96vw);text-align:center}
 .big-num{font-size:64px;font-weight:900;margin:14px 0}
@@ -218,7 +235,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   <div class="toolbar">
     <input id="cari" placeholder="Cari game...">
     <select id="filterMode"><option value="">Semua mode</option><option value="1v1">1v1</option><option value="2v2">2v2</option><option value="3v3">3v3</option></select>
-    <select id="filterGenre"><option value="">Semua genre</option><option value="Matematika">Matematika</option><option value="Refleks">Refleks</option><option value="Tap">Tap</option><option value="Memori">Memori</option><option value="Kata">Kata</option><option value="Keberuntungan">Keberuntungan</option><option value="Strategi">Strategi</option></select>
+    <select id="filterGenre"><option value="">Semua genre</option><option value="Matematika">Matematika</option><option value="Refleks">Refleks</option><option value="Tap">Tap</option><option value="Memori">Memori</option><option value="Kata">Kata</option><option value="Keberuntungan">Keberuntungan</option><option value="Strategi">Strategi</option><option value="Pengetahuan">Pengetahuan</option></select>
     <button class="btn ghost" id="btnDaftarBack">Kembali</button>
   </div>
   <div class="glist" id="glist"></div>
@@ -471,7 +488,33 @@ const GAMES = [
   {id:'ganjil', nama:'Ganjil atau Genap', mode:'1v1', genre:'Refleks', desc:'Tentukan angka ganjil atau genap secepatnya. 10 soal.'},
   {id:'lebihbesar', nama:'Lebih Besar', mode:'1v1', genre:'Refleks', desc:'Pilih angka yang lebih besar dari dua pilihan. 10 pasang.'},
   {id:'hitungdetik', nama:'Hitung Detik', mode:'1v1', genre:'Tap', desc:'Tekan tepat saat 5 detik berlalu. Paling dekat menang.'},
-  {id:'urutHuruf', nama:'Urut Huruf', mode:'1v1', genre:'Refleks', desc:'Ketuk huruf A sampai I berurutan dari grid yang diacak. Tercepat menang.'}
+  {id:'urutHuruf', nama:'Urut Huruf', mode:'1v1', genre:'Refleks', desc:'Ketuk huruf A sampai I berurutan dari grid yang diacak. Tercepat menang.'},
+  {id:'kuadrat', nama:'Kuadrat Kilat', mode:'1v1', genre:'Matematika', desc:'Hitung kuadrat angka dengan cepat. 10 soal, paling banyak benar menang.'},
+  {id:'akar', nama:'Akar Cepat', mode:'1v1', genre:'Matematika', desc:'Cari akar dari bilangan kuadrat. 10 soal.'},
+  {id:'deret', nama:'Lanjutkan Deret', mode:'1v1', genre:'Matematika', desc:'Tentukan angka berikutnya dari pola deret. 10 soal.'},
+  {id:'persen', nama:'Persen Cepat', mode:'1v1', genre:'Matematika', desc:'Hitung persen dari angka yang diberikan. 10 soal.'},
+  {id:'pecahan', nama:'Pecahan Terbesar', mode:'1v1', genre:'Matematika', desc:'Pilih pecahan yang nilainya paling besar. 10 soal.'},
+  {id:'kelipatan', nama:'Kelipatan', mode:'1v1', genre:'Matematika', desc:'Cari angka yang merupakan kelipatan dari angka yang diminta. 10 soal.'},
+  {id:'romawi', nama:'Angka Romawi', mode:'1v1', genre:'Matematika', desc:'Ubah angka romawi ke angka biasa. 10 soal.'},
+  {id:'tanda', nama:'Tanda Hilang', mode:'1v1', genre:'Matematika', desc:'Tentukan tanda operasi yang hilang: tambah, kurang, atau kali. 10 soal.'},
+  {id:'tambah3', nama:'Tiga Angka', mode:'1v1', genre:'Matematika', desc:'Jumlahkan tiga angka dengan cepat. 10 soal.'},
+  {id:'terbesar', nama:'Angka Terbesar', mode:'1v1', genre:'Refleks', desc:'Pilih angka paling besar dari empat pilihan. 10 soal.'},
+  {id:'huruf', nama:'Huruf Berikutnya', mode:'1v1', genre:'Kata', desc:'Tentukan huruf setelah huruf yang ditampilkan. 10 soal.'},
+  {id:'antonim', nama:'Lawan Kata', mode:'1v1', genre:'Kata', desc:'Pilih lawan kata yang benar. 10 soal.'},
+  {id:'sinonim', nama:'Sinonim Kilat', mode:'1v1', genre:'Kata', desc:'Pilih kata yang artinya sama. 10 soal.'},
+  {id:'hurufawal', nama:'Huruf Awal', mode:'1v1', genre:'Kata', desc:'Tentukan huruf pertama dari sebuah kata. 10 soal.'},
+  {id:'susun', nama:'Susun Kata', mode:'1v1', genre:'Kata', desc:'Susun huruf acak menjadi kata yang benar. 10 soal.'},
+  {id:'hitungkata', nama:'Hitung Huruf', mode:'1v1', genre:'Kata', desc:'Hitung jumlah huruf dalam sebuah kata. 10 soal.'},
+  {id:'terjemahan', nama:'Terjemahan Kilat', mode:'1v1', genre:'Kata', desc:'Pilih terjemahan Bahasa Inggris yang benar. 10 soal.'},
+  {id:'ibukota', nama:'Ibu Kota', mode:'1v1', genre:'Pengetahuan', desc:'Tebak ibu kota dari nama negara. 10 soal.'},
+  {id:'hewan', nama:'Tebak Hewan', mode:'1v1', genre:'Pengetahuan', desc:'Tebak nama hewan dari gambarnya. 10 soal.'},
+  {id:'buah', nama:'Tebak Buah', mode:'1v1', genre:'Pengetahuan', desc:'Tebak nama buah dari gambarnya. 10 soal.'},
+  {id:'warnabenda', nama:'Warna Benda', mode:'1v1', genre:'Pengetahuan', desc:'Tebak warna dari benda yang ditampilkan. 10 soal.'},
+  {id:'pola', nama:'Pola Warna Lanjut', mode:'1v1', genre:'Memori', desc:'Tebak warna berikutnya dari pola yang berulang. 10 soal.'},
+  {id:'kanan', nama:'Panah Kilat', mode:'1v1', genre:'Refleks', desc:'Pilih arah yang ditunjuk panah secepatnya. 10 soal.'},
+  {id:'tahan', nama:'Tahan Tiga Detik', mode:'1v1', genre:'Tap', desc:'Tahan tombol tepat 3 detik lalu lepas. Paling tepat menang.'},
+  {id:'tikus', nama:'Pukul Tikus', mode:'1v1', genre:'Tap', desc:'Pukul tikus yang muncul di 9 lubang selama 12 detik.'},
+  {id:'lupa', nama:'Ingat Angka Panjang', mode:'1v1', genre:'Memori', desc:'Hafalkan angka yang muncul lalu ketik ulang. 3 ronde.'}
 ];
 function renderDaftar(){
   const q = $('cari').value.trim().toLowerCase(), m = $('filterMode').value, g = $('filterGenre').value;
@@ -702,6 +745,60 @@ function mainReaksi(acak){
 }
 
 // ---------- Game 1v1 tambahan ----------
+// ---------- Generator soal kuis (dipakai banyak game pilihan ganda) ----------
+const ANT = [['besar','kecil'],['panas','dingin'],['tinggi','rendah'],['cepat','lambat'],['terang','gelap'],['kuat','lemah'],['luas','sempit'],['tua','muda'],['basah','kering'],['maju','mundur']];
+const SIN = [['cepat','kilat'],['indah','cantik'],['senang','gembira'],['pintar','cerdas'],['sedih','pilu'],['berani','gagah'],['mulai','awal'],['rumah','griya']];
+const IBU = [['Indonesia','Jakarta'],['Jepang','Tokyo'],['Prancis','Paris'],['Malaysia','Kuala Lumpur'],['Thailand','Bangkok'],['Korea Selatan','Seoul'],['Mesir','Kairo'],['Italia','Roma'],['Jerman','Berlin'],['Vietnam','Hanoi']];
+const HEWAN = [['🐘','Gajah'],['🐧','Pinguin'],['🦒','Jerapah'],['🐬','Lumba-lumba'],['🦁','Singa'],['🐢','Kura-kura'],['🦋','Kupu-kupu'],['🐍','Ular']];
+const BUAH = [['🍎','Apel'],['🍌','Pisang'],['🍇','Anggur'],['🍉','Semangka'],['🍍','Nanas'],['🥭','Mangga'],['🍓','Stroberi'],['🥥','Kelapa']];
+const WARNA_BENDA = [['🍎','Merah'],['🍌','Kuning'],['🍇','Ungu'],['🥬','Hijau'],['🌊','Biru'],['☁️','Putih'],['🌰','Cokelat'],['🍊','Oranye']];
+const TERJ = [['rumah','house'],['air','water'],['buku','book'],['kucing','cat'],['merah','red'],['makan','eat'],['besar','big'],['sekolah','school']];
+const KATA_PENDEK = ['siwalan','arena','juara','bintang','tangkas','kompak','lincah','pemenang','semangat','mantap'];
+const KATA_HITUNG = ['arena','juara','bintang','tangkas','kompak','lincah','pemenang','semangat','mantap','kilat','fokus','strategi','siwalan','cerdas','gembira'];
+const ALF = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const pilihAcak = (arr, acak) => arr[Math.floor(acak()*arr.length)];
+const campur = (arr, acak) => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(acak()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pilihLain = (pool, benar, n, acak) => { const h = [...new Set(pool)].filter(x=> x!==benar); const out=[]; while(out.length<n){ const v=pilihAcak(h,acak); if(!out.includes(v)) out.push(v); } return out; };
+const opsiCampur = (benar, lain, acak) => campur([benar, ...lain], acak);
+const ROM = [[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const toRom = n => { let s=''; ROM.forEach(([v,r])=>{ while(n>=v){ s+=r; n-=v; } }); return s; };
+const KUIS = {
+  kuadrat: a => { const n = 2+Math.floor(a()*11), b = n*n; return {teks:`${n}² = ?`, benar:String(b), opsi:opsiCampur(String(b), [String(b+n), String(b-n), String(b+2*n)], a)}; },
+  akar: a => { const n = 2+Math.floor(a()*14), N = n*n; return {teks:`√${N} = ?`, benar:String(n), opsi:opsiCampur(String(n), [String(n+1), String(n-1), String(n+2)], a)}; },
+  deret: a => { const s = 1+Math.floor(a()*20), d = 2+Math.floor(a()*8), b = s+4*d; return {teks:`${s}, ${s+d}, ${s+2*d}, ${s+3*d}, ?`, benar:String(b), opsi:opsiCampur(String(b), [String(b+d), String(b-1), String(b+1)], a)}; },
+  persen: a => { const p = [10,20,25,50][Math.floor(a()*4)], b = 20*(1+Math.floor(a()*8)), v = p*b/100; return {teks:`${p}% dari ${b} = ?`, benar:String(v), opsi:opsiCampur(String(v), [String(v+10), String(v+20), String(v*2)], a)}; },
+  pecahan: a => { const arr = []; while(arr.length<4){ const d = 2+Math.floor(a()*9), n = 1+Math.floor(a()*(d*2)), v = n/d; if(!arr.some(x=>x.v===v)) arr.push({v, l:`${n}/${d}`}); } const mx = arr.reduce((p,c)=> c.v>p.v ? c : p); return {teks:'Pecahan mana yang paling besar?', benar:mx.l, opsi:opsiCampur(mx.l, arr.filter(x=>x!==mx).map(x=>x.l), a)}; },
+  kelipatan: a => { const n = 3+Math.floor(a()*7), k = 5+Math.floor(a()*8), b = n*k; return {teks:`Mana kelipatan ${n}?`, benar:String(b), opsi:opsiCampur(String(b), [String(n*(k+1)+1), String(n*(k+2)+2), String(n*(k-1)+1)], a)}; },
+  romawi: a => { const n = 2+Math.floor(a()*48); return {teks:`${toRom(n)} = ?`, benar:String(n), opsi:opsiCampur(String(n), [String(n+1), String(n-1), String(n+2)], a)}; },
+  tanda: a => { const x = 4+Math.floor(a()*6), y = 2+Math.floor(a()*(x-2)); const ops = [['+',x+y],['−',x-y],['×',x*y]]; const pilih = ops[Math.floor(a()*3)]; return {teks:`${x} ? ${y} = ${pilih[1]}`, benar:pilih[0], opsi:opsiCampur(pilih[0], ops.filter(o=>o!==pilih).map(o=>o[0]), a)}; },
+  tambah3: a => { const x = 1+Math.floor(a()*30), y = 1+Math.floor(a()*30), z = 1+Math.floor(a()*30), b = x+y+z; return {teks:`${x} + ${y} + ${z} = ?`, benar:String(b), opsi:opsiCampur(String(b), [String(b+1), String(b-1), String(b+10)], a)}; },
+  terbesar: a => { const arr = []; while(arr.length<4){ const v = 10+Math.floor(a()*90); if(!arr.includes(v)) arr.push(v); } const mx = Math.max(...arr); return {teks:'Mana angka paling besar?', benar:String(mx), opsi:opsiCampur(String(mx), arr.filter(v=>v!==mx).map(String), a)}; },
+  huruf: a => { const L = Math.floor(a()*25), b = ALF[L+1]; return {teks:`Setelah ${ALF[L]} adalah?`, benar:b, opsi:opsiCampur(b, pilihLain(ALF.split('').filter(c=>c!==ALF[L]), b, 3, a), a)}; },
+  antonim: a => { const p = pilihAcak(ANT, a); const dua = a()<.5 ? [p[0],p[1]] : [p[1],p[0]]; return {teks:`Lawan kata "${dua[0]}" adalah?`, benar:dua[1], opsi:opsiCampur(dua[1], pilihLain(ANT.flat(), dua[1], 3, a), a)}; },
+  sinonim: a => { const p = pilihAcak(SIN, a); return {teks:`Sinonim kata "${p[0]}" adalah?`, benar:p[1], opsi:opsiCampur(p[1], pilihLain(SIN.flat(), p[1], 3, a), a)}; },
+  hurufawal: a => { const w = pilihAcak(KATA_PENDEK, a), b = w[0].toUpperCase(); return {teks:`Huruf pertama dari kata "${w}"?`, benar:b, opsi:opsiCampur(b, pilihLain(ALF.split(''), b, 3, a), a)}; },
+  susun: a => { const w = pilihAcak(KATA_PENDEK, a); let s = w; let tries = 0; while(s===w && tries<20){ s = campur(w.split(''), a).join(''); tries++; } return {teks:`Susun huruf: ${s.toUpperCase()}`, benar:w, opsi:opsiCampur(w, pilihLain(KATA_PENDEK, w, 3, a), a)}; },
+  hitungkata: a => { const w = pilihAcak(KATA_HITUNG, a), n = w.length; return {teks:`Berapa huruf dalam "${w}"?`, benar:String(n), opsi:opsiCampur(String(n), [String(n+1), String(n-1), String(n+2)], a)}; },
+  terjemahan: a => { const p = pilihAcak(TERJ, a); return {teks:`Bahasa Inggris dari "${p[0]}"?`, benar:p[1], opsi:opsiCampur(p[1], pilihLain(TERJ.map(x=>x[1]), p[1], 3, a), a)}; },
+  ibukota: a => { const p = pilihAcak(IBU, a); return {teks:`Ibu kota ${p[0]} adalah?`, benar:p[1], opsi:opsiCampur(p[1], pilihLain(IBU.map(x=>x[1]), p[1], 3, a), a)}; },
+  hewan: a => { const p = pilihAcak(HEWAN, a); return {teks:`${p[0]}<br><span style="font-size:16px">Ini hewan apa?</span>`, benar:p[1], opsi:opsiCampur(p[1], pilihLain(HEWAN.map(x=>x[1]), p[1], 3, a), a)}; },
+  buah: a => { const p = pilihAcak(BUAH, a); return {teks:`${p[0]}<br><span style="font-size:16px">Ini buah apa?</span>`, benar:p[1], opsi:opsiCampur(p[1], pilihLain(BUAH.map(x=>x[1]), p[1], 3, a), a)}; },
+  warnabenda: a => { const p = pilihAcak(WARNA_BENDA, a); return {teks:`${p[0]}<br><span style="font-size:16px">Warna benda ini apa?</span>`, benar:p[1], opsi:opsiCampur(p[1], pilihLain(WARNA_BENDA.map(x=>x[1]), p[1], 3, a), a)}; },
+  pola: a => { const C = ['🔴','🔵','🟢','🟡']; const len = a()<.5 ? 2 : 3; const pat = campur(C, a).slice(0, len); const seq = Array.from({length:6}, (_,i)=> pat[i%len]); const b = pat[6%len]; return {teks:`${seq.join(' ')} ❓`, benar:b, opsi:opsiCampur(b, C.filter(c=>c!==b), a)}; },
+  kanan: a => { const P = [['➡️','Kanan'],['⬅️','Kiri'],['⬆️','Atas'],['⬇️','Bawah']]; const p = pilihAcak(P, a); return {teks:`${p[0]}<br><span style="font-size:16px">Panah ini menunjuk ke?</span>`, benar:p[1], opsi:opsiCampur(p[1], P.filter(x=>x!==p).map(x=>x[1]), a)}; }
+};
+function kuis(gen, acak, body, selesai, tunggu){
+  const soal = Array.from({length:10}, ()=> gen(acak));
+  let no = 0, benar = 0; const tm = Date.now();
+  const tampil = () => {
+    if(no>=10){ selesai(benar, Date.now()-tm); tunggu(); return; }
+    const s = soal[no];
+    body.innerHTML = `<div class="sub">Soal ${no+1}/10</div><div class="big-num" style="font-size:${s.teks.length>22?'22px':'32px'}">${s.teks}</div><div class="opts">${s.opsi.map((v,i)=>`<button class="btn" data-i="${i}">${v}</button>`).join('')}</div>`;
+    document.querySelectorAll('[data-i]').forEach(b=> b.onclick = ()=>{ if(s.opsi[+b.dataset.i]===s.benar) benar++; no++; tampil(); });
+  };
+  tampil();
+}
+
 function jalankanGameBaru(id, acak){
   const body = $('gameBody');
   let sudahKirim = false;
@@ -1093,6 +1190,56 @@ function jalankanGameBaru(id, acak){
       else $('uhInfo').textContent = urut[k];
     });
   }
+
+  else if(KUIS[id]) kuis(KUIS[id], acak, body, selesai, tunggu);
+
+  else if(id==='tahan'){
+    body.innerHTML = `<div class="sub">Tahan tombol tepat 3 detik lalu lepas</div><button class="btn big" id="thBtn" style="width:220px;height:110px">TAHAN</button><div class="sub" id="thInfo">0.0 detik</div>`;
+    let mulai = 0, done = false;
+    const akhir = d => { if(done) return; done = true; clearInterval(jam); const sel = Math.abs(d-3000); selesai(Math.max(0, 1000-sel), sel); tunggu(); };
+    const jam = setInterval(()=>{ const el=$('thInfo'); if(!el || !mulai) return; el.textContent = ((Date.now()-mulai)/1000).toFixed(1)+' detik'; }, 100);
+    const btn = $('thBtn');
+    btn.onpointerdown = e => { e.preventDefault(); if(mulai||done) return; mulai = Date.now(); };
+    btn.onpointerup = () => { if(mulai && !done) akhir(Date.now()-mulai); };
+    btn.onpointerleave = () => { if(mulai && !done) akhir(Date.now()-mulai); };
+    setTimeout(()=>{ if(!done) akhir(mulai ? Date.now()-mulai : 8000); }, 8000);
+  }
+
+  else if(id==='tikus'){
+    body.innerHTML = `<div class="sub" id="tkInfo">Skor 0 · 12 detik</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${Array.from({length:9},(_,i)=>`<button class="btn" data-c="${i}" style="height:64px;font-size:30px">·</button>`).join('')}</div>`;
+    let hit = 0, aktif = -1, ok = true; const tm = Date.now();
+    const munculkan = () => {
+      if(!ok) return;
+      const c = Math.floor(acak()*9); aktif = c;
+      const el = document.querySelector(`[data-c="${c}"]`); if(el) el.textContent = '🐭';
+      setTimeout(()=>{ if(aktif===c){ aktif = -1; const e2 = document.querySelector(`[data-c="${c}"]`); if(e2) e2.textContent = '·'; } }, 900);
+    };
+    document.querySelectorAll('[data-c]').forEach(b=> b.onclick = ()=>{
+      if(!ok || +b.dataset.c !== aktif) return;
+      hit++; aktif = -1; b.textContent = '💥';
+      $('tkInfo').textContent = 'Skor '+hit+' · 12 detik';
+    });
+    const iv = setInterval(munculkan, 700);
+    setTimeout(()=>{ ok = false; clearInterval(iv); selesai(hit, Date.now()-tm); tunggu(); }, 12000);
+    munculkan();
+  }
+
+  else if(id==='lupa'){
+    let r = 0, benar = 0; const tm = Date.now();
+    const ronde = () => {
+      if(r>=3){ selesai(benar, Date.now()-tm); tunggu(); return; }
+      const len = 4+r; let num = ''; for(let i=0;i<len;i++) num += Math.floor(acak()*10);
+      body.innerHTML = `<div class="sub">Ronde ${r+1}/3 · hafalkan angkanya</div><div class="big-num" style="letter-spacing:6px">${num}</div>`;
+      setTimeout(()=>{
+        body.innerHTML = `<div class="sub">Ketik angka tadi</div><input id="lpIn" inputmode="numeric" maxlength="${len}" autocomplete="off" style="text-align:center;font-size:24px"><div class="row"><button class="btn" id="lpBtn">Kirim</button></div>`;
+        const kirim = () => { const v = $('lpIn') ? $('lpIn').value.trim() : ''; if(v===num) benar++; r++; ronde(); };
+        $('lpBtn').onclick = kirim;
+        $('lpIn').onkeydown = e => { if(e.key==='Enter') kirim(); };
+        $('lpIn').focus();
+      }, 1500 + len*300);
+    };
+    ronde();
+  }
 }
 // ---------- Mode tim 2v2 dan 3v3 ----------
 let roomModeAktif = null;
@@ -1160,7 +1307,7 @@ function hitungMundur(cb){
 }
 
 // ---------- Ikon & efek kemenangan ----------
-const IKON = {kurang:'➖', bagi:'➗', ganjil:'🎱', lebihbesar:'⚖️', hitungdetik:'⏱️', urutHuruf:'🔠', simbol:'🔷', perkalian:'✖️', ketukhuruf:'🔤', angkahilang:'❓', tepat:'🎯', hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
+const IKON = {kuadrat:'🟦', akar:'√', deret:'📈', persen:'💯', pecahan:'🍕', kelipatan:'🔂', romawi:'🏛️', tanda:'❓', tambah3:'➕', terbesar:'🔝', huruf:'🅰️', antonim:'↔️', sinonim:'🔁', hurufawal:'✏️', susun:'🧩', hitungkata:'📏', terjemahan:'🌐', ibukota:'🏙️', hewan:'🐘', buah:'🍎', warnabenda:'🖍️', pola:'🔴', kanan:'🧭', tahan:'✋', tikus:'🐭', lupa:'💭', kurang:'➖', bagi:'➗', ganjil:'🎱', lebihbesar:'⚖️', hitungdetik:'⏱️', urutHuruf:'🔠', simbol:'🔷', perkalian:'✖️', ketukhuruf:'🔤', angkahilang:'❓', tepat:'🎯', hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
 function confettiBurst(){
   const warna = ['#ffd166','#ff8a3d','#ff4d6d','#4ade80','#60a5fa','#c084fc'];
   for(let i=0;i<70;i++){
@@ -1180,8 +1327,8 @@ function loadLeaderboard(){
     const v = snap.val() || {};
     const list = Object.values(v).sort((a,b)=> (b.stars-a.stars) || (a.lastSeen-b.lastSeen));
     $('leaderList').innerHTML = list.length ? list.map((p,i)=>{
-      const st = p.stars||0, T = TIERS[tierOf(st)];
-      return `<div class="lrow"><span class="lrank ${i<3?'top':''}">${i+1}</span><div class="lbadge" style="background-image:url(${T.img});--glow:${T.glow}"></div><div class="lwho"><span class="lname">${esc(p.nama)}</span><span class="ljur">${esc(p.jurusan||'-')}</span><span class="ltier" style="--glow:${T.glow}">${T.nama}</span></div><span class="lstar">★ ${st}</span></div>`;
+      const st = p.stars||0, ti = tierOf(st), T = TIERS[ti];
+      return `<div class="lrow lt${ti}" style="--glow:${T.glow}"><span class="lrank ${i<3?'top':''}">${i+1}</span><div class="lbWrap${i<3?' top3':''}"><div class="lbadge" style="background-image:url(${T.img});--glow:${T.glow}"></div><i class="od"></i><i class="od d2"></i></div><div class="lwho"><span class="lname">${esc(p.nama)}</span><span class="ljur">${esc(p.jurusan||'-')}</span><span class="ltier">${T.nama}</span></div><span class="lstar">★ ${st}</span></div>`;
     }).join('') : '<div class="sub">Belum ada pemain</div>';
   });
 }
