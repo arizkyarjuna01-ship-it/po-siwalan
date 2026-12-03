@@ -210,16 +210,16 @@ const db = firebase.database();
 
 // ---------- Tier: 10 tingkat, ambang bintang, nama, warna, glow ----------
 const TIERS = [
-  {min:0,   nama:'Bronze',   glow:'#cd7f32', img:'img/badge1.png'},
-  {min:5,   nama:'Silver',   glow:'#c0c0c0', img:'img/badge2.png'},
-  {min:10,  nama:'Gold',     glow:'#ffd166', img:'img/badge3.png'},
-  {min:15,  nama:'Emerald',  glow:'#22c55e', img:'img/badge4.png'},
-  {min:20,  nama:'Sapphire', glow:'#3b82f6', img:'img/badge5.png'},
-  {min:25,  nama:'Ruby',     glow:'#ef4444', img:'img/badge6.png'},
-  {min:30,  nama:'Diamond',  glow:'#e0f2fe', img:'img/badge7.png'},
-  {min:50,  nama:'Amethyst', glow:'#a855f7', img:'img/badge8.png'},
-  {min:75,  nama:'Obsidian', glow:'#f97316', img:'img/badge9.png'},
-  {min:100, nama:'Mythic',   glow:'#fde047', img:'img/badge10.png'}
+  {min:0,   nama:'Rookie',   glow:'#cd7f32', img:'img/badge1.png'},
+  {min:5,   nama:'Apprentice',   glow:'#c0c0c0', img:'img/badge2.png'},
+  {min:10,  nama:'Veteran',     glow:'#ffd166', img:'img/badge3.png'},
+  {min:15,  nama:'Elite',  glow:'#22c55e', img:'img/badge4.png'},
+  {min:20,  nama:'Champion', glow:'#3b82f6', img:'img/badge5.png'},
+  {min:25,  nama:'Vanguard',     glow:'#ef4444', img:'img/badge6.png'},
+  {min:30,  nama:'Mythic',  glow:'#e0f2fe', img:'img/badge7.png'},
+  {min:50,  nama:'Sovereign', glow:'#a855f7', img:'img/badge8.png'},
+  {min:75,  nama:'Immortal', glow:'#f97316', img:'img/badge9.png'},
+  {min:100, nama:'Apex Siwalan', glow:'#fde047', img:'img/badge10.png'}
 ];
 function tierOf(stars){ let t=0; TIERS.forEach((x,i)=>{ if(stars>=x.min) t=i; }); return t; }
 
