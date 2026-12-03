@@ -116,6 +116,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <label>Nama<input id="inNama" maxlength="30" placeholder="Nama kamu"></label>
     <label>Nomor HP<input id="inHp" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx"></label>
     <label>Kode jurusan<input id="inJur" maxlength="6" placeholder="Contoh: IMT26 atau ARS24"></label>
+    <label>PIN 6 angka (buat sendiri, dipakai untuk masuk lagi)<input id="inPin" inputmode="numeric" type="password" pattern="[0-9]*" maxlength="6" placeholder="6 angka"></label>
     <div class="row" style="margin-top:14px"><button class="btn" id="btnMasuk">Masuk</button></div>
     <div class="msg" id="loginMsg"></div>
   </div>
@@ -161,7 +162,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
       <button class="btn" id="btnBuatKode">Buat undangan 1v1</button>
     </div>
     <div id="kodeBox" class="sub" style="font-size:22px;color:#ffd166;min-height:28px"></div>
-    <label>Kode undangan dari lawan<input id="inKode" maxlength="6" placeholder="6 karakter"></label>
+    <label>Kode undangan (6 angka)<input id="inKode" inputmode="numeric" type="tel" pattern="[0-9]*" maxlength="6" placeholder="6 angka" autocomplete="off"></label>
     <div class="row"><button class="btn ghost" id="btnGabung">Gabung</button><button class="btn ghost" id="btnDuelBack">Kembali</button></div>
     <h3 style="margin:14px 0 6px">Pemain online</h3>
     <div id="onlineList" style="max-height:160px;overflow:auto;text-align:left"></div>
@@ -237,7 +238,7 @@ function kunciHp(hp){ return hp.replace(/[^0-9]/g,''); }
 function simpanPemain(){
   if(!P) return;
   simpanLokal();
-  db.ref('players/'+kunciHp(P.hp)).set({nama:P.nama, jurusan:P.jurusan, stars:P.stars, streak:P.streak, lindung:P.lindung, bonusBar:P.bonusBar, lastSeen:Date.now()});
+  db.ref('players/'+kunciHp(P.hp)).set({nama:P.nama, jurusan:P.jurusan, stars:P.stars, streak:P.streak, lindung:P.lindung, bonusBar:P.bonusBar, pinHash:P.pinHash||'', lastSeen:Date.now()});
 }
 
 // ---------- Aturan bintang & bar ----------
@@ -272,31 +273,49 @@ function renderLobby(){
   $('barKanan').style.width = (P.bonusBar/5*100)+'%';
 }
 
-// ---------- Sign-in ----------
+// ---------- Waktu server (selisih jam HP tidak mengganggu) ----------
+let serverOffset = 0;
+db.ref('.info/serverTimeOffset').on('value', s => { serverOffset = s.val() || 0; });
+function srvNow(){ return Date.now() + serverOffset; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// ---------- Sign-in dengan PIN 6 angka ----------
 function validJur(s){ return /^[A-Z]{2,4}\d{2}$/.test(s.trim().toUpperCase()); }
 function validHp(s){ return /^08\d{8,13}$/.test(s.replace(/[\s-]/g,'')); }
-$('btnMasuk').onclick = () => {
-  const nama = $('inNama').value.trim(), hp = $('inHp').value.trim(), jur = $('inJur').value.trim().toUpperCase();
-  if(!nama) return $('loginMsg').textContent='Isi nama dulu';
-  if(!validHp(hp)) return $('loginMsg').textContent='Nomor HP harus diawali 08';
-  if(!validJur(jur)) return $('loginMsg').textContent='Kode jurusan contoh: IMT26 atau ARS24';
-  const key = kunciHp(hp);
-  db.ref('players/'+key).once('value').then(snap=>{
-    const d = snap.val() || {};
-    P = {uid:key, nama, hp, jurusan:jur, stars:d.stars||0, streak:d.streak||0, lindung:d.lindung||0, bonusBar:d.bonusBar||0};
-    simpanPemain();
-    mulaiOnline();
-    show('lobby'); renderLobby();
-  }).catch(()=> $('loginMsg').textContent='Gagal terhubung ke server');
+function validPin(s){ return /^\d{6}$/.test(s); }
+async function hashPin(hp, pin){
+  const data = new TextEncoder().encode('siwalan-arena|' + kunciHp(hp) + '|' + pin);
+  const buf = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+$('btnMasuk').onclick = async () => {
+  const nama = $('inNama').value.trim(), hp = $('inHp').value.trim(), jur = $('inJur').value.trim().toUpperCase(), pin = $('inPin').value.trim();
+  const msg = t => { $('loginMsg').textContent = t; };
+  if(!nama) return msg('Isi nama dulu');
+  if(!validHp(hp)) return msg('Nomor HP harus diawali 08');
+  if(!validJur(jur)) return msg('Kode jurusan contoh: IMT26 atau ARS24');
+  if(!validPin(pin)) return msg('PIN harus 6 angka');
+  try{
+    const key = kunciHp(hp), pinHash = await hashPin(hp, pin);
+    const d = (await db.ref('players/'+key).once('value')).val() || {};
+    if(d.pinHash && d.pinHash !== pinHash) return msg('PIN salah');
+    P = {uid:key, nama, hp, jurusan:jur, stars:d.stars||0, streak:d.streak||0, lindung:d.lindung||0, bonusBar:d.bonusBar||0, pinHash};
+    simpanPemain(); mulaiOnline(); show('lobby'); renderLobby(); msg('');
+  } catch(e){ msg('Gagal terhubung ke server'); }
 };
 
-// ---------- Presence online ----------
-let statusGame = 'online';
+// ---------- Presence online + inbox undangan ----------
+let statusGame = 'online', presenceTimer = null, inboxRef = null;
 function mulaiOnline(){
+  if(!P) return;
   const ref = db.ref('online/'+P.uid);
   ref.onDisconnect().remove();
-  setInterval(()=> { if(P) ref.set({nama:P.nama, stars:P.stars, status:statusGame, t:Date.now()}); }, 20000);
-  ref.set({nama:P.nama, stars:P.stars, status:statusGame, t:Date.now()});
+  clearInterval(presenceTimer);
+  presenceTimer = setInterval(()=> { if(P) ref.set({nama:P.nama, stars:P.stars, status:statusGame, t:srvNow()}); }, 20000);
+  ref.set({nama:P.nama, stars:P.stars, status:statusGame, t:srvNow()});
+  if(inboxRef) inboxRef.off();
+  inboxRef = db.ref('invites/'+P.uid);
+  inboxRef.on('child_added', snap => tampilUndangan(snap.key, snap.val()));
 }
 
 // ---------- Navigasi awal ----------
@@ -333,70 +352,135 @@ function renderDaftar(){
 }
 $('cari').oninput = renderDaftar; $('filterMode').onchange = renderDaftar; $('filterGenre').onchange = renderDaftar;
 
-let gameAktif = null, roomKode = null, roomRef = null, peranSaya = null;
+let gameAktif = null, roomKode = null, roomRef = null, peranSaya = null, duelTimer = null;
+function namaGame(id){ const g = GAMES.find(x=>x.id===id); return g ? g.nama : id; }
 function pilihGame(id){
   gameAktif = GAMES.find(x=>x.id===id);
   $('duelTitle').textContent = gameAktif.nama + ' · 1v1';
   $('kodeBox').textContent=''; $('inKode').value=''; $('duelMsg').textContent='';
   renderOnline();
+  clearInterval(duelTimer); duelTimer = setInterval(renderOnline, 5000);
   show('duelMenu');
 }
-$('btnDuelBack').onclick = () => { if(roomRef) roomRef.off(); show('daftarGame'); };
+function keluarDuel(){
+  clearInterval(duelTimer); duelTimer = null;
+  if(roomRef){
+    const rr = roomRef; roomRef = null; rr.off('value');
+    rr.once('value').then(s=>{ const r = s.val(); if(r && !r.b && peranSaya==='a') rr.remove(); });
+  }
+  show('daftarGame');
+}
+$('btnDuelBack').onclick = keluarDuel;
 
 function renderOnline(){
   db.ref('online').once('value').then(snap=>{
-    const v = snap.val() || {}, now = Date.now();
-    const daftar = Object.entries(v).filter(([k,x])=> k!==P.uid && now - x.t < 60000 && x.status==='online');
-    $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>`<div class="lrow"><span class="lname">${x.nama}</span><span class="lstar">★${x.stars}</span><button class="btn ghost" style="padding:6px 10px;font-size:13px" data-lawan="${k}">Tantang</button></div>`).join('') : '<small>Belum ada pemain online yang tersedia</small>';
-    document.querySelectorAll('[data-lawan]').forEach(b=> b.onclick = ()=> tantang(b.dataset.lawan));
+    const v = snap.val() || {}, now = srvNow();
+    const daftar = Object.entries(v).filter(([k,x])=> k!==P.uid && x && now - x.t < 60000 && x.status==='online');
+    $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>`<div class="lrow"><span class="lname">${esc(x.nama)}</span><span class="lstar">★${x.stars}</span><button class="btn ghost" style="padding:6px 10px;font-size:13px" data-lawan="${esc(k)}" data-nama="${esc(x.nama)}">Tantang</button></div>`).join('') : '<small>Belum ada pemain online yang tersedia</small>';
+    document.querySelectorAll('[data-lawan]').forEach(b=> b.onclick = ()=> tantang(b.dataset.lawan, b.dataset.nama));
   });
 }
 
-function kodeAcak(){ return Math.random().toString(36).slice(2,8).toUpperCase(); }
-function buatRoom(kode, targetUid){
-  roomKode = kode; peranSaya = 'a';
-  const ref = db.ref('rooms/'+kode);
-  ref.set({game:gameAktif.id, a:{uid:P.uid,nama:P.nama}, b:null, target:targetUid||null, status:'menunggu', skor:{}, mulai: null, seed: Math.floor(Math.random()*1e9)});
-  ref.onDisconnect().remove();
-  return ref;
+// Kode undangan 6 angka, dipastikan belum dipakai room lain
+async function kodeRoomBaru(){
+  for(let i=0;i<20;i++){
+    const k = String(100000 + Math.floor(Math.random()*900000));
+    const s = await db.ref('rooms/'+k).once('value');
+    if(!s.exists()) return k;
+  }
+  throw new Error('kode habis');
 }
-$('btnBuatKode').onclick = () => {
-  const kode = kodeAcak();
-  roomRef = buatRoom(kode, null);
-  $('kodeBox').textContent = 'Kode undangan: ' + kode + ' (bagikan ke lawan)';
+async function buatRoomBaru(targetUid){
+  if(roomRef){ roomRef.off('value'); }
+  const kode = await kodeRoomBaru();
+  roomKode = kode; peranSaya = 'a'; roomRef = db.ref('rooms/'+kode);
+  await roomRef.set({game:gameAktif.id, a:{uid:P.uid, nama:P.nama}, b:null, target:targetUid||null, status:'menunggu', skor:{}, mulai:null, seed:Math.floor(Math.random()*1e9)});
+  roomRef.onDisconnect().remove();
   dengarRoom();
-};
-function tantang(uidLawan){
-  const kode = kodeAcak();
-  roomRef = buatRoom(kode, uidLawan);
-  $('duelMsg').textContent = 'Tantangan terkirim, menunggu lawan...';
-  dengarRoom();
+  return kode;
 }
-$('btnGabung').onclick = () => {
-  const kode = $('inKode').value.trim().toUpperCase();
-  if(!kode) return $('duelMsg').textContent='Isi kode undangan';
-  const ref = db.ref('rooms/'+kode);
-  ref.once('value').then(snap=>{
-    const r = snap.val();
-    if(!r) return $('duelMsg').textContent='Kode tidak ditemukan';
-    if(r.game!==gameAktif.id) return $('duelMsg').textContent='Kode ini untuk game lain';
-    if(r.b) return $('duelMsg').textContent='Room sudah penuh';
-    if(r.a.uid===P.uid) return $('duelMsg').textContent='Tidak bisa melawan diri sendiri';
-    if(r.target && r.target!==P.uid) return $('duelMsg').textContent='Tantangan ini bukan untukmu';
-    roomKode = kode; peranSaya = 'b'; roomRef = ref;
-    return ref.update({b:{uid:P.uid,nama:P.nama}, status:'mulai', mulai: Date.now()+3000});
-  });
+$('btnBuatKode').onclick = async ()=>{
+  try{
+    const kode = await buatRoomBaru(null);
+    $('kodeBox').textContent = 'Kode undangan: ' + kode + ' (bagikan ke lawan)';
+    $('duelMsg').textContent = 'Menunggu lawan bergabung...';
+  } catch(e){ $('duelMsg').textContent = 'Gagal membuat undangan'; }
 };
+async function tantang(uidLawan, namaLawan){
+  try{
+    const kode = await buatRoomBaru(uidLawan);
+    await db.ref('invites/'+uidLawan+'/'+kode).set({nama:P.nama, game:gameAktif.id, t:srvNow()});
+    $('kodeBox').textContent = 'Kode undangan: ' + kode;
+    $('duelMsg').textContent = 'Tantangan dikirim ke ' + namaLawan + '. Menunggu jawaban...';
+  } catch(e){ $('duelMsg').textContent = 'Gagal mengirim tantangan'; }
+}
+
+// Gabung room: transaksi supaya hanya satu pemain yang berhasil masuk
+async function gabungKode(kode){
+  const tampil = t => { if($('duelMenu').classList.contains('on')) $('duelMsg').textContent = t; else toast(t); };
+  try{
+    const ref = db.ref('rooms/'+kode);
+    const r = (await ref.once('value')).val();
+    if(!r) return tampil('Kode tidak ditemukan');
+    if(!gameAktif || r.game!==gameAktif.id) return tampil('Kode ini untuk game lain: ' + namaGame(r.game));
+    if(r.a.uid===P.uid) return tampil('Tidak bisa melawan diri sendiri');
+    if(r.target && r.target!==P.uid) return tampil('Tantangan ini bukan untukmu');
+    if(r.b || r.status!=='menunggu') return tampil('Undangan ini sudah dipakai');
+    const res = await ref.transaction(cur => {
+      if(!cur || cur.b || cur.status!=='menunggu') return;
+      cur.b = {uid:P.uid, nama:P.nama}; cur.status = 'mulai'; cur.mulai = srvNow() + 3000;
+      return cur;
+    });
+    if(!res.committed) return tampil('Undangan ini sudah dipakai');
+    roomKode = kode; peranSaya = 'b';
+    if(roomRef) roomRef.off('value');
+    roomRef = ref;
+    dengarRoom();
+    tampil('Lawan ditemukan, game dimulai...');
+  } catch(e){ tampil('Gagal terhubung ke server'); }
+}
+$('btnGabung').onclick = ()=>{
+  const kode = $('inKode').value.replace(/\D/g,'');
+  if(kode.length!==6) return $('duelMsg').textContent = 'Kode harus 6 angka';
+  gabungKode(kode);
+};
+
+// Undangan masuk (dari tantangan pemain lain)
+function tampilUndangan(kode, u){
+  if(!u || !P) return;
+  const ref = db.ref('invites/'+P.uid+'/'+kode);
+  if(srvNow() - (u.t||0) > 120000 || statusGame==='in-game'){ ref.remove(); return; }
+  let box = $('undangan');
+  if(!box){
+    box = document.createElement('div'); box.id = 'undangan';
+    box.style.cssText = 'position:fixed;left:50%;top:50px;transform:translateX(-50%);background:#1c2540;border:2px solid #ffb938;border-radius:14px;padding:14px 18px;z-index:10;text-align:center;width:min(360px,92vw)';
+    document.body.appendChild(box);
+  }
+  box.innerHTML = `<div><b>${esc(u.nama)}</b> menantangmu di <b>${esc(namaGame(u.game))}</b></div><div class="sub">Kode: ${esc(kode)}</div><div class="row" style="margin-top:8px"><button class="btn" id="uTerima">Terima</button><button class="btn ghost" id="uTolak">Tolak</button></div>`;
+  box.style.display = 'block';
+  const tutup = ()=>{ box.style.display = 'none'; ref.remove(); };
+  $('uTolak').onclick = tutup;
+  $('uTerima').onclick = ()=>{
+    tutup();
+    const g = GAMES.find(x=>x.id===u.game); if(!g) return;
+    gameAktif = g; gabungKode(kode);
+  };
+}
+
+// Mendengarkan room: kedua pemain memulai game pada waktu mulai yang sama
 function dengarRoom(){
+  if(!roomRef) return;
+  roomRef.off('value');
+  let sudahMulai = false;
   roomRef.on('value', snap=>{
     const r = snap.val();
-    if(!r){ return; }
-    if(r.status==='mulai' && r.b && r.a && !gameAktif._sudahMulai){
-      gameAktif._sudahMulai = true;
-      $('duelMsg').textContent='Lawan ditemukan: '+(peranSaya==='a'?r.b.nama:r.a.nama);
-      setTimeout(()=> mulaiGame(r), Math.max(0, r.mulai-Date.now()));
+    if(!r) return;
+    if(r.status==='mulai' && r.a && r.b && !sudahMulai){
+      sudahMulai = true;
+      $('duelMsg').textContent = 'Lawan: ' + (peranSaya==='a' ? r.b.nama : r.a.nama) + ' · mulai dalam 3 detik';
+      setTimeout(()=> mulaiGame(r), Math.max(0, r.mulai - srvNow()));
     }
-    if(r.status==='selesai'){ hasilAkhir(r); }
+    if(r.status==='selesai') hasilAkhir(r);
   });
 }
 
@@ -436,8 +520,8 @@ function hasilAkhir(r){
   $('btnSelesai').onclick = ()=> resetKeLobi();
 }
 function resetKeLobi(){
-  hasilSudahDitampilkan = false; gameAktif._sudahMulai = false;
-  if(roomRef){ roomRef.off(); roomRef.remove().catch(()=>{}); roomRef = null; }
+  hasilSudahDitampilkan = false;
+  if(roomRef){ roomRef.off('value'); roomRef = null; }
   show('lobby'); renderLobby();
 }
 $('btnKeluarGame').onclick = () => { if(confirm('Keluar dari pertandingan?')) resetKeLobi(); };
@@ -608,7 +692,7 @@ function loadLeaderboard(){
   db.ref('players').once('value').then(snap=>{
     const v = snap.val() || {};
     const list = Object.values(v).sort((a,b)=> (b.stars-a.stars) || (a.lastSeen-b.lastSeen));
-    $('leaderList').innerHTML = list.length ? list.map((p,i)=>`<div class="lrow"><span class="lrank ${i<5?'top':''}">${i+1}</span><span class="lname">${p.nama}</span><span class="lstar">★ ${p.stars||0}</span></div>`).join('') : '<div class="sub">Belum ada pemain</div>';
+    $('leaderList').innerHTML = list.length ? list.map((p,i)=>`<div class="lrow"><span class="lrank ${i<5?'top':''}">${i+1}</span><span class="lname">${esc(p.nama)}</span><span class="lstar">★ ${p.stars||0}</span></div>`).join('') : '<div class="sub">Belum ada pemain</div>';
   });
 }
 
