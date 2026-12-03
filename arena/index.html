@@ -78,7 +78,14 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 @keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .flash{animation:fl .5s}
 @keyframes fl{0%{background:#ff4d6d55}100%{background:transparent}}
-#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1c2540;padding:10px 16px;border-radius:12px;display:none;z-index:9;border:2px solid #ffb938}
+#reviewBox{position:fixed;inset:0;background:rgba(5,8,16,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:8;gap:16px}
+#reviewBox.on{display:flex}
+.rvStrip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;width:100vw;padding:20px calc(50vw - 90px);box-sizing:border-box;-webkit-overflow-scrolling:touch}
+.rvItem{flex:0 0 180px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.rvItem .badge{width:150px;height:150px}
+.rvName{font-weight:900;font-size:18px}
+.rvSub{color:#9fb0d8;font-size:13px}
+.rvHint{color:#9fb0d8;font-size:14px}#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1c2540;padding:10px 16px;border-radius:12px;display:none;z-index:9;border:2px solid #ffb938}
 </style>
 </head>
 <body>
@@ -117,7 +124,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 <!-- 4. Lobby (landscape) -->
 <section id="lobby" class="screen lobby">
   <div class="pcard">
-    <div class="badge" id="badgeImg"></div>
+    <div class="badge" id="badgeImg" role="button" title="Ketuk untuk melihat semua badge" style="cursor:pointer"></div>
     <div id="tierName" style="font-weight:800;font-size:20px"></div>
     <div class="stars" id="starRow"></div>
     <div id="pNama" style="font-size:18px"></div>
@@ -180,6 +187,12 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   </div>
 </section>
 
+<!-- 9. Review semua badge -->
+<div id="reviewBox">
+  <div class="rvHint">Geser ke kanan untuk melihat semua tier</div>
+  <div class="rvStrip" id="rvStrip"></div>
+  <button class="btn ghost" id="btnReviewTutup">Tutup</button>
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -466,6 +479,20 @@ function loadLeaderboard(){
   });
 }
 
+// ---------- Review semua badge (geser horizontal) ----------
+function bukaReview(){
+  const idx = P ? tierOf(P.stars) : 0;
+  $('rvStrip').innerHTML = TIERS.map((T,i)=>
+    `<div class="rvItem"><div class="badge t${i}" style="background-image:url(${T.img}),linear-gradient(135deg,#1b2440,#0f1528);--glow:${T.glow}"></div><div class="rvName" style="color:${T.glow}">${T.nama}</div><div class="rvSub">${T.min} bintang${i===idx?' · Tier kamu':''}</div></div>`
+  ).join('');
+  $('reviewBox').classList.add('on');
+  requestAnimationFrame(()=>{
+    const el = $('rvStrip').children[idx];
+    if(el) el.scrollIntoView({inline:'center', block:'nearest'});
+  });
+}
+$('btnReviewTutup').onclick = () => $('reviewBox').classList.remove('on');
+$('badgeImg').onclick = bukaReview;
 // ---------- Cegah layar tersimpan otomatis ----------
 window.addEventListener('beforeunload', ()=>{ if(P) simpanLokal(); });
 </script>
