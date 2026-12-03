@@ -11,6 +11,10 @@ html{overscroll-behavior-y:none}
 .screen{display:none;position:absolute;inset:0;height:100%;padding:16px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 .screen.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .screen.on>*{margin-top:auto;margin-bottom:auto;flex-shrink:0}
+/* daftar game: toolbar dan grid rapat di atas, tidak terpisah oleh ruang kosong */
+#daftarGame{justify-content:flex-start;padding-top:24px}
+#daftarGame>*{margin-top:0;margin-bottom:0}
+#daftarGame .glist{margin-top:18px;padding-bottom:24px}
 html,body,.screen{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .btn{background:linear-gradient(180deg,#ffb938,#e8861e);color:#2a1505;border:0;border-radius:14px;padding:12px 22px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 0 #9a5a10;transition:transform .1s}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9a5a10}
