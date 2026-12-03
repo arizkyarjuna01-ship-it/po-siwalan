@@ -85,7 +85,35 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .rvItem .badge{width:150px;height:150px}
 .rvName{font-weight:900;font-size:18px}
 .rvSub{color:#9fb0d8;font-size:13px}
-.rvHint{color:#9fb0d8;font-size:14px}#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1c2540;padding:10px 16px;border-radius:12px;display:none;z-index:9;border:2px solid #ffb938}
+.rvHint{color:#9fb0d8;font-size:14px}html,body{background:radial-gradient(circle at 15% 15%,#1d2a55 0,transparent 40%),radial-gradient(circle at 85% 75%,#3a1d4d 0,transparent 45%),#0b0f1a}
+.screen.on{animation:screenIn .45s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.btn{transition:transform .12s, filter .12s, box-shadow .12s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.btn:active{transform:translateY(4px)}
+.card{box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.gcard{transition:transform .2s, border-color .2s, box-shadow .2s}
+.gcard:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 12px 30px rgba(255,185,56,.18)}
+.gcard .ikon{font-size:36px;margin-bottom:4px}
+.gchip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:#25305a;color:#ffd166;margin-top:6px}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(340px,86vw);margin:12px auto}
+.cell{height:90px;font-size:30px;transition:background .15s}
+.cell.ok{background:#22c55e;color:#06210f}
+.cell.bad{background:#ef4444}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(360px,90vw);margin:10px auto}
+.card-flip{position:relative;width:100%;aspect-ratio:1;border:0;border-radius:12px;background:none;padding:0;cursor:pointer;transform-style:preserve-3d;transition:transform .4s;color:#fff}
+.card-flip .front,.card-flip .back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:12px;backface-visibility:hidden;font-size:26px}
+.card-flip .front{background:linear-gradient(135deg,#3b2a6b,#1c2540);font-weight:900;color:#ffd166}
+.card-flip .back{background:#fff;transform:rotateY(180deg)}
+.card-flip.open,.card-flip.match{transform:rotateY(180deg)}
+.card-flip.match .back{background:#bbf7d0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(320px,80vw);margin:12px auto}
+.pad{height:120px;border:0;border-radius:18px;opacity:.45;transition:opacity .15s, transform .15s, box-shadow .15s;cursor:pointer}
+.pad.lit{opacity:1;transform:scale(1.05);box-shadow:0 0 30px currentColor}
+.pad:disabled{cursor:default}
+.conf{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;z-index:11;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1c2540;padding:10px 16px;border-radius:12px;display:none;z-index:9;border:2px solid #ffb938}
 </style>
 </head>
 <body>
@@ -342,12 +370,16 @@ const GAMES = [
   {id:'ingat',   nama:'Ingat Urutan',  mode:'1v1', genre:'Memori',     desc:'Hafalkan urutan angka. Level tertinggi menang.'},
   {id:'bintang', nama:'Tangkap Bintang', mode:'1v1', genre:'Tap',      desc:'Ketuk bintang yang muncul di 9 kotak dalam 15 detik.'},
   {id:'dadu',    nama:'Lempar Dadu',   mode:'1v1', genre:'Keberuntungan', desc:'Lempar dadu 3 kali. Total tertinggi menang.'},
-  {id:'tebak',   nama:'Tebak Angka',   mode:'1v1', genre:'Strategi',   desc:'Tebak angka 1–50 dalam 6 percobaan. Lebih sedikit percobaan, skor lebih tinggi.'}
+  {id:'tebak',   nama:'Tebak Angka',   mode:'1v1', genre:'Strategi',   desc:'Tebak angka 1–50 dalam 6 percobaan. Lebih sedikit percobaan, skor lebih tinggi.'},
+  {id:'urut',     nama:'Urutkan Angka',  mode:'1v1', genre:'Refleks',  desc:'Tekan angka 1 sampai 9 berurutan dari grid yang diacak. 3 ronde, paling cepat menang.'},
+  {id:'kartu',    nama:'Cocokkan Kartu', mode:'1v1', genre:'Memori',   desc:'Buka dua kartu, cari pasangan buah yang sama. Langkah paling sedikit menang.'},
+  {id:'bs',       nama:'Benar atau Salah', mode:'1v1', genre:'Matematika', desc:'15 soal penjumlahan. Tentukan benar atau salah secepat mungkin.'},
+  {id:'polawarna', nama:'Pola Warna',    mode:'1v1', genre:'Memori',   desc:'Ingat urutan warna yang menyala, lalu ulangi. Level tertinggi menang.'}
 ];
 function renderDaftar(){
   const q = $('cari').value.trim().toLowerCase(), m = $('filterMode').value, g = $('filterGenre').value;
   const list = GAMES.filter(x => (!q || x.nama.toLowerCase().includes(q)) && (!m || x.mode===m) && (!g || x.genre===g));
-  $('glist').innerHTML = list.length ? list.map(x=>`<div class="gcard" data-id="${x.id}"><b>${x.nama}</b><br><small>${x.mode} · ${x.genre}</small><p style="margin-top:6px;font-size:14px">${x.desc}</p></div>`).join('') : '<div class="sub">Game tidak ditemukan</div>';
+  $('glist').innerHTML = list.length ? list.map(x=>`<div class="gcard" data-id="${x.id}"><div class="ikon">${IKON[x.id]||'🎮'}</div><b>${x.nama}</b><br><span class="gchip">${x.genre}</span><p style="margin-top:6px;font-size:14px;color:#b9c2dc">${x.desc}</p></div>`).join('') : '<div class="sub">Game tidak ditemukan</div>';
   document.querySelectorAll('.gcard').forEach(c=> c.onclick = ()=> pilihGame(c.dataset.id));
 }
 $('cari').oninput = renderDaftar; $('filterMode').onchange = renderDaftar; $('filterGenre').onchange = renderDaftar;
@@ -514,7 +546,7 @@ let hasilSudahDitampilkan = false;
 function hasilAkhir(r){
   if(hasilSudahDitampilkan) return; hasilSudahDitampilkan = true;
   const menang = r.pemenang === P.uid;
-  if(menang) catatMenang(); else catatKalah();
+  if(menang){ catatMenang(); confettiBurst(); } else catatKalah();
   statusGame = 'online'; mulaiOnline();
   $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${menang?'+1 bintang':'Coba lagi, bar perlindungan membantu'}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">Kembali ke Lobi</button></div>`;
   $('btnSelesai').onclick = ()=> resetKeLobi();
@@ -668,6 +700,105 @@ function jalankanGameBaru(id, acak){
     };
   }
 
+  else if(id==='urut'){
+    const RONDE = 3; let ronde = 0, totalMs = 0;
+    const mulaiRonde = () => {
+      if(ronde>=RONDE){ selesai(Math.max(0, 30000 - totalMs), Date.now()-t0); tunggu(); return; }
+      const angka = [1,2,3,4,5,6,7,8,9].map(v=>({v, r:acak()})).sort((a,b)=>a.r-b.r).map(o=>o.v);
+      let next = 1; const tm = Date.now();
+      body.innerHTML = `<div class="sub">Ronde ${ronde+1}/${RONDE} · tekan 1 sampai 9 berurutan</div><div class="grid9">${angka.map(n=>`<button class="btn ghost cell" data-n="${n}">${n}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-n]').forEach(b=> b.onclick = ()=>{
+        if(+b.dataset.n === next){
+          b.classList.add('ok'); b.disabled = true; next++;
+          if(next>9){ totalMs += Date.now()-tm; ronde++; setTimeout(mulaiRonde, 400); }
+        } else { b.classList.add('bad'); setTimeout(()=> b.classList.remove('bad'), 300); }
+      });
+    };
+    setTimeout(()=>{ if(!sudahKirim){ selesai(0, 60000); tunggu(); } }, 60000);
+    mulaiRonde();
+  }
+
+  else if(id==='kartu'){
+    const SIMBOL = ['🍎','🍊','🍋','🍇','🍉','🍓','🍒','🍑'];
+    const deck = [...SIMBOL, ...SIMBOL].map(s=>({s, r:acak()})).sort((a,b)=>a.r-b.r).map(o=>o.s);
+    let buka = [], cocok = 0, langkah = 0, kunci = false;
+    body.innerHTML = `<div class="sub" id="kInfo">Cocokkan pasangan · langkah 0</div><div class="grid4" id="kGrid"></div>`;
+    const grid = $('kGrid');
+    const bukaKartu = (c, i) => {
+      if(kunci || c.classList.contains('open') || c.classList.contains('match')) return;
+      c.classList.add('open'); buka.push({c, s:deck[i]});
+      if(buka.length===2){
+        kunci = true; langkah++;
+        const info = $('kInfo'); if(info) info.textContent = 'Cocokkan pasangan · langkah ' + langkah;
+        const [a, b] = buka;
+        if(a.s===b.s){
+          a.c.classList.add('match'); b.c.classList.add('match'); cocok++; buka = []; kunci = false;
+          if(cocok===SIMBOL.length){ selesai(Math.max(0, 1000 - langkah*10), Date.now()-t0); tunggu(); }
+        } else {
+          setTimeout(()=>{ a.c.classList.remove('open'); b.c.classList.remove('open'); buka = []; kunci = false; }, 700);
+        }
+      }
+    };
+    deck.forEach((s, i)=>{
+      const c = document.createElement('button');
+      c.className = 'card-flip'; c.innerHTML = `<span class="front">?</span><span class="back">${s}</span>`;
+      c.onclick = ()=> bukaKartu(c, i);
+      grid.appendChild(c);
+    });
+    setTimeout(()=>{ if(!sudahKirim){ selesai(cocok*10, 90000); tunggu(); } }, 90000);
+  }
+
+  else if(id==='bs'){
+    const soal = [];
+    for(let i=0;i<15;i++){
+      const a = 1+Math.floor(acak()*20), b = 1+Math.floor(acak()*20);
+      const benarSoal = acak() < 0.5;
+      const hasil = benarSoal ? a+b : a+b + (Math.floor(acak()*5)+1) * (acak()<0.5 ? 1 : -1);
+      soal.push({teks: `${a} + ${b} = ${hasil}`, benar: hasil===a+b});
+    }
+    let no = 0, skor = 0; const tm = Date.now();
+    const tampil = () => {
+      if(no>=15){ selesai(skor, Date.now()-tm); tunggu(); return; }
+      const s = soal[no];
+      body.innerHTML = `<div class="sub">Soal ${no+1}/15 · benar atau salah?</div><div class="big-num">${s.teks}</div><div class="opts"><button class="btn" data-j="1">✅ BENAR</button><button class="btn ghost" data-j="0">❌ SALAH</button></div>`;
+      document.querySelectorAll('[data-j]').forEach(b=> b.onclick = ()=>{ if((b.dataset.j==='1')===s.benar) skor++; no++; tampil(); });
+    };
+    tampil();
+  }
+
+  else if(id==='polawarna'){
+    const WARNA = [{c:'#ef4444'},{c:'#3b82f6'},{c:'#22c55e'},{c:'#facc15'}];
+    let urut = [], level = 0, lolos = 0;
+    const giliran = () => {
+      let k = 0;
+      body.querySelector('.sub').textContent = 'Giliranmu! Ulangi urutannya';
+      document.querySelectorAll('[data-p]').forEach(p=> p.onclick = ()=>{
+        p.classList.add('lit'); setTimeout(()=> p.classList.remove('lit'), 200);
+        if(+p.dataset.p===urut[k]){
+          k++;
+          if(k===urut.length){
+            lolos = level;
+            document.querySelectorAll('[data-p]').forEach(q=> q.disabled = true);
+            body.querySelector('.sub').textContent = 'Benar!';
+            setTimeout(tampilPola, 700);
+          }
+        } else { selesai(lolos, Date.now()-t0); tunggu(); }
+      });
+    };
+    const tampilPola = () => {
+      urut.push(Math.floor(acak()*4)); level = urut.length;
+      body.innerHTML = `<div class="sub">Level ${level} · perhatikan urutan warna</div><div class="grid2">${WARNA.map((w,i)=>`<button class="pad" data-p="${i}" style="background:${w.c};color:${w.c}"></button>`).join('')}</div>`;
+      let i = 0;
+      const jam = setInterval(()=>{
+        document.querySelectorAll('[data-p]').forEach(p=> p.classList.remove('lit'));
+        if(i>=urut.length){ clearInterval(jam); setTimeout(giliran, 400); return; }
+        const el = document.querySelector(`[data-p="${urut[i]}"]`); if(el) el.classList.add('lit');
+        i++;
+      }, 650);
+    };
+    tampilPola();
+  }
+
   else if(id==='tebak'){
     const target = 1 + Math.floor(acak()*50);
     let sisa = 6;
@@ -687,6 +818,21 @@ function jalankanGameBaru(id, acak){
     $('tIn').onkeydown = e => { if(e.key==='Enter') cek(); };
   }
 }
+// ---------- Ikon & efek kemenangan ----------
+const IKON = {hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
+function confettiBurst(){
+  const warna = ['#ffd166','#ff8a3d','#ff4d6d','#4ade80','#60a5fa','#c084fc'];
+  for(let i=0;i<70;i++){
+    const c = document.createElement('div'); c.className = 'conf';
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.background = warna[i % warna.length];
+    c.style.animationDelay = (Math.random()*0.6) + 's';
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(()=> c.remove(), 3500);
+  }
+}
+
 // ---------- Leaderboard: semua pemain terdaftar, termasuk 0 bintang ----------
 function loadLeaderboard(){
   db.ref('players').once('value').then(snap=>{
