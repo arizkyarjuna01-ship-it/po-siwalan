@@ -135,6 +135,12 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .badge.evolve{animation:tuBurst 1s cubic-bezier(.2,1.3,.4,1) both}
 .lbox{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(420px,40vw)}
 .menu{display:flex;flex-direction:column;gap:12px;width:min(340px,40vw)}
+/* lobi: kartu dan tombol dibuat lebih besar supaya ruang kosong terisi */
+.lobby .pcard{width:min(420px,92vw);padding:26px 22px 28px;box-sizing:border-box;gap:10px}
+.lobby .menu{width:min(380px,90vw);gap:14px}
+.lobby .menu .btn{width:100%;height:60px;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;padding:0 18px}
+.lobby .menu .btn.big{height:72px;font-size:26px}
+.lobby #badgeWrap{margin-top:12px}
 /* list */
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;width:min(900px,96vw)}
 .toolbar input{flex:1;min-width:160px}
@@ -312,7 +318,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <label>Nomor HP<input id="inHp" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx"></label>
     <label>Kode jurusan<input id="inJur" maxlength="6" placeholder="Contoh: IMT26 atau ARS24"></label>
     <label>PIN 6 angka (buat sendiri, dipakai untuk masuk lagi)<input id="inPin" inputmode="numeric" type="password" pattern="[0-9]*" maxlength="6" placeholder="6 angka"></label>
-    <div class="row" style="margin-top:14px"><button class="btn" id="btnMasuk">Masuk</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="btnMasuk">🔑 Sign In</button></div>
     <div class="msg" id="loginMsg"></div>
   </div>
 </section>
@@ -331,9 +337,9 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     </div>
   </div>
   <div class="menu">
-    <button class="btn big" id="btnPlay">PLAY</button>
+    <button class="btn big" id="btnPlay">🎮 PLAY</button>
     <button class="btn ghost" id="btnLeader">🏆 Leaderboard</button>
-    <button class="btn ghost" id="btnKeluarLobby">Keluar</button>
+    <button class="btn ghost" id="btnKeluarLobby">🚪 Exit</button>
   </div>
 </section>
 
@@ -343,7 +349,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <input id="cari" placeholder="Cari game...">
     <select id="filterMode"><option value="">Semua mode</option><option value="1v1">1v1</option><option value="2v2">2v2</option><option value="3v3">3v3</option></select>
     <select id="filterGenre"><option value="">Semua genre</option><option value="Matematika">Matematika</option><option value="Refleks">Refleks</option><option value="Tap">Tap</option><option value="Memori">Memori</option><option value="Kata">Kata</option><option value="Keberuntungan">Keberuntungan</option><option value="Strategi">Strategi</option><option value="Pengetahuan">Pengetahuan</option></select>
-    <button class="btn ghost" id="btnDaftarBack">Kembali</button>
+    <button class="btn ghost" id="btnDaftarBack">← Back</button>
   </div>
   <div class="glist" id="glist"></div>
 </section>
@@ -353,11 +359,11 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   <div class="card" style="text-align:center">
     <h2 id="duelTitle"></h2>
     <div class="row" style="margin:12px 0">
-      <button class="btn" id="btnBuatKode">Buat undangan 1v1</button><button class="btn ghost" id="btnBuatTim2">Tim 2v2</button><button class="btn ghost" id="btnBuatTim3">Tim 3v3</button>
+      <button class="btn" id="btnBuatKode">⚔️ Create 1v1 Invite</button><button class="btn ghost" id="btnBuatTim2">👥 Team 2v2</button><button class="btn ghost" id="btnBuatTim3">👥 Team 3v3</button>
     </div>
     <div id="kodeBox" class="sub" style="font-size:22px;color:#ffd166;min-height:28px"></div>
     <label>Kode undangan (6 angka)<input id="inKode" inputmode="numeric" type="tel" pattern="[0-9]*" maxlength="6" placeholder="6 angka" autocomplete="off"></label>
-    <div class="row"><button class="btn ghost" id="btnGabung">Gabung</button><button class="btn ghost" id="btnDuelBack">Kembali</button></div>
+    <div class="row"><button class="btn ghost" id="btnGabung">🔗 Join</button><button class="btn ghost" id="btnDuelBack">← Back</button></div>
     <h3 style="margin:14px 0 6px">Pemain online</h3>
     <div id="onlineList" style="max-height:160px;overflow:auto;text-align:left"></div>
     <div class="msg" id="duelMsg"></div>
@@ -369,7 +375,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   <div id="gameArea">
     <div class="hud"><span id="hudLeft"></span><span id="hudRight"></span></div>
     <div id="gameBody"></div>
-    <div class="row" style="margin-top:14px"><button class="btn ghost" id="btnKeluarGame">Keluar</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="btnKeluarGame">🚪 Exit</button></div>
   </div>
 </section>
 
@@ -378,7 +384,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   <div class="card">
     <h2 style="text-align:center;margin-bottom:10px">Leaderboard</h2>
     <div class="lbox" id="leaderList"></div>
-    <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnLeaderBack">Kembali</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnLeaderBack">← Back</button></div>
   </div>
 </section>
 
@@ -386,7 +392,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 <div id="reviewBox">
   <div class="rvHint">Geser ke kanan untuk melihat semua tier</div>
   <div class="rvStrip" id="rvStrip"></div>
-  <button class="btn ghost" id="btnReviewTutup">Tutup</button>
+  <button class="btn ghost" id="btnReviewTutup">✖ Close</button>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -425,7 +431,7 @@ function starHTML(t, stars){
   if(isArcTier(t)){
     const n = t===0 ? stars : stars - T.min + 1;
     // Busur mengikuti lingkaran badge: pusat = pusat badge (150,110 di dalam wrapper 300x220)
-    const cx = 150, cy = 112, r = 88; let h = '';
+    const cx = 150, cy = 104, r = 96; let h = '';
     [-62,-31,0,31,62].forEach((deg,i)=>{
       const a = deg*Math.PI/180;
       const x = cx + r*Math.sin(a), y = cy - r*Math.cos(a);
@@ -707,7 +713,7 @@ function renderOnline(){
   db.ref('online').once('value').then(snap=>{
     const v = snap.val() || {}, now = srvNow();
     const daftar = Object.entries(v).filter(([k,x])=> k!==P.uid && x && now - x.t < 60000 && x.status==='online');
-    $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>`<div class="lrow"><span class="lname">${esc(x.nama)}</span><span class="lstar">★${x.stars}</span><button class="btn ghost" style="padding:6px 10px;font-size:13px" data-lawan="${esc(k)}" data-nama="${esc(x.nama)}">Tantang</button></div>`).join('') : '<small>Belum ada pemain online yang tersedia</small>';
+    $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>`<div class="lrow"><span class="lname">${esc(x.nama)}</span><span class="lstar">★${x.stars}</span><button class="btn ghost" style="padding:6px 10px;font-size:13px" data-lawan="${esc(k)}" data-nama="${esc(x.nama)}">⚔️ Challenge</button></div>`).join('') : '<small>Belum ada pemain online yang tersedia</small>';
     document.querySelectorAll('[data-lawan]').forEach(b=> b.onclick = ()=> tantang(b.dataset.lawan, b.dataset.nama));
   });
 }
@@ -792,7 +798,7 @@ function tampilUndangan(kode, u){
     box.style.cssText = 'position:fixed;left:50%;top:50px;transform:translateX(-50%);background:#1c2540;border:2px solid #ffb938;border-radius:14px;padding:14px 18px;z-index:10;text-align:center;width:min(360px,92vw)';
     document.body.appendChild(box);
   }
-  box.innerHTML = `<div><b>${esc(u.nama)}</b> menantangmu di <b>${esc(namaGame(u.game))}</b></div><div class="sub">Kode: ${esc(kode)}</div><div class="row" style="margin-top:8px"><button class="btn" id="uTerima">Terima</button><button class="btn ghost" id="uTolak">Tolak</button></div>`;
+  box.innerHTML = `<div><b>${esc(u.nama)}</b> menantangmu di <b>${esc(namaGame(u.game))}</b></div><div class="sub">Kode: ${esc(kode)}</div><div class="row" style="margin-top:8px"><button class="btn" id="uTerima">✅ Accept</button><button class="btn ghost" id="uTolak">❌ Decline</button></div>`;
   box.style.display = 'block';
   const tutup = ()=>{ box.style.display = 'none'; ref.remove(); };
   $('uTolak').onclick = tutup;
@@ -858,7 +864,7 @@ function hasilAkhir(r){
   const lindungSebelum = P.lindung>0;
   if(seri){ } else if(menang){ catatMenang(); confettiBurst(); } else catatKalah();
   statusGame = 'online'; mulaiOnline();
-  $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${seri?'🤝 SERI':menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${seri?'Tidak ada perubahan bintang':menang?'+1 ★ · streak '+P.streak:(lindungSebelum?'Perlindungan terpakai, bintang aman':'-1 ★ · coba lagi!')}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">Kembali ke Lobi</button></div>`;
+  $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${seri?'🤝 SERI':menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${seri?'Tidak ada perubahan bintang':menang?'+1 ★ · streak '+P.streak:(lindungSebelum?'Perlindungan terpakai, bintang aman':'-1 ★ · coba lagi!')}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">🏠 Back to Lobby</button></div>`;
   $('btnSelesai').onclick = ()=> resetKeLobi();
 }
 function resetKeLobi(){
@@ -1051,7 +1057,7 @@ function jalankanGameBaru(id, acak){
 
   else if(id==='dadu'){
     let total = 0, r = 0;
-    body.innerHTML = `<div class="sub" id="dInfo">Lempar 3 kali</div><div class="big-num" id="dAngka">🎲</div><button class="btn big" id="dBtn">LEMPAR</button>`;
+    body.innerHTML = `<div class="sub" id="dInfo">Lempar 3 kali</div><div class="big-num" id="dAngka">🎲</div><button class="btn big" id="dBtn">🎲 ROLL</button>`;
     const lempar = () => 1 + Math.floor(Math.random()*6);
     $('dBtn').onclick = ()=>{
       if(r>=3) return;
@@ -1132,7 +1138,7 @@ function jalankanGameBaru(id, acak){
     const tampil = () => {
       if(no>=15){ selesai(skor, Date.now()-tm); tunggu(); return; }
       const s = soal[no];
-      body.innerHTML = `<div class="sub">Soal ${no+1}/15 · benar atau salah?</div><div class="big-num">${s.teks}</div><div class="opts"><button class="btn" data-j="1">✅ BENAR</button><button class="btn ghost" data-j="0">❌ SALAH</button></div>`;
+      body.innerHTML = `<div class="sub">Soal ${no+1}/15 · benar atau salah?</div><div class="big-num">${s.teks}</div><div class="opts"><button class="btn" data-j="1">✅ TRUE</button><button class="btn ghost" data-j="0">❌ FALSE</button></div>`;
       document.querySelectorAll('[data-j]').forEach(b=> b.onclick = ()=>{ if((b.dataset.j==='1')===s.benar) skor++; no++; tampil(); });
     };
     tampil();
@@ -1211,7 +1217,7 @@ function jalankanGameBaru(id, acak){
     const mulaiRonde = () => {
       if(ronde>=RONDE){ selesai(skorTotal, Date.now()-tm); tunggu(); return; }
       const kecepatan = 0.9 + acak()*0.9;
-      body.innerHTML = `<div class="sub" id="tpInfo">Ronde ${ronde+1}/${RONDE} · tekan saat penanda di zona hijau</div><div class="meter"><div class="zona"></div><div class="penanda" id="pen"></div></div><button class="btn big" id="tepatBtn">TEKAN</button>`;
+      body.innerHTML = `<div class="sub" id="tpInfo">Ronde ${ronde+1}/${RONDE} · tekan saat penanda di zona hijau</div><div class="meter"><div class="zona"></div><div class="penanda" id="pen"></div></div><button class="btn big" id="tepatBtn">👆 TAP</button>`;
       let pos = 0, arah = 1, aktif = true, raf = null;
       const loop = () => {
         const el = $('pen');
@@ -1278,7 +1284,7 @@ function jalankanGameBaru(id, acak){
   else if(id==='tebak'){
     const target = 1 + Math.floor(acak()*50);
     let sisa = 6;
-    body.innerHTML = `<div class="sub" id="tInfo">Tebak angka 1–50 · ${sisa} percobaan</div><div class="big-num" id="tHint">?</div><div class="row"><input id="tIn" type="number" min="1" max="50" style="width:160px;text-align:center;font-size:22px"><button class="btn" id="tBtn">Tebak</button></div>`;
+    body.innerHTML = `<div class="sub" id="tInfo">Tebak angka 1–50 · ${sisa} percobaan</div><div class="big-num" id="tHint">?</div><div class="row"><input id="tIn" type="number" min="1" max="50" style="width:160px;text-align:center;font-size:22px"><button class="btn" id="tBtn">🎯 Guess</button></div>`;
     const cek = () => {
       const inp = $('tIn'); if(!inp) return;
       const v = +inp.value;
@@ -1318,7 +1324,7 @@ function jalankanGameBaru(id, acak){
     let no=0, benar=0; const tm=Date.now();
     const tampil = () => {
       if(no>=10){ selesai(benar, Date.now()-tm); tunggu(); return; }
-      body.innerHTML = `<div class="sub">Soal ${no+1}/10 · ganjil atau genap?</div><div class="big-num">${angka[no]}</div><div class="opts" style="grid-template-columns:1fr 1fr"><button class="btn" data-g="ganjil">GANJIL</button><button class="btn" data-g="genap">GENAP</button></div>`;
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10 · ganjil atau genap?</div><div class="big-num">${angka[no]}</div><div class="opts" style="grid-template-columns:1fr 1fr"><button class="btn" data-g="ganjil">ODD</button><button class="btn" data-g="genap">EVEN</button></div>`;
       document.querySelectorAll('[data-g]').forEach(b=> b.onclick = ()=>{ const jawab = angka[no]%2 ? 'ganjil' : 'genap'; if(b.dataset.g===jawab) benar++; no++; tampil(); });
     };
     tampil();
@@ -1337,7 +1343,7 @@ function jalankanGameBaru(id, acak){
   }
 
   else if(id==='hitungdetik'){
-    body.innerHTML = `<div class="sub">Tekan tepat saat 5 detik berlalu</div><div class="big-num" id="hdAngka">0.0</div><button class="btn big" id="hdBtn">TEKAN</button>`;
+    body.innerHTML = `<div class="sub">Tekan tepat saat 5 detik berlalu</div><div class="big-num" id="hdAngka">0.0</div><button class="btn big" id="hdBtn">👆 PRESS</button>`;
     const mulai = Date.now(); let jalan = true;
     const jam = setInterval(()=>{ const el=$('hdAngka'); if(!el){ clearInterval(jam); return; } el.textContent = ((Date.now()-mulai)/1000).toFixed(1); }, 100);
     const akhir = (skorAkhir, sel) => { if(!jalan) return; jalan=false; clearInterval(jam); selesai(skorAkhir, sel); tunggu(); };
@@ -1361,7 +1367,7 @@ function jalankanGameBaru(id, acak){
   else if(KUIS[id]) kuis(KUIS[id], acak, body, selesai, tunggu);
 
   else if(id==='tahan'){
-    body.innerHTML = `<div class="sub">Tahan tombol tepat 3 detik lalu lepas</div><button class="btn big" id="thBtn" style="width:220px;height:110px">TAHAN</button><div class="sub" id="thInfo">0.0 detik</div>`;
+    body.innerHTML = `<div class="sub">Tahan tombol tepat 3 detik lalu lepas</div><button class="btn big" id="thBtn" style="width:220px;height:110px">✋ HOLD</button><div class="sub" id="thInfo">0.0 detik</div>`;
     let mulai = 0, done = false;
     const akhir = d => { if(done) return; done = true; clearInterval(jam); const sel = Math.abs(d-3000); selesai(Math.max(0, 1000-sel), sel); tunggu(); };
     const jam = setInterval(()=>{ const el=$('thInfo'); if(!el || !mulai) return; el.textContent = ((Date.now()-mulai)/1000).toFixed(1)+' detik'; }, 100);
@@ -1398,7 +1404,7 @@ function jalankanGameBaru(id, acak){
       const len = 4+r; let num = ''; for(let i=0;i<len;i++) num += Math.floor(acak()*10);
       body.innerHTML = `<div class="sub">Ronde ${r+1}/3 · hafalkan angkanya</div><div class="big-num" style="letter-spacing:6px">${num}</div>`;
       setTimeout(()=>{
-        body.innerHTML = `<div class="sub">Ketik angka tadi</div><input id="lpIn" inputmode="numeric" maxlength="${len}" autocomplete="off" style="text-align:center;font-size:24px"><div class="row"><button class="btn" id="lpBtn">Kirim</button></div>`;
+        body.innerHTML = `<div class="sub">Ketik angka tadi</div><input id="lpIn" inputmode="numeric" maxlength="${len}" autocomplete="off" style="text-align:center;font-size:24px"><div class="row"><button class="btn" id="lpBtn">📤 Send</button></div>`;
         const kirim = () => { const v = $('lpIn') ? $('lpIn').value.trim() : ''; if(v===num) benar++; r++; ronde(); };
         $('lpBtn').onclick = kirim;
         $('lpIn').onkeydown = e => { if(e.key==='Enter') kirim(); };
