@@ -78,6 +78,37 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 @keyframes tuText{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes tuFade{0%{opacity:0}9%{opacity:1}86%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes tuRaysSpin{to{transform:rotate(360deg)}}
+/* layar pilihan: kiri palet PO (krem, oranye, cokelat), kanan palet Arena futuristik (neon) */
+#pilih.screen.split{flex-direction:row;align-items:stretch;justify-content:stretch;padding:0;gap:0;overflow:hidden}
+#pilih.split>*{margin:0}
+.sp{flex:1 1 0;position:relative;display:flex;align-items:center;justify-content:flex-start;padding:28px 22px;border:0;cursor:pointer;text-align:left;font-family:inherit;overflow:hidden;transition:flex .5s cubic-bezier(.3,1.2,.4,1),opacity .4s ease;-webkit-tap-highlight-color:transparent}
+.spIn{position:relative;z-index:2;max-width:280px}
+.spIn small{display:block;font-size:11px;letter-spacing:3px;font-weight:800;opacity:.85}
+.spIn h2{font-size:26px;font-weight:900;margin:6px 0 8px;line-height:1.15}
+.spIn p{font-size:14px;line-height:1.5;margin:0 0 16px;opacity:.92}
+.spBtn{display:inline-block;font-weight:800;font-size:15px;padding:10px 16px;border-radius:12px}
+.sp-po{background:radial-gradient(circle at 85% 12%,#F7E3C3 0,transparent 45%),radial-gradient(circle at 10% 100%,#E8961E 0,transparent 55%),#FDF4E3;color:#6B3A1E}
+.sp-po::before{content:'';position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:#E8961E;opacity:.18}
+.sp-po .spBtn{background:#E8961E;color:#fff;border:2px solid #6B3A1E;box-shadow:3px 3px 0 #6B3A1E}
+.sp-ar{background:radial-gradient(circle at 70% 18%,rgba(255,62,165,.4),transparent 50%),radial-gradient(circle at 15% 92%,rgba(34,211,238,.38),transparent 55%),#070b1a;color:#e6fbff}
+.sp-ar::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(34,211,238,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.13) 1px,transparent 1px);background-size:28px 28px;animation:gridMove 8s linear infinite}
+@keyframes gridMove{to{background-position:0 28px}}
+.sp-ar .spBtn{background:rgba(7,11,26,.6);color:#22d3ee;border:1.5px solid #22d3ee;box-shadow:0 0 16px rgba(34,211,238,.5),inset 0 0 12px rgba(34,211,238,.15);text-shadow:0 0 8px #22d3ee}
+.sp-ar h2{text-shadow:0 0 18px rgba(34,211,238,.6)}
+.spLine{width:4px;flex:0 0 4px;position:relative;z-index:3;background:linear-gradient(180deg,transparent,#fff 20%,#22d3ee 50%,#ff3ea5 80%,transparent);box-shadow:0 0 14px #fff;animation:lineFlicker 3s steps(1) infinite}
+@keyframes lineFlicker{0%,100%{opacity:1}30%{opacity:.6}31%{opacity:1}70%{opacity:.8}71%{opacity:1}}
+/* transisi: panel terpilih melebar dan berkilat, panel lain memudar */
+#pilih.pilihGo .sp:not(.pergi){flex:0 0 0;opacity:0;padding:0}
+#pilih.pilihGo .spLine{opacity:0}
+.sp.pergi{flex:4 1 0;animation:glitchGo .56s ease both}
+@keyframes glitchGo{0%{filter:none;transform:none}25%{filter:brightness(1.5) hue-rotate(18deg);transform:translateX(-5px)}50%{filter:brightness(1.9);transform:translateX(5px)}75%{transform:translateX(-2px)}100%{filter:brightness(2.4);transform:none}}
+@media (max-width:640px){
+  #pilih.screen.split{flex-direction:column}
+  .spLine{width:auto;height:4px;flex:0 0 4px;background:linear-gradient(90deg,transparent,#fff 20%,#22d3ee 50%,#ff3ea5 80%,transparent)}
+  .sp{padding:22px 20px}
+  .spIn h2{font-size:22px}
+  #pilih.pilihGo .sp:not(.pergi){flex:0 0 0}
+}
 /* tema menu lobi: sisi kiri senja hangat, sisi kanan kota neon biru, garis cahaya di tengah */
 .lobby{isolation:isolate;background:
   radial-gradient(circle at 12% 30%,rgba(255,170,70,.55) 0,transparent 42%),
@@ -253,14 +284,24 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 </section>
 
 <!-- 2. Pilih PO atau Game -->
-<section id="pilih" class="screen">
-  <div class="card" style="text-align:center">
-    <h2 style="margin-bottom:14px">Pilih tujuan</h2>
-    <div class="menu" style="margin:0 auto">
-      <button class="btn ghost" id="btnKePO">🛒 Halaman PO</button>
-      <button class="btn big" id="btnKeGame">🎮 Game</button>
+<section id="pilih" class="screen split">
+  <button class="sp sp-po" id="btnKePO">
+    <div class="spIn">
+      <small>PRE ORDER</small>
+      <h2>Halaman PO</h2>
+      <p>Pesan produk Siwalan langsung lewat halaman PO.</p>
+      <span class="spBtn">Buka PO →</span>
     </div>
-  </div>
+  </button>
+  <div class="spLine"></div>
+  <button class="sp sp-ar" id="btnKeGame">
+    <div class="spIn">
+      <small>MAIN GAME</small>
+      <h2>Siwalan Arena</h2>
+      <p>Mini game 1v1, kumpulkan bintang, naik tier, dan masuk Top 5.</p>
+      <span class="spBtn">Masuk Arena →</span>
+    </div>
+  </button>
 </section>
 
 <!-- 3. Sign-in -->
@@ -558,12 +599,23 @@ function mulaiOnline(){
 
 // ---------- Navigasi awal ----------
 $('btnMulai').onclick = () => show('pilih');
-$('btnKePO').onclick = () => { location.href = 'https://arizkyarjuna01-ship-it.github.io/po-siwalan/'; };
-$('btnKeGame').onclick = () => {
+// Transisi pilihan: panel yang dipilih melebar dengan efek glitch, lalu pindah layar
+function transisiPilih(el, aksi){
+  if(el.dataset.busy) return;
+  el.dataset.busy = '1';
+  const layar = $('pilih');
+  layar.classList.add('pilihGo'); el.classList.add('pergi');
+  setTimeout(()=>{
+    aksi();
+    layar.classList.remove('pilihGo'); el.classList.remove('pergi'); delete el.dataset.busy;
+  }, 560);
+}
+$('btnKePO').onclick = () => transisiPilih($('btnKePO'), () => { location.href = 'https://arizkyarjuna01-ship-it.github.io/po-siwalan/'; });
+$('btnKeGame').onclick = () => transisiPilih($('btnKeGame'), () => {
   const s = loadLokal();
   if(s && s.hp){ P = s; mulaiOnline(); show('lobby'); renderLobby(); }
   else show('login');
-};
+});
 $('btnKeluarLobby').onclick = () => { P=null; try { localStorage.removeItem('arenaP'); } catch(e){} show('poster'); };
 $('btnPlay').onclick = () => { renderDaftar(); show('daftarGame'); };
 $('btnDaftarBack').onclick = () => show('lobby');
