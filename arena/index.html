@@ -124,6 +124,19 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .ltier{font-size:11px;font-weight:700;color:var(--glow,#ffd166)}
 .lstar{color:#ffd166;font-weight:800;font-size:16px;white-space:nowrap}
 .lstar small{color:#8fa0c8;font-weight:600;font-size:11px;margin-left:2px}
+/* daftar peringkat: selalu selebar kartu, teks tidak tertindih bintang */
+#leaderList{display:flex;flex-direction:column;gap:8px;align-items:stretch;width:100%}
+#leaderList .lrow{width:100%;box-sizing:border-box;min-width:0}
+#leaderList .lwho{min-width:0;overflow:hidden}
+#leaderList .lstar{flex-shrink:0;margin-left:auto;padding-left:6px}
+/* orbit top 3: cincin lonjong mengelilingi badge, titik berjalan dari bawah ke atas */
+.lbWrap.top3{width:60px;height:72px;display:flex;align-items:center;justify-content:center}
+.lbWrap.top3 .lbadge{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px}
+.orbEl{display:none}
+.lbWrap.top3 .orbEl{display:block;position:absolute;left:50%;top:50%;width:60px;height:72px;margin:-36px 0 0 -30px;pointer-events:none}
+.lbWrap.top3 .orbEl::before{content:'';position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--glow);box-shadow:0 0 8px var(--glow);opacity:.85}
+.lbWrap.top3 .orbEl .od{display:block;position:absolute;left:0;top:0;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow),0 0 4px #fff;offset-path:path('M30,0 a30,36 0 1,1 0.1,0');offset-rotate:0deg;animation:orbitDot 2.6s linear infinite}
+@keyframes orbitDot{from{offset-distance:0%}to{offset-distance:100%}}
 /* efek per tier di leaderboard */
 .lrow{position:relative;overflow:hidden;--glow:#ffd166}
 .lrow.lt0,.lrow.lt1,.lrow.lt2{box-shadow:0 0 10px -2px var(--glow)}
@@ -1430,7 +1443,7 @@ function loadLeaderboard(){
     const list = Object.values(v).sort((a,b)=> (b.stars-a.stars) || (a.lastSeen-b.lastSeen));
     $('leaderList').innerHTML = list.length ? list.map((p,i)=>{
       const st = p.stars||0, ti = tierOf(st), T = TIERS[ti];
-      return `<div class="lrow lt${ti}" style="--glow:${T.glow}"><span class="lrank ${i<3?'top':''}">${i+1}</span><div class="lbWrap${i<3?' top3':''}"><div class="lbadge" style="background-image:url(${T.img});--glow:${T.glow}"></div><i class="od"></i><i class="od d2"></i></div><div class="lwho"><span class="lname">${esc(p.nama)}</span><span class="ljur">${esc(p.jurusan||'-')}</span><span class="ltier">${T.nama}</span></div><span class="lstar">★ ${st}</span></div>`;
+      return `<div class="lrow lt${ti}" style="--glow:${T.glow}"><span class="lrank ${i<3?'top':''}">${i+1}</span><div class="lbWrap${i<3?' top3':''}"><div class="lbadge" style="background-image:url(${T.img});--glow:${T.glow}"></div>${i<3?'<div class="orbEl"><i class="od"></i></div>':''}</div><div class="lwho"><span class="lname">${esc(p.nama)}</span><span class="ljur">${esc(p.jurusan||'-')}</span><span class="ltier">${T.nama}</span></div><span class="lstar">★ ${st}</span></div>`;
     }).join('') : '<div class="sub">Belum ada pemain</div>';
   });
 }
