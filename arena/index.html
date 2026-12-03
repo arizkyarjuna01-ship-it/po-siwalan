@@ -52,7 +52,8 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#22c55e);transition:width .5s}
 .bar.r>i{background:linear-gradient(90deg,#60a5fa,#2563eb)}
 .stars{color:#ffd166;font-size:20px;letter-spacing:2px}
-.starArc{position:relative;width:220px;height:90px;margin:0 auto -34px;flex-shrink:0}
+.starArcBox{position:absolute;left:0;top:0;width:300px;height:220px;pointer-events:none;z-index:4}
+.starArc{position:absolute;inset:0}
 .starArc .sa{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;font-size:26px;line-height:28px;text-align:center;color:#2b3555}
 .starArc .sa.on{color:#ffd166;text-shadow:0 0 10px #fbbf24,0 0 18px #f59e0b;animation:starTw 1.8s ease-in-out infinite}
 .starX{height:46px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:22px;color:#ffd166;text-shadow:0 0 12px #fbbf24,0 0 4px #000;flex-shrink:0}
@@ -214,7 +215,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 <section id="lobby" class="screen lobby">
   <div class="pcard">
     <div id="starRow"></div>
-    <div class="bwrap" id="badgeWrap" role="button" title="Ketuk untuk melihat semua badge" style="cursor:pointer"><div class="ringBack" id="ringBack"></div><div class="badge" id="badgeImg"></div><div class="ringFront" id="ringFront"></div></div>
+    <div class="bwrap" id="badgeWrap" role="button" title="Ketuk untuk melihat semua badge" style="cursor:pointer"><div class="ringBack" id="ringBack"></div><div class="badge" id="badgeImg"></div><div class="ringFront" id="ringFront"></div><div class="starArcBox" id="starArcBox"></div></div>
     <div id="tierName" style="font-weight:800;font-size:20px"></div>
     <div id="pNama" style="font-size:18px"></div>
     <div class="bars">
@@ -312,12 +313,14 @@ const TIERS = [
 function tierOf(stars){ let t=0; TIERS.forEach((x,i)=>{ if(stars>=x.min) t=i; }); return t; }
 // Tampilan bintang di atas badge. Tier 5 bintang (Rookie..Vanguard): bintang ulang dari 1 tiap ganti tier, tampil 5 slot melengkung.
 // Tier lebih lebar (Mythic ke atas): satu bintang besar + jumlah total, contoh x50.
+function isArcTier(t){ const next = TIERS[t+1]; return !!next && next.min - TIERS[t].min === 5; }
 function starHTML(t, stars){
-  const T = TIERS[t], next = TIERS[t+1];
-  if(next && next.min - T.min === 5){
+  const T = TIERS[t];
+  if(isArcTier(t)){
     const n = t===0 ? stars : stars - T.min + 1;
-    const cx = 110, cy = 84, r = 84; let h = '';
-    [-72,-36,0,36,72].forEach((deg,i)=>{
+    // Busur mengikuti lingkaran badge: pusat = pusat badge (150,110 di dalam wrapper 300x220)
+    const cx = 150, cy = 110, r = 92; let h = '';
+    [-80,-40,0,40,80].forEach((deg,i)=>{
       const a = deg*Math.PI/180;
       const x = cx + r*Math.sin(a), y = cy - r*Math.cos(a);
       h += `<span class="sa${i<n?' on':''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">★</span>`;
@@ -396,7 +399,9 @@ function renderLobby(){
   $('ringBack').innerHTML = ringSVG(t, 'back');
   $('ringFront').innerHTML = ringSVG(t, 'front');
   $('tierName').textContent = T.nama;
-  $('starRow').innerHTML = starHTML(t, P.stars);
+  const arc = isArcTier(t);
+  $('starRow').innerHTML = arc ? '' : starHTML(t, P.stars);
+  $('starArcBox').innerHTML = arc ? starHTML(t, P.stars) : '';
   $('pNama').textContent = P.nama + ' · ' + P.jurusan;
   $('barKiri').style.width = (P.lindung/5*50)+'%';
   $('barKanan').style.width = (P.bonusBar/5*50)+'%';
