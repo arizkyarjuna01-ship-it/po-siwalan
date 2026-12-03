@@ -26,7 +26,25 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 /* lobby */
 .lobby{flex-direction:row;justify-content:space-between;gap:18px;align-items:center}
 .pcard{display:flex;flex-direction:column;align-items:center;gap:8px;width:240px}
-.badge{width:150px;height:150px;border-radius:50%;background:#1b2440 center/cover no-repeat;border:4px solid #ffd166;box-shadow:0 0 24px var(--glow,#ffd166);animation:badgeGlow 2.2s ease-in-out infinite}
+.badge{width:150px;height:150px;border-radius:50%;background:#1b2440 center/cover no-repeat;border:4px solid #ffd166;box-shadow:0 0 24px var(--glow,#ffd166);position:relative;overflow:hidden;animation:badgeGlow 2.2s ease-in-out infinite}
+.badge::after{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%);transform:translateX(-120%);pointer-events:none}
+.badge.t0{animation:none;box-shadow:0 0 10px var(--glow)}
+.badge.t1::after,.badge.t2::after,.badge.t3::after{animation:sweep 3.2s linear infinite}
+.badge.t2{animation:badgeGlow 2s ease-in-out infinite}
+.badge.t3{animation:badgeGlow 1.8s ease-in-out infinite,bob 2.4s ease-in-out infinite}
+.badge.t4{animation:badgeGlow 1.6s ease-in-out infinite,bob 2.4s ease-in-out infinite}
+.badge.t4::after,.badge.t5::after{animation:sweep 2.4s linear infinite}
+.badge.t5{animation:badgeGlow 1.4s ease-in-out infinite,bob 2s ease-in-out infinite,pulseScale 1.8s ease-in-out infinite}
+.badge.t6{animation:badgeGlow 1.2s ease-in-out infinite,bob 2s ease-in-out infinite,pulseScale 1.6s ease-in-out infinite}
+.badge.t6::after,.badge.t7::after{animation:sweep 1.8s linear infinite}
+.badge.t7{animation:badgeGlow 1.1s ease-in-out infinite,bob 1.8s ease-in-out infinite,pulseScale 1.4s ease-in-out infinite}
+.badge.t8{animation:badgeGlow 1s ease-in-out infinite,bob 1.6s ease-in-out infinite,pulseScale 1.2s ease-in-out infinite,hueSpin 6s linear infinite}
+.badge.t8::after,.badge.t9::after{animation:sweep 1.3s linear infinite}
+.badge.t9{animation:badgeGlow .9s ease-in-out infinite,bob 1.4s ease-in-out infinite,pulseScale 1s ease-in-out infinite,hueSpin 3s linear infinite}
+@keyframes sweep{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes pulseScale{50%{transform:scale(1.05)}}
+@keyframes hueSpin{to{filter:hue-rotate(360deg)}}
 @keyframes badgeGlow{50%{box-shadow:0 0 42px var(--glow,#ffd166)}}
 .bars{width:220px}
 .bar{height:14px;border-radius:8px;background:#222b48;overflow:hidden;margin:4px 0;border:1px solid #33406a}
@@ -233,6 +251,7 @@ function renderLobby(){
   const t = tierOf(P.stars), T = TIERS[t];
   $('badgeImg').style.backgroundImage = `url(${T.img}), linear-gradient(135deg,#1b2440,#0f1528)`;
   $('badgeImg').style.setProperty('--glow', T.glow);
+  $('badgeImg').className = 'badge t' + t;
   $('tierName').textContent = T.nama;
   $('starRow').textContent = '★'.repeat(Math.min(P.stars,10)) + (P.stars>10 ? ' +'+(P.stars-10) : '') || '☆';
   $('pNama').textContent = P.nama + ' · ' + P.jurusan;
@@ -275,7 +294,7 @@ $('btnKeGame').onclick = () => {
   if(s && s.hp){ P = s; mulaiOnline(); show('lobby'); renderLobby(); }
   else show('login');
 };
-$('btnKeluarLobby').onclick = () => { P=null; show('poster'); };
+$('btnKeluarLobby').onclick = () => { P=null; try { localStorage.removeItem('arenaP'); } catch(e){} show('poster'); };
 $('btnPlay').onclick = () => { renderDaftar(); show('daftarGame'); };
 $('btnDaftarBack').onclick = () => show('lobby');
 $('btnLeader').onclick = () => { loadLeaderboard(); show('leader'); };
