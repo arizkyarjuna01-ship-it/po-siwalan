@@ -121,6 +121,18 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .ringFront{z-index:3}
 .ringBack svg,.ringFront svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px rgba(255,209,102,.7))}
 .badge.t8,.badge.t9{animation:badgeGlow 1.6s ease-in-out infinite,pulseScale 2.4s ease-in-out infinite}
+.bar{position:relative}
+.bar::after{content:'';position:absolute;inset:0;border-radius:8px;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(11,15,26,.95) calc(20% - 2px) 20%);pointer-events:none}
+.bar.full{box-shadow:0 0 10px rgba(74,222,128,.6)}
+.bar.r.full{box-shadow:0 0 10px rgba(96,165,250,.6)}
+.bars small{display:block}
+.bars small b{color:#ffd166}
+.cd{font-size:120px;font-weight:900;color:#ffd166;text-shadow:0 0 30px #ff8a3d;animation:cdPop .7s ease both;white-space:nowrap}
+@keyframes cdPop{0%{transform:scale(2.2);opacity:0}30%{opacity:1}100%{transform:scale(.8);opacity:.2}}
+.cell2{height:64px;font-size:24px;padding:0}
+.meter{position:relative;width:min(340px,86vw);height:34px;margin:24px auto;border-radius:17px;background:#1c2540;overflow:hidden;border:2px solid #2a3558}
+.zona{position:absolute;left:40%;width:20%;top:0;bottom:0;background:rgba(34,197,94,.55)}
+.penanda{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#ffd166;border-radius:3px;left:0;box-shadow:0 0 10px #ffd166}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1c2540;padding:10px 16px;border-radius:12px;display:none;z-index:9;border:2px solid #ffb938}
 </style>
 </head>
@@ -166,9 +178,9 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <div class="stars" id="starRow"></div>
     <div id="pNama" style="font-size:18px"></div>
     <div class="bars">
-      <small>Perlindungan (bar kiri)</small>
+      <small>🛡️ Perlindungan <b id="lblKiri">0/5</b></small>
       <div class="bar"><i id="barKiri"></i></div>
-      <small>Bonus (bar kanan)</small>
+      <small>🔥 Bonus <b id="lblKanan">0/5</b></small>
       <div class="bar r"><i id="barKanan"></i></div>
     </div>
   </div>
@@ -332,6 +344,8 @@ function renderLobby(){
   $('pNama').textContent = P.nama + ' · ' + P.jurusan;
   $('barKiri').style.width = (P.lindung/5*100)+'%';
   $('barKanan').style.width = (P.bonusBar/5*100)+'%';
+  $('lblKiri').textContent = P.lindung+'/5'; $('lblKanan').textContent = P.bonusBar+'/5';
+  $('barKiri').parentElement.classList.toggle('full', P.lindung>=5); $('barKanan').parentElement.classList.toggle('full', P.bonusBar>=5);
 }
 
 // ---------- Waktu server (selisih jam HP tidak mengganggu) ----------
@@ -407,7 +421,10 @@ const GAMES = [
   {id:'urut',     nama:'Urutkan Angka',  mode:'1v1', genre:'Refleks',  desc:'Tekan angka 1 sampai 9 berurutan dari grid yang diacak. 3 ronde, paling cepat menang.'},
   {id:'kartu',    nama:'Cocokkan Kartu', mode:'1v1', genre:'Memori',   desc:'Buka dua kartu, cari pasangan buah yang sama. Langkah paling sedikit menang.'},
   {id:'bs',       nama:'Benar atau Salah', mode:'1v1', genre:'Matematika', desc:'15 soal penjumlahan. Tentukan benar atau salah secepat mungkin.'},
-  {id:'polawarna', nama:'Pola Warna',    mode:'1v1', genre:'Memori',   desc:'Ingat urutan warna yang menyala, lalu ulangi. Level tertinggi menang.'}
+  {id:'polawarna', nama:'Pola Warna',    mode:'1v1', genre:'Memori',   desc:'Ingat urutan warna yang menyala, lalu ulangi. Level tertinggi menang.'},
+  {id:'ketukhuruf', nama:'Ketuk Huruf', mode:'1v1', genre:'Kata', desc:'Cari huruf yang diminta di papan 4x4 secepatnya. 10 soal.'},
+  {id:'angkahilang', nama:'Angka Hilang', mode:'1v1', genre:'Matematika', desc:'Lengkapi penjumlahan yang hilang. 10 soal, benar paling banyak menang.'},
+  {id:'tepat', nama:'Tepat Waktu', mode:'1v1', genre:'Refleks', desc:'Tekan saat penanda berada di zona hijau. 3 ronde, skor tertinggi menang.'}
 ];
 function renderDaftar(){
   const q = $('cari').value.trim().toLowerCase(), m = $('filterMode').value, g = $('filterGenre').value;
@@ -560,10 +577,10 @@ function mulaiGame(room){
   $('hudLeft').textContent = gameAktif.nama;
   $('hudRight').textContent = (peranSaya==='a'?room.a.nama:room.b.nama) + ' vs ' + (peranSaya==='a'?room.b.nama:room.a.nama);
   const seed = room.seed; let rnd = seed; const acak = () => (rnd = (rnd*9301+49297)%233280)/233280;
-  if(gameAktif.id==='hitung') mainHitung(acak);
+  hitungMundur(()=>{ if(gameAktif.id==='hitung') mainHitung(acak);
   else if(gameAktif.id==='tap') mainTap();
   else if(gameAktif.id==='reaksi') mainReaksi(acak);
-  else jalankanGameBaru(gameAktif.id, acak);
+  else jalankanGameBaru(gameAktif.id, acak); });
 }
 function kirimSkor(skor){
   roomRef.child('skor/'+P.uid).set({skor, waktu: Date.now()}).then(()=>{
@@ -583,9 +600,10 @@ let hasilSudahDitampilkan = false;
 function hasilAkhir(r){
   if(hasilSudahDitampilkan) return; hasilSudahDitampilkan = true;
   const menang = r.pemenang === P.uid;
+  const lindungSebelum = P.lindung>0;
   if(menang){ catatMenang(); confettiBurst(); } else catatKalah();
   statusGame = 'online'; mulaiOnline();
-  $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${menang?'+1 bintang':'Coba lagi, bar perlindungan membantu'}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">Kembali ke Lobi</button></div>`;
+  $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${menang?'+1 ★ · streak '+P.streak:(lindungSebelum?'Perlindungan terpakai, bintang aman':'-1 ★ · coba lagi!')}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">Kembali ke Lobi</button></div>`;
   $('btnSelesai').onclick = ()=> resetKeLobi();
 }
 function resetKeLobi(){
@@ -836,6 +854,70 @@ function jalankanGameBaru(id, acak){
     tampilPola();
   }
 
+  else if(id==='ketukhuruf'){
+    const HURUF = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const papan = []; for(let i=0;i<16;i++) papan.push(HURUF[Math.floor(acak()*26)]);
+    const targets = []; for(let i=0;i<10;i++) targets.push(papan[Math.floor(acak()*16)]);
+    let no = 0, benar = 0, salah = 0; const tm = Date.now();
+    const tampil = () => {
+      if(no>=10){ selesai(Math.max(0, benar*100 - salah*20), Date.now()-tm); tunggu(); return; }
+      const target = targets[no];
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10 · cari huruf ini</div><div class="big-num">${target}</div><div class="grid4">${papan.map((h,i)=>`<button class="btn ghost cell2" data-i="${i}">${h}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-i]').forEach(b=> b.onclick = ()=>{
+        if(papan[+b.dataset.i]===target){ benar++; no++; tampil(); }
+        else { salah++; b.classList.add('bad'); setTimeout(()=> b.classList.remove('bad'), 300); }
+      });
+    };
+    tampil();
+  }
+
+  else if(id==='angkahilang'){
+    const soal = [];
+    for(let i=0;i<10;i++){
+      const a = 1+Math.floor(acak()*15), b = 1+Math.floor(acak()*15);
+      const opsi = [b];
+      while(opsi.length<4){ const v = Math.max(0, b + Math.floor(acak()*9) - 4); if(v!==b && !opsi.includes(v)) opsi.push(v); }
+      soal.push({a, c:a+b, b, opsi: opsi.sort((x,y)=>x-y)});
+    }
+    let no = 0, benar = 0; const tm = Date.now();
+    const tampil = () => {
+      if(no>=10){ selesai(benar, Date.now()-tm); tunggu(); return; }
+      const s = soal[no];
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10 · isi tanda tanya</div><div class="big-num">${s.a} + ? = ${s.c}</div><div class="opts">${s.opsi.map(v=>`<button class="btn" data-v="${v}">${v}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-v]').forEach(b=> b.onclick = ()=>{ if(+b.dataset.v===s.b) benar++; no++; tampil(); });
+    };
+    tampil();
+  }
+
+  else if(id==='tepat'){
+    const RONDE = 3; let ronde = 0, skorTotal = 0; const tm = Date.now();
+    const mulaiRonde = () => {
+      if(ronde>=RONDE){ selesai(skorTotal, Date.now()-tm); tunggu(); return; }
+      const kecepatan = 0.9 + acak()*0.9;
+      body.innerHTML = `<div class="sub" id="tpInfo">Ronde ${ronde+1}/${RONDE} · tekan saat penanda di zona hijau</div><div class="meter"><div class="zona"></div><div class="penanda" id="pen"></div></div><button class="btn big" id="tepatBtn">TEKAN</button>`;
+      let pos = 0, arah = 1, aktif = true, raf = null;
+      const loop = () => {
+        const el = $('pen');
+        if(!el || !aktif){ aktif = false; return; }
+        pos += arah * kecepatan * 0.012;
+        if(pos>=1){ pos = 1; arah = -1; }
+        if(pos<=0){ pos = 0; arah = 1; }
+        el.style.left = (pos*100) + '%';
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+      $('tepatBtn').onclick = ()=>{
+        if(!aktif) return;
+        aktif = false; cancelAnimationFrame(raf);
+        const skor = Math.max(0, Math.round(100 - Math.abs(pos-0.5)*200));
+        skorTotal += skor; ronde++;
+        const info = $('tpInfo'); if(info) info.textContent = 'Skor ronde: ' + skor;
+        setTimeout(mulaiRonde, 900);
+      };
+    };
+    mulaiRonde();
+  }
+
   else if(id==='tebak'){
     const target = 1 + Math.floor(acak()*50);
     let sisa = 6;
@@ -855,8 +937,20 @@ function jalankanGameBaru(id, acak){
     $('tIn').onkeydown = e => { if(e.key==='Enter') cek(); };
   }
 }
+// ---------- Hitung mundur sebelum game ----------
+function hitungMundur(cb){
+  const body = $('gameBody'); const langkah = ['3','2','1','MULAI!'];
+  let i = 0;
+  const tampil = ()=>{
+    if(i>=langkah.length){ cb(); return; }
+    body.innerHTML = `<div class="cd">${langkah[i]}</div>`;
+    i++; setTimeout(tampil, 700);
+  };
+  tampil();
+}
+
 // ---------- Ikon & efek kemenangan ----------
-const IKON = {hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
+const IKON = {ketukhuruf:'🔤', angkahilang:'❓', tepat:'🎯', hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
 function confettiBurst(){
   const warna = ['#ffd166','#ff8a3d','#ff4d6d','#4ade80','#60a5fa','#c084fc'];
   for(let i=0;i<70;i++){
