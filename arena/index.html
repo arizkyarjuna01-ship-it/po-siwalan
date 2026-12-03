@@ -183,6 +183,13 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .lbWrap.top3 .orbEl .od.d3{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;opacity:.6}
 @keyframes spinOrb{to{transform:rotate(360deg)}}
 @keyframes orbDepth{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.35);opacity:1}}
+/* daftar pemain online: badge, nama, bintang, dan tombol Challenge di pojok kanan */
+.orow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#0f1528;border:1px solid #243156;margin-bottom:8px;width:100%;box-sizing:border-box}
+.obadge{width:40px;height:40px;border-radius:50%;background:#1b2440 center/cover no-repeat;border:2px solid var(--glow,#ffd166);box-shadow:0 0 8px var(--glow,#ffd166);flex-shrink:0}
+.owho{flex:1;min-width:0;display:flex;flex-direction:column}
+.oname{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ostar{font-size:12px;color:#ffd166;font-weight:700}
+.ochal{margin-left:auto;flex-shrink:0;padding:6px 10px!important;font-size:13px!important}
 /* efek per tier di leaderboard */
 .lrow{position:relative;overflow:hidden;--glow:#ffd166}
 .lrow.lt0,.lrow.lt1,.lrow.lt2{box-shadow:0 0 10px -2px var(--glow)}
@@ -742,7 +749,12 @@ function renderOnline(){
   db.ref('online').once('value').then(snap=>{
     const v = snap.val() || {}, now = srvNow();
     const daftar = Object.entries(v).filter(([k,x])=> k!==P.uid && x && now - x.t < 60000 && x.status==='online');
-    $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>`<div class="lrow"><span class="lname">${esc(x.nama)}</span><span class="lstar">★${x.stars}</span><button class="btn ghost" style="padding:6px 10px;font-size:13px" data-lawan="${esc(k)}" data-nama="${esc(x.nama)}">⚔️ Challenge</button></div>`).join('') : '<small>Belum ada pemain online yang tersedia</small>';
+    // urut seperti leaderboard: bintang terbanyak di atas, lalu nama
+    daftar.sort((a,b)=> ((b[1].stars||0) - (a[1].stars||0)) || String(a[1].nama).localeCompare(String(b[1].nama)));
+    $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>{
+      const st = x.stars||0, T = TIERS[tierOf(st)];
+      return `<div class="orow"><div class="obadge" style="background-image:url(${T.img});--glow:${T.glow}"></div><div class="owho"><span class="oname">${esc(x.nama)}</span><span class="ostar">★ ${st} · ${T.nama}</span></div><button class="btn ghost ochal" data-lawan="${esc(k)}" data-nama="${esc(x.nama)}">⚔️ Challenge</button></div>`;
+    }).join('') : '<small>Belum ada pemain online yang tersedia</small>';
     document.querySelectorAll('[data-lawan]').forEach(b=> b.onclick = ()=> tantang(b.dataset.lawan, b.dataset.nama));
   });
 }
