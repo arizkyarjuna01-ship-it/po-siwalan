@@ -119,6 +119,15 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .big-num{font-size:64px;font-weight:900;margin:14px 0}
 .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .opts .btn{font-size:24px}
+/* tampilan game: tombol pilihan, umpan balik benar/salah, progres */
+.opts .btn{min-height:60px;font-size:22px;font-weight:900;border-radius:16px}
+.opts .btn:disabled{opacity:.55}
+.opts .btn.ok,.opts .btn.ok:disabled{opacity:1;background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;box-shadow:0 6px 0 #14532d,0 0 22px #4ade80;animation:okPop .4s ease}
+.opts .btn.bad,.opts .btn.bad:disabled{opacity:1;background:linear-gradient(180deg,#f87171,#b91c1c);color:#fff;box-shadow:0 6px 0 #7f1d1d;animation:shk .35s}
+@keyframes okPop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+.big-num{text-shadow:0 0 24px rgba(255,209,102,.35)}
+.gProg{width:100%;max-width:360px;height:8px;border-radius:4px;background:#1b2440;overflow:hidden;margin:4px auto 6px}
+.gProg i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff8a3d);border-radius:4px;transition:width .35s}
 .tap{width:200px;height:200px;border-radius:50%;margin:10px auto;font-size:26px}
 .hud{display:flex;justify-content:space-between;width:100%;color:#9fb0d8;font-size:15px;margin-bottom:6px}
 .shake{animation:shk .3s}
@@ -851,8 +860,16 @@ function kuis(gen, acak, body, selesai, tunggu){
   const tampil = () => {
     if(no>=10){ selesai(benar, Date.now()-tm); tunggu(); return; }
     const s = soal[no];
-    body.innerHTML = `<div class="sub">Soal ${no+1}/10</div><div class="big-num" style="font-size:${s.teks.length>22?'22px':'32px'}">${s.teks}</div><div class="opts">${s.opsi.map((v,i)=>`<button class="btn" data-i="${i}">${v}</button>`).join('')}</div>`;
-    document.querySelectorAll('[data-i]').forEach(b=> b.onclick = ()=>{ if(s.opsi[+b.dataset.i]===s.benar) benar++; no++; tampil(); });
+    body.innerHTML = `<div class="gProg"><i style="width:${no*10}%"></i></div><div class="sub">Soal ${no+1}/10 · skor ${benar}</div><div class="big-num" style="font-size:${s.teks.length>22?'22px':'32px'}">${s.teks}</div><div class="opts">${s.opsi.map((v,i)=>`<button class="btn" data-i="${i}">${v}</button>`).join('')}</div>`;
+    document.querySelectorAll('[data-i]').forEach(b=> b.onclick = ()=>{
+      if(b.disabled) return;
+      document.querySelectorAll('[data-i]').forEach(x=> x.disabled = true);
+      const ok = s.opsi[+b.dataset.i]===s.benar;
+      if(ok) benar++;
+      b.classList.add(ok ? 'ok' : 'bad');
+      if(!ok){ const pas = document.querySelector(`[data-i="${s.opsi.indexOf(s.benar)}"]`); if(pas) pas.classList.add('ok'); }
+      setTimeout(()=>{ no++; tampil(); }, 450);
+    });
   };
   tampil();
 }
