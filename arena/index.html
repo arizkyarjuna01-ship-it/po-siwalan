@@ -277,14 +277,14 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 <div id="toast"></div>
 
 <!-- 1. Poster -->
-<section id="poster" class="screen on poster">
+<section id="poster" class="screen poster">
   <div class="title">SIWALAN ARENA</div>
   <div class="sub">Mini game 1v1 · Kumpulkan bintang · Naik tier · Masuk Top 5</div>
   <button class="btn big" id="btnMulai">▶ Mulai</button>
 </section>
 
 <!-- 2. Pilih PO atau Game -->
-<section id="pilih" class="screen split">
+<section id="pilih" class="screen on split">
   <button class="sp sp-po" id="btnKePO">
     <div class="spIn">
       <small>PRE ORDER</small>
@@ -616,7 +616,7 @@ $('btnKeGame').onclick = () => transisiPilih($('btnKeGame'), () => {
   if(s && s.hp){ P = s; mulaiOnline(); show('lobby'); renderLobby(); }
   else show('login');
 });
-$('btnKeluarLobby').onclick = () => { P=null; try { localStorage.removeItem('arenaP'); } catch(e){} show('poster'); };
+$('btnKeluarLobby').onclick = () => { P=null; try { localStorage.removeItem('arenaP'); } catch(e){} show('pilih'); };
 $('btnPlay').onclick = () => { renderDaftar(); show('daftarGame'); };
 $('btnDaftarBack').onclick = () => show('lobby');
 $('btnLeader').onclick = () => { loadLeaderboard(); show('leader'); };
