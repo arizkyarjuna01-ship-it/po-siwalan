@@ -52,6 +52,12 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#22c55e);transition:width .5s}
 .bar.r>i{background:linear-gradient(90deg,#60a5fa,#2563eb)}
 .stars{color:#ffd166;font-size:20px;letter-spacing:2px}
+.starArc{position:relative;width:220px;height:90px;margin:0 auto -6px;flex-shrink:0}
+.starArc .sa{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;font-size:26px;line-height:28px;text-align:center;color:#2b3555}
+.starArc .sa.on{color:#ffd166;text-shadow:0 0 10px #fbbf24,0 0 18px #f59e0b;animation:starTw 1.8s ease-in-out infinite}
+.starX{height:46px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:22px;color:#ffd166;text-shadow:0 0 12px #fbbf24,0 0 4px #000;flex-shrink:0}
+.starX .sxS{font-size:30px;animation:starTw 1.8s ease-in-out infinite}
+@keyframes starTw{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 .lbox{display:flex;flex-direction:column;gap:10px;align-items:stretch;width:min(420px,40vw)}
 .menu{display:flex;flex-direction:column;gap:12px;width:min(340px,40vw)}
 /* list */
@@ -184,9 +190,9 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 <!-- 4. Lobby (landscape) -->
 <section id="lobby" class="screen lobby">
   <div class="pcard">
+    <div id="starRow"></div>
     <div class="bwrap" id="badgeWrap" role="button" title="Ketuk untuk melihat semua badge" style="cursor:pointer"><div class="ringBack" id="ringBack"></div><div class="badge" id="badgeImg"></div><div class="ringFront" id="ringFront"></div></div>
     <div id="tierName" style="font-weight:800;font-size:20px"></div>
-    <div class="stars" id="starRow"></div>
     <div id="pNama" style="font-size:18px"></div>
     <div class="bars">
       <div class="streakTxt">🔥 Win Streak <b id="lblStreak">0</b></div>
@@ -281,6 +287,22 @@ const TIERS = [
   {min:100, nama:'Apex Siwalan', glow:'#fde047', img:'img/badge10.png'}
 ];
 function tierOf(stars){ let t=0; TIERS.forEach((x,i)=>{ if(stars>=x.min) t=i; }); return t; }
+// Tampilan bintang di atas badge. Tier 5 bintang (Rookie..Vanguard): bintang ulang dari 1 tiap ganti tier, tampil 5 slot melengkung.
+// Tier lebih lebar (Mythic ke atas): satu bintang besar + jumlah total, contoh x50.
+function starHTML(t, stars){
+  const T = TIERS[t], next = TIERS[t+1];
+  if(next && next.min - T.min === 5){
+    const n = t===0 ? stars : stars - T.min + 1;
+    const cx = 110, cy = 85, r = 75; let h = '';
+    [-60,-30,0,30,60].forEach((deg,i)=>{
+      const a = deg*Math.PI/180;
+      const x = cx + r*Math.sin(a), y = cy - r*Math.cos(a);
+      h += `<span class="sa${i<n?' on':''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">★</span>`;
+    });
+    return `<div class="starArc">${h}</div>`;
+  }
+  return `<div class="starX"><span class="sxS">★</span>x${stars}</div>`;
+}
 
 // ---------- Status pemain ----------
 let P = null; // {uid, nama, hp, jurusan, stars, streak, lindung, bonusBar}
@@ -351,7 +373,7 @@ function renderLobby(){
   $('ringBack').innerHTML = ringSVG(t, 'back');
   $('ringFront').innerHTML = ringSVG(t, 'front');
   $('tierName').textContent = T.nama;
-  $('starRow').textContent = '★'.repeat(Math.min(P.stars,10)) + (P.stars>10 ? ' +'+(P.stars-10) : '') || '☆';
+  $('starRow').innerHTML = starHTML(t, P.stars);
   $('pNama').textContent = P.nama + ' · ' + P.jurusan;
   $('barKiri').style.width = (P.lindung/5*50)+'%';
   $('barKanan').style.width = (P.bonusBar/5*50)+'%';
