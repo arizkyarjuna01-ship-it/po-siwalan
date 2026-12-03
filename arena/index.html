@@ -52,7 +52,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#22c55e);transition:width .5s}
 .bar.r>i{background:linear-gradient(90deg,#60a5fa,#2563eb)}
 .stars{color:#ffd166;font-size:20px;letter-spacing:2px}
-.starArc{position:relative;width:220px;height:90px;margin:0 auto -6px;flex-shrink:0}
+.starArc{position:relative;width:220px;height:90px;margin:0 auto -34px;flex-shrink:0}
 .starArc .sa{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;font-size:26px;line-height:28px;text-align:center;color:#2b3555}
 .starArc .sa.on{color:#ffd166;text-shadow:0 0 10px #fbbf24,0 0 18px #f59e0b;animation:starTw 1.8s ease-in-out infinite}
 .starX{height:46px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:22px;color:#ffd166;text-shadow:0 0 12px #fbbf24,0 0 4px #000;flex-shrink:0}
@@ -69,11 +69,17 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .gcard:hover{border-color:#ffb938}
 .gcard small{color:#9fb0d8}
 /* leaderboard */
-.lrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#0f1528}
-.lrank{width:36px;text-align:center;font-weight:900;color:#9fb0d8}
-.lrank.top{color:#2a1505;background:linear-gradient(180deg,#ffd166,#e8861e);border-radius:8px;padding:4px 0;box-shadow:0 0 14px #ffb938}
-.lname{flex:1}
-.lstar{color:#ffd166;font-weight:700}
+.lrow{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;background:linear-gradient(90deg,#16203a,#0f1528);border:1px solid #243156;width:100%;box-sizing:border-box}
+.lrow:nth-child(-n+3){border-color:#7a5a1c}
+.lrank{width:34px;height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#9fb0d8;background:#1b2440;border-radius:10px}
+.lrank.top{color:#2a1505;background:linear-gradient(180deg,#ffd166,#e8861e);box-shadow:0 0 14px #ffb938}
+.lbadge{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:#1b2440 center/cover no-repeat;border:2px solid var(--glow,#ffd166);box-shadow:0 0 10px var(--glow,#ffd166)}
+.lwho{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lname{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ljur{font-size:12px;color:#8fa0c8;letter-spacing:.5px}
+.ltier{font-size:11px;font-weight:700;color:var(--glow,#ffd166)}
+.lstar{color:#ffd166;font-weight:800;font-size:16px;white-space:nowrap}
+.lstar small{color:#8fa0c8;font-weight:600;font-size:11px;margin-left:2px}
 /* game */
 #gameArea{width:min(720px,96vw);text-align:center}
 .big-num{font-size:64px;font-weight:900;margin:14px 0}
@@ -293,8 +299,8 @@ function starHTML(t, stars){
   const T = TIERS[t], next = TIERS[t+1];
   if(next && next.min - T.min === 5){
     const n = t===0 ? stars : stars - T.min + 1;
-    const cx = 110, cy = 85, r = 75; let h = '';
-    [-60,-30,0,30,60].forEach((deg,i)=>{
+    const cx = 110, cy = 84, r = 84; let h = '';
+    [-72,-36,0,36,72].forEach((deg,i)=>{
       const a = deg*Math.PI/180;
       const x = cx + r*Math.sin(a), y = cy - r*Math.cos(a);
       h += `<span class="sa${i<n?' on':''}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">★</span>`;
@@ -459,7 +465,13 @@ const GAMES = [
   {id:'angkahilang', nama:'Angka Hilang', mode:'1v1', genre:'Matematika', desc:'Lengkapi penjumlahan yang hilang. 10 soal, benar paling banyak menang.'},
   {id:'tepat', nama:'Tepat Waktu', mode:'1v1', genre:'Refleks', desc:'Tekan saat penanda berada di zona hijau. 3 ronde, skor tertinggi menang.'},
   {id:'simbol', nama:'Simbol Sama', mode:'1v1', genre:'Refleks', desc:'Cari simbol yang sama dengan contoh secepatnya. 10 soal.'},
-  {id:'perkalian', nama:'Perkalian Cepat', mode:'1v1', genre:'Matematika', desc:'Jawab perkalian 2 sampai 9 sebanyak mungkin dalam 10 soal.'}
+  {id:'perkalian', nama:'Perkalian Cepat', mode:'1v1', genre:'Matematika', desc:'Jawab perkalian 2 sampai 9 sebanyak mungkin dalam 10 soal.'},
+  {id:'kurang', nama:'Pengurangan Cepat', mode:'1v1', genre:'Matematika', desc:'Jawab 10 soal pengurangan secepat mungkin. Paling banyak benar menang.'},
+  {id:'bagi', nama:'Pembagian Cepat', mode:'1v1', genre:'Matematika', desc:'Jawab 10 soal pembagian bulat. Paling banyak benar menang.'},
+  {id:'ganjil', nama:'Ganjil atau Genap', mode:'1v1', genre:'Refleks', desc:'Tentukan angka ganjil atau genap secepatnya. 10 soal.'},
+  {id:'lebihbesar', nama:'Lebih Besar', mode:'1v1', genre:'Refleks', desc:'Pilih angka yang lebih besar dari dua pilihan. 10 pasang.'},
+  {id:'hitungdetik', nama:'Hitung Detik', mode:'1v1', genre:'Tap', desc:'Tekan tepat saat 5 detik berlalu. Paling dekat menang.'},
+  {id:'urutHuruf', nama:'Urut Huruf', mode:'1v1', genre:'Refleks', desc:'Ketuk huruf A sampai I berurutan dari grid yang diacak. Tercepat menang.'}
 ];
 function renderDaftar(){
   const q = $('cari').value.trim().toLowerCase(), m = $('filterMode').value, g = $('filterGenre').value;
@@ -1017,6 +1029,70 @@ function jalankanGameBaru(id, acak){
     $('tBtn').onclick = cek;
     $('tIn').onkeydown = e => { if(e.key==='Enter') cek(); };
   }
+
+  else if(id==='kurang' || id==='bagi'){
+    const pilihan = c => { const o=[c]; while(o.length<4){ const v = c + Math.floor(acak()*9) - 4; if(v>=0 && !o.includes(v)) o.push(v); } return o.sort((x,y)=>x-y); };
+    const soal = [];
+    for(let i=0;i<10;i++){
+      let s;
+      if(id==='kurang'){ const a = 10+Math.floor(acak()*90), b = 1+Math.floor(acak()*(a-1)); s = {teks:`${a} − ${b} = ?`, c:a-b}; }
+      else { const b = 2+Math.floor(acak()*8), c = 2+Math.floor(acak()*9); s = {teks:`${b*c} ÷ ${b} = ?`, c}; }
+      s.opsi = pilihan(s.c); soal.push(s);
+    }
+    let no=0, benar=0; const tm=Date.now();
+    const tampil = () => {
+      if(no>=10){ selesai(benar, Date.now()-tm); tunggu(); return; }
+      const s = soal[no];
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10</div><div class="big-num">${s.teks}</div><div class="opts">${s.opsi.map(v=>`<button class="btn" data-v="${v}">${v}</button>`).join('')}</div>`;
+      document.querySelectorAll('[data-v]').forEach(b=> b.onclick = ()=>{ if(+b.dataset.v===s.c) benar++; no++; tampil(); });
+    };
+    tampil();
+  }
+
+  else if(id==='ganjil'){
+    const angka = Array.from({length:10}, ()=> 1+Math.floor(acak()*99));
+    let no=0, benar=0; const tm=Date.now();
+    const tampil = () => {
+      if(no>=10){ selesai(benar, Date.now()-tm); tunggu(); return; }
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10 · ganjil atau genap?</div><div class="big-num">${angka[no]}</div><div class="opts" style="grid-template-columns:1fr 1fr"><button class="btn" data-g="ganjil">GANJIL</button><button class="btn" data-g="genap">GENAP</button></div>`;
+      document.querySelectorAll('[data-g]').forEach(b=> b.onclick = ()=>{ const jawab = angka[no]%2 ? 'ganjil' : 'genap'; if(b.dataset.g===jawab) benar++; no++; tampil(); });
+    };
+    tampil();
+  }
+
+  else if(id==='lebihbesar'){
+    const pasangan = Array.from({length:10}, ()=> { const a = 1+Math.floor(acak()*99); let b = 1+Math.floor(acak()*99); if(b===a) b = a%99+1; return [a,b]; });
+    let no=0, benar=0; const tm=Date.now();
+    const tampil = () => {
+      if(no>=10){ selesai(benar, Date.now()-tm); tunggu(); return; }
+      const p = pasangan[no];
+      body.innerHTML = `<div class="sub">Soal ${no+1}/10 · pilih yang lebih besar</div><div class="opts" style="grid-template-columns:1fr 1fr"><button class="btn big" data-k="0">${p[0]}</button><button class="btn big" data-k="1">${p[1]}</button></div>`;
+      document.querySelectorAll('[data-k]').forEach(b=> b.onclick = ()=>{ if(+b.dataset.k === (p[0]>p[1]?0:1)) benar++; no++; tampil(); });
+    };
+    tampil();
+  }
+
+  else if(id==='hitungdetik'){
+    body.innerHTML = `<div class="sub">Tekan tepat saat 5 detik berlalu</div><div class="big-num" id="hdAngka">0.0</div><button class="btn big" id="hdBtn">TEKAN</button>`;
+    const mulai = Date.now(); let jalan = true;
+    const jam = setInterval(()=>{ const el=$('hdAngka'); if(!el){ clearInterval(jam); return; } el.textContent = ((Date.now()-mulai)/1000).toFixed(1); }, 100);
+    const akhir = (skorAkhir, sel) => { if(!jalan) return; jalan=false; clearInterval(jam); selesai(skorAkhir, sel); tunggu(); };
+    $('hdBtn').onclick = ()=>{ const sel = Math.abs(Date.now()-mulai-5000); akhir(Math.max(0, 1000-sel), sel); };
+    setTimeout(()=> akhir(0, 10000), 10000);
+  }
+
+  else if(id==='urutHuruf'){
+    const huruf = 'ABCDEFGHI'.split('');
+    for(let i=huruf.length-1;i>0;i--){ const j=Math.floor(acak()*(i+1)); [huruf[i],huruf[j]]=[huruf[j],huruf[i]]; }
+    const urut = 'ABCDEFGHI'; let k = 0; const tm = Date.now();
+    body.innerHTML = `<div class="sub">Ketuk huruf berurutan dari A sampai I · sekarang <b id="uhInfo">A</b></div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${huruf.map(h=>`<button class="btn" data-h="${h}">${h}</button>`).join('')}</div>`;
+    document.querySelectorAll('[data-h]').forEach(b=> b.onclick = ()=>{
+      if(b.dataset.h !== urut[k]) return;
+      b.disabled = true; b.style.opacity = .35; k++;
+      if(k===9){ const ms = Date.now()-tm; selesai(Math.max(1, 60000-ms), ms); tunggu(); }
+      else $('uhInfo').textContent = urut[k];
+    });
+  }
 }
 // ---------- Mode tim 2v2 dan 3v3 ----------
 let roomModeAktif = null;
@@ -1084,7 +1160,7 @@ function hitungMundur(cb){
 }
 
 // ---------- Ikon & efek kemenangan ----------
-const IKON = {simbol:'🔷', perkalian:'✖️', ketukhuruf:'🔤', angkahilang:'❓', tepat:'🎯', hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
+const IKON = {kurang:'➖', bagi:'➗', ganjil:'🎱', lebihbesar:'⚖️', hitungdetik:'⏱️', urutHuruf:'🔠', simbol:'🔷', perkalian:'✖️', ketukhuruf:'🔤', angkahilang:'❓', tepat:'🎯', hitung:'🧮', tap:'👆', reaksi:'⚡', warna:'🎨', ketik:'⌨️', ingat:'🧠', bintang:'⭐', dadu:'🎲', tebak:'🔢', urut:'🔟', kartu:'🃏', bs:'✅', polawarna:'🌈'};
 function confettiBurst(){
   const warna = ['#ffd166','#ff8a3d','#ff4d6d','#4ade80','#60a5fa','#c084fc'];
   for(let i=0;i<70;i++){
@@ -1103,7 +1179,10 @@ function loadLeaderboard(){
   db.ref('players').once('value').then(snap=>{
     const v = snap.val() || {};
     const list = Object.values(v).sort((a,b)=> (b.stars-a.stars) || (a.lastSeen-b.lastSeen));
-    $('leaderList').innerHTML = list.length ? list.map((p,i)=>`<div class="lrow"><span class="lrank ${i<5?'top':''}">${i+1}</span><span class="lname">${esc(p.nama)}</span><span class="lstar">★ ${p.stars||0}</span></div>`).join('') : '<div class="sub">Belum ada pemain</div>';
+    $('leaderList').innerHTML = list.length ? list.map((p,i)=>{
+      const st = p.stars||0, T = TIERS[tierOf(st)];
+      return `<div class="lrow"><span class="lrank ${i<3?'top':''}">${i+1}</span><div class="lbadge" style="background-image:url(${T.img});--glow:${T.glow}"></div><div class="lwho"><span class="lname">${esc(p.nama)}</span><span class="ljur">${esc(p.jurusan||'-')}</span><span class="ltier" style="--glow:${T.glow}">${T.nama}</span></div><span class="lstar">★ ${st}</span></div>`;
+    }).join('') : '<div class="sub">Belum ada pemain</div>';
   });
 }
 
