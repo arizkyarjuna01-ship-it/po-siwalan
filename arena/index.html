@@ -135,6 +135,15 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .meter{position:relative;width:min(340px,86vw);height:34px;margin:24px auto;border-radius:17px;background:#1c2540;overflow:hidden;border:2px solid #2a3558}
 .zona{position:absolute;left:40%;width:20%;top:0;bottom:0;background:rgba(34,197,94,.55)}
 .penanda{position:absolute;top:-4px;bottom:-4px;width:6px;margin-left:-3px;background:#ffd166;border-radius:3px;left:0;box-shadow:0 0 10px #ffd166}
+.streakTxt{font-weight:800;font-size:15px;color:#f5f1e6;margin-bottom:6px}
+.streakTxt b{color:#ffd166;font-size:18px}
+.lineBar{position:relative;height:10px;border-radius:5px;background:#222b48;overflow:hidden;border:1px solid #33406a}
+.lineBar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#0b0f1a;z-index:2}
+.lineBar>i{position:absolute;top:0;bottom:0;display:block;transition:width .5s;z-index:1}
+#barKiri{left:0;background:linear-gradient(90deg,#4ade80,#22c55e)}
+#barKanan{left:50%;background:linear-gradient(90deg,#60a5fa,#2563eb)}
+.lineBar.full{box-shadow:0 0 12px rgba(74,222,128,.6)}
+.lblBar{display:flex;justify-content:space-between;font-size:12px;color:#9fb0d8;margin-top:4px}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1c2540;padding:10px 16px;border-radius:12px;display:none;z-index:9;border:2px solid #ffb938}
 </style>
 </head>
@@ -180,10 +189,9 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <div class="stars" id="starRow"></div>
     <div id="pNama" style="font-size:18px"></div>
     <div class="bars">
-      <small>🛡️ Perlindungan <b id="lblKiri">0/5</b></small>
-      <div class="bar"><i id="barKiri"></i></div>
-      <small>🔥 Bonus <b id="lblKanan">0/5</b></small>
-      <div class="bar r"><i id="barKanan"></i></div>
+      <div class="streakTxt">🔥 Win Streak <b id="lblStreak">0</b></div>
+      <div class="lineBar"><i id="barKiri"></i><i id="barKanan"></i></div>
+      <div class="lblBar"><span>🛡️ Perlindungan</span><span>Bonus 🔥</span></div>
     </div>
   </div>
   <div class="menu">
@@ -345,10 +353,10 @@ function renderLobby(){
   $('tierName').textContent = T.nama;
   $('starRow').textContent = '★'.repeat(Math.min(P.stars,10)) + (P.stars>10 ? ' +'+(P.stars-10) : '') || '☆';
   $('pNama').textContent = P.nama + ' · ' + P.jurusan;
-  $('barKiri').style.width = (P.lindung/5*100)+'%';
-  $('barKanan').style.width = (P.bonusBar/5*100)+'%';
-  $('lblKiri').textContent = P.lindung+'/5'; $('lblKanan').textContent = P.bonusBar+'/5';
-  $('barKiri').parentElement.classList.toggle('full', P.lindung>=5); $('barKanan').parentElement.classList.toggle('full', P.bonusBar>=5);
+  $('barKiri').style.width = (P.lindung/5*50)+'%';
+  $('barKanan').style.width = (P.bonusBar/5*50)+'%';
+  $('lblStreak').textContent = P.streak;
+  $('barKiri').parentElement.classList.toggle('full', P.streak>=5);
 }
 
 // ---------- Waktu server (selisih jam HP tidak mengganggu) ----------
