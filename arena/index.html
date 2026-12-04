@@ -81,12 +81,12 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 /* layar pilihan: kiri palet PO (krem, oranye, cokelat), kanan palet Arena futuristik (neon) */
 #pilih.screen.split{flex-direction:row;align-items:stretch;justify-content:stretch;padding:0;gap:0;overflow:hidden}
 #pilih.split>*{margin:0}
-.sp{flex:1 1 0;position:relative;display:flex;align-items:center;justify-content:center;padding:28px 22px;border:0;cursor:pointer;text-align:center;font-family:inherit;overflow:hidden;transition:flex .5s cubic-bezier(.3,1.2,.4,1),opacity .4s ease;-webkit-tap-highlight-color:transparent}
+.sp{flex:1 1 0;position:relative;display:flex;align-items:center;justify-content:center;padding:28px 22px;border:0;cursor:default;text-align:center;font-family:inherit;overflow:hidden;transition:flex .5s cubic-bezier(.3,1.2,.4,1),opacity .4s ease;-webkit-tap-highlight-color:transparent}
 .spIn{position:relative;z-index:2;max-width:280px;margin:0 auto}
 .spIn small{display:block;font-size:11px;letter-spacing:3px;font-weight:800;opacity:.85}
 .spIn h2{font-size:26px;font-weight:900;margin:6px 0 8px;line-height:1.15}
 .spIn p{font-size:14px;line-height:1.5;margin:0 0 16px;opacity:.92}
-.spBtn{display:inline-block;font-weight:800;font-size:15px;padding:10px 16px;border-radius:12px;position:relative;isolation:isolate}
+.spBtn{display:inline-block;font-weight:800;font-size:15px;padding:10px 16px;border-radius:12px;position:relative;isolation:isolate;cursor:pointer}
 /* tombol berorbit: cincin putus-putus berputar dan satu titik yang mengitari tombol */
 /* orbit tombol: cincin putus-putus di luar tombol, dua titik berlawanan arah (dibuat di JS sesuai ukuran tombol) */
 .spOrb{position:absolute;left:-14px;top:-12px;overflow:visible;pointer-events:none;z-index:-1}
@@ -396,24 +396,24 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 
 <!-- 2. Pilih PO atau Game -->
 <section id="pilih" class="screen on split">
-  <button class="sp sp-po" id="btnKePO">
+  <div class="sp sp-po" id="btnKePO">
     <div class="spIn">
       <small>PRE ORDER</small>
       <h2>Halaman PO</h2>
       <p>Pesan produk Siwalan langsung lewat halaman PO.</p>
       <span class="spBtn"><svg class="spOrb"></svg>Buka PO →</span>
     </div>
-  </button>
+  </div>
   <div class="spLine"></div>
   <canvas id="pilihFx" class="pilihFx"></canvas>
-  <button class="sp sp-ar" id="btnKeGame">
+  <div class="sp sp-ar" id="btnKeGame">
     <div class="spIn">
       <small>MAIN GAME</small>
       <h2>Siwalan Arena</h2>
       <p>Mini game 1v1, kumpulkan bintang, naik tier, dan masuk Top 5.</p>
       <span class="spBtn"><svg class="spOrb"></svg>Masuk Arena →</span>
     </div>
-  </button>
+  </div>
 </section>
 
 <!-- 3. Sign-in -->
@@ -729,7 +729,7 @@ async function hashPin(hp, pin){
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 // Link grup WA PO_Siwalan: isi dengan link undangan grup (https://chat.whatsapp.com/...)
-const WA_LINK = 'https://chat.whatsapp.com/ISI_LINK_GRUP';
+const WA_LINK = 'https://chat.whatsapp.com/JbSboDnKh1U4WzFn2nL8Fo';
 function renderWa(){
   const ok = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(WA_LINK);
   const a = $('waLink');
@@ -825,8 +825,21 @@ function pFrame(t){
   pctx.clearRect(0, 0, r.width, r.height);
   const dt = Math.min(2, (t - pLast)/16.7 || 1); pLast = t;
   pItems = pItems.filter(p => !p.tmp || p.life > 0);
+  // serpihan gelombang saling tarik dan bergabung ketika bertemu
+  const dr = pItems.filter(p => p.tmp && p.drift && p.life > 0);
+  for(let i=0;i<dr.length;i++) for(let j=i+1;j<dr.length;j++){
+    const a = dr[i], b = dr[j], dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy);
+    if(d < 1) continue;
+    if(d < 60){ const f = 0.03/Math.max(d,6); a.vx += dx*f; a.vy += dy*f; b.vx -= dx*f; b.vy -= dy*f; }
+    if(d < 7 && a.life > 0 && b.life > 0){
+      if(a.s >= b.s){ a.s = Math.min(16, a.s + b.s*0.6); b.life = 0; }
+      else { b.s = Math.min(16, b.s + a.s*0.6); a.life = 0; }
+    }
+  }
+  pItems = pItems.filter(p => !p.tmp || p.life > 0);
   for(const p of pItems){
-    if(p.tmp){ p.vx *= 0.96; p.vy *= 0.96; p.life -= 0.02; p.x += p.vx*dt; p.y += p.vy*dt; }
+    if(p.tmp && p.drift){ p.vx *= 0.985; p.vy *= 0.985; p.life -= 0.0045; p.x += p.vx*dt + Math.sin(t/400 + p.ph)*0.15; p.y += p.vy*dt + Math.cos(t/500 + p.ph)*0.15; }
+    else if(p.tmp){ p.vx *= 0.96; p.vy *= 0.96; p.life -= 0.02; p.x += p.vx*dt; p.y += p.vy*dt; }
     else {
       p.x += p.vx*dt + Math.sin(t/900 + p.ph)*0.25; p.y += p.vy*dt + Math.cos(t/1100 + p.ph)*0.25;
       if(p.x < -10) p.x = r.width+10; if(p.x > r.width+10) p.x = -10;
@@ -857,13 +870,28 @@ setInterval(()=>{
 }, 250);
 window.addEventListener('resize', ()=>{ if(pRun) pInit(); });
 
+// Gelombang serpihan: muncul dari titik ketuk, melayang, lalu saling bergabung
+function gelombang(x, y){
+  pBursts.push({ x, y, r: 4, a: 1, palet: Math.random()<.5 ? PO_W : AR_W, w: 2.5 });
+  for(let i=0;i<22;i++){
+    const a = Math.random()*6.28, v = 0.8 + Math.random()*2.2;
+    pItems.push({ x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, s: 2.5+Math.random()*3, rot: Math.random()*6.28, vr: (Math.random()-.5)*0.2,
+      ph: Math.random()*6.28, k: Math.floor(Math.random()*3), sisi: 0, tmp: true, drift: true, life: 1, palet: Math.random()<.5 ? PO_W : AR_W });
+  }
+}
+$('pilih').addEventListener('pointerdown', e => {
+  if(e.target.closest('.spBtn')) return; // hanya tombol yang berpindah layar
+  const r = pfx.getBoundingClientRect();
+  gelombang(e.clientX - r.left, e.clientY - r.top);
+});
+
 // Transisi pilihan: panel yang dipilih melebar dengan efek glitch dan ledakan kristal, lalu pindah layar
 function transisiPilih(el, aksi){
   if(el.dataset.busy) return;
   el.dataset.busy = '1';
   const layar = $('pilih'), lr = layar.getBoundingClientRect(), er = el.getBoundingClientRect();
   const palet = el.classList.contains('sp-po') ? PO_W : AR_W;
-  el.classList.add('aktif');
+  el.querySelector('.spBtn').classList.add('aktif');
   pLedak(er.left + er.width/2 - lr.left, er.top + er.height/2 - lr.top, palet);
   layar.classList.add('pilihGo'); el.classList.add('pergi');
   setTimeout(()=>{
@@ -871,8 +899,8 @@ function transisiPilih(el, aksi){
     layar.classList.remove('pilihGo'); el.classList.remove('pergi'); delete el.dataset.busy;
   }, 1100);
 }
-$('btnKePO').onclick = () => transisiPilih($('btnKePO'), () => { location.href = 'https://arizkyarjuna01-ship-it.github.io/po-siwalan/'; });
-$('btnKeGame').onclick = () => transisiPilih($('btnKeGame'), () => {
+$('btnKePO').querySelector('.spBtn').onclick = () => transisiPilih($('btnKePO'), () => { location.href = 'https://arizkyarjuna01-ship-it.github.io/po-siwalan/'; });
+$('btnKeGame').querySelector('.spBtn').onclick = () => transisiPilih($('btnKeGame'), () => {
   const s = loadLokal();
   if(s && s.hp){ P = s; mulaiOnline(); show('lobby'); renderLobby(); }
   else show('login');
