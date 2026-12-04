@@ -583,7 +583,15 @@ function gemSVG(t, px){
 // ---------- Status pemain ----------
 let P = null; // {uid, nama, hp, jurusan, stars, streak, lindung, bonusBar}
 const $ = id => document.getElementById(id);
-const show = id => { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on'); };
+const show = (id, fromPop) => {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); $(id).classList.add('on');
+  // tombol Kembali (HP/browser) kembali ke layar sebelumnya, misalnya dari Sign in ke menu awal
+  if(!fromPop && history.state && history.state.s !== id){
+    if(id==='lobby') history.replaceState({s:id}, ''); else history.pushState({s:id}, '');
+  }
+};
+history.replaceState({s: document.querySelector('.screen.on')?.id || 'pilih'}, '');
+window.addEventListener('popstate', e => show((e.state && e.state.s) || 'pilih', true));
 function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none',2200); }
 
 function loadLokal(){ try { return JSON.parse(localStorage.getItem('arenaP')||'null'); } catch(e){ return null; } }
