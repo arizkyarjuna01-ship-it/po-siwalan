@@ -430,6 +430,10 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 @keyframes pinCur{50%{box-shadow:0 0 0 4px rgba(255,209,102,.3)}}
 .pinBoxes.shk{animation:shk .35s}
 .pinHid{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;background:transparent;font-size:16px;cursor:text}
+.pinBoxes.salah{animation:shk .35s}
+.pinBoxes.salah i{border-color:#ef4444 !important;box-shadow:0 0 16px rgba(239,68,68,.75),inset 0 0 12px rgba(239,68,68,.25) !important;animation:pinMerah .6s ease-out}
+@keyframes pinMerah{0%{background:#7f1d1d}100%{background:linear-gradient(180deg,#141b30,#0b1020)}}
+.bad-in{border-color:#ef4444 !important;box-shadow:0 0 12px rgba(239,68,68,.6) !important;animation:shk .35s}
 </style>
 <section id="login" class="screen">
   <div class="card">
@@ -777,23 +781,29 @@ try { $('inRemember').checked = localStorage.getItem('arenaRemember') !== '0'; }
       k.classList.toggle('done', n === 6 && i < 6);
     });
   };
-  inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g,'').slice(0,6); render(); });
+  inp.addEventListener('input', () => { if(/\D/.test(inp.value)) pinSalah(); inp.value = inp.value.replace(/\D/g,'').slice(0,6); render(); });
   inp.addEventListener('focus', render);
   inp.addEventListener('blur', render);
   window.pinGetar = () => { wrap.classList.remove('shk'); void wrap.offsetWidth; wrap.classList.add('shk'); };
   render();
 })();
+// Tanda merah: PIN salah / format tidak sesuai (kotak PIN atau kolom isian berkedip merah)
+function pinSalah(){ const w = $('pinBoxes'); w.classList.remove('salah'); void w.offsetWidth; w.classList.add('salah'); setTimeout(()=> w.classList.remove('salah'), 700); }
+function tandaSalah(id){ const el = $(id); el.classList.remove('bad-in'); void el.offsetWidth; el.classList.add('bad-in'); setTimeout(()=> el.classList.remove('bad-in'), 700); }
+$('inNama').addEventListener('input', ()=> $('inNama').classList.remove('bad-in'));
+$('inHp').addEventListener('input', ()=> $('inHp').classList.remove('bad-in'));
+$('inJur').addEventListener('input', ()=> $('inJur').classList.remove('bad-in'));
 $('btnMasuk').onclick = async () => {
   const nama = $('inNama').value.trim(), hp = $('inHp').value.trim(), jur = $('inJur').value.trim().toUpperCase(), pin = $('inPin').value.trim();
   const msg = t => { $('loginMsg').textContent = t; };
-  if(!nama) return msg('Isi nama dulu');
-  if(!validHp(hp)) return msg('Nomor HP harus diawali 08');
-  if(!validJur(jur)) return msg('Kode jurusan contoh: IMT26 atau ARS24');
-  if(!validPin(pin)) return msg('PIN harus 6 angka');
+  if(!nama){ tandaSalah('inNama'); return msg('Isi nama dulu'); }
+  if(!validHp(hp)){ tandaSalah('inHp'); return msg('Nomor HP harus diawali 08'); }
+  if(!validJur(jur)){ tandaSalah('inJur'); return msg('Kode jurusan contoh: IMT26 atau ARS24'); }
+  if(!validPin(pin)){ pinSalah(); return msg('PIN harus 6 angka'); }
   try{
     const key = kunciHp(hp), pinHash = await hashPin(hp, pin);
     const d = (await db.ref('players/'+key).once('value')).val() || {};
-    if(d.pinHash && d.pinHash !== pinHash) return msg('PIN salah');
+    if(d.pinHash && d.pinHash !== pinHash){ pinSalah(); return msg('PIN salah'); }
     P = {uid:key, nama, hp, jurusan:jur, stars:d.stars||0, streak:d.streak||0, lindung:d.lindung||0, bonusBar:d.bonusBar||0, pinHash};
     const ingat = $('inRemember').checked;
     try { localStorage.setItem('arenaRemember', ingat ? '1' : '0'); if(!ingat) localStorage.removeItem('arenaP'); } catch(e){}
@@ -952,60 +962,60 @@ $('btnLeaderBack').onclick = () => show('lobby');
 
 // ---------- Daftar game (cari & filter) ----------
 const GAMES = [
-  {id:'hitung', nama:'Hitung Cepat', mode:'1v1', genre:'Matematika', desc:'10 soal penjumlahan. Tercepat & benar menang.'},
-  {id:'bedasendiri', nama:'Beda Sendiri', mode:'1v1', genre:'Refleks', desc:'Pilih emoji yang berbeda dari yang lain secepatnya. 10 soal.'},
-  {id:'bendera', nama:'Tebak Bendera', mode:'1v1', genre:'Pengetahuan', desc:'Tebak nama negara dari benderanya. 10 soal.'},
-  {id:'musik', nama:'Tebak Alat Musik', mode:'1v1', genre:'Pengetahuan', desc:'Tebak nama alat musik dari emojinya. 10 soal.'},
-  {id:'suara', nama:'Suara Hewan', mode:'1v1', genre:'Pengetahuan', desc:'Tebak suara yang dibuat hewan ini. 10 soal.'},
-  {id:'makanan', nama:'Tebak Makanan', mode:'1v1', genre:'Pengetahuan', desc:'Tebak nama makanan dari gambarnya. 10 soal.'},
-  {id:'profesi', nama:'Tebak Profesi', mode:'1v1', genre:'Pengetahuan', desc:'Tebak pekerjaan dari emoji orangnya. 10 soal.'},
-  {id:'rasa', nama:'Tebak Rasa', mode:'1v1', genre:'Kata', desc:'Tebak rasa dari makanan yang ditampilkan. 10 soal.'},
-  {id:'emojikembar', nama:'Emoji Kembar', mode:'1v1', genre:'Refleks', desc:'Cari emoji yang sama persis dengan contoh secepatnya. 10 soal.'},
-  {id:'tap',    nama:'Tap Duel',     mode:'1v1', genre:'Tap',        desc:'Ketuk sebanyak mungkin dalam 10 detik.'},
-  {id:'reaksi', nama:'Reaksi Kilat', mode:'1v1', genre:'Refleks',    desc:'Tekan saat layar hijau. Reaksi tercepat menang.'},
-  {id:'warna',   nama:'Warna Kilat',   mode:'1v1', genre:'Refleks',    desc:'Pilih WARNA tulisan, bukan artinya. 10 soal.'},
-  {id:'ketik',   nama:'Ketik Cepat',   mode:'1v1', genre:'Kata',       desc:'Ketik kata yang muncul secepat mungkin dalam 15 detik.'},
-  {id:'ingat',   nama:'Ingat Urutan',  mode:'1v1', genre:'Memori',     desc:'Hafalkan urutan angka. Level tertinggi menang.'},
-  {id:'bintang', nama:'Tangkap Bintang', mode:'1v1', genre:'Tap',      desc:'Ketuk bintang yang muncul di 9 kotak dalam 15 detik.'},
-  {id:'dadu',    nama:'Lempar Dadu',   mode:'1v1', genre:'Keberuntungan', desc:'Lempar dadu 3 kali. Total tertinggi menang.'},
-  {id:'tebak',   nama:'Tebak Angka',   mode:'1v1', genre:'Strategi',   desc:'Tebak angka 1–50 dalam 6 percobaan. Lebih sedikit percobaan, skor lebih tinggi.'},
-  {id:'urut',     nama:'Urutkan Angka',  mode:'1v1', genre:'Refleks',  desc:'Tekan angka 1 sampai 9 berurutan dari grid yang diacak. 3 ronde, paling cepat menang.'},
-  {id:'kartu',    nama:'Cocokkan Kartu', mode:'1v1', genre:'Memori',   desc:'Buka dua kartu, cari pasangan buah yang sama. Langkah paling sedikit menang.'},
-  {id:'bs',       nama:'Benar atau Salah', mode:'1v1', genre:'Matematika', desc:'15 soal penjumlahan. Tentukan benar atau salah secepat mungkin.'},
-  {id:'polawarna', nama:'Pola Warna',    mode:'1v1', genre:'Memori',   desc:'Ingat urutan warna yang menyala, lalu ulangi. Level tertinggi menang.'},
-  {id:'ketukhuruf', nama:'Ketuk Huruf', mode:'1v1', genre:'Kata', desc:'Cari huruf yang diminta di papan 4x4 secepatnya. 10 soal.'},
-  {id:'angkahilang', nama:'Angka Hilang', mode:'1v1', genre:'Matematika', desc:'Lengkapi penjumlahan yang hilang. 10 soal, benar paling banyak menang.'},
-  {id:'tepat', nama:'Tepat Waktu', mode:'1v1', genre:'Refleks', desc:'Tekan saat penanda berada di zona hijau. 3 ronde, skor tertinggi menang.'},
-  {id:'simbol', nama:'Simbol Sama', mode:'1v1', genre:'Refleks', desc:'Cari simbol yang sama dengan contoh secepatnya. 10 soal.'},
-  {id:'perkalian', nama:'Perkalian Cepat', mode:'1v1', genre:'Matematika', desc:'Jawab perkalian 2 sampai 9 sebanyak mungkin dalam 10 soal.'},
-  {id:'ganjil', nama:'Ganjil atau Genap', mode:'1v1', genre:'Refleks', desc:'Tentukan angka ganjil atau genap secepatnya. 10 soal.'},
-  {id:'lebihbesar', nama:'Lebih Besar', mode:'1v1', genre:'Refleks', desc:'Pilih angka yang lebih besar dari dua pilihan. 10 pasang.'},
-  {id:'hitungdetik', nama:'Hitung Detik', mode:'1v1', genre:'Tap', desc:'Tekan tepat saat 5 detik berlalu. Paling dekat menang.'},
-  {id:'urutHuruf', nama:'Urut Huruf', mode:'1v1', genre:'Refleks', desc:'Ketuk huruf A sampai I berurutan dari grid yang diacak. Tercepat menang.'},
-  {id:'kuadrat', nama:'Kuadrat Kilat', mode:'1v1', genre:'Matematika', desc:'Hitung kuadrat angka dengan cepat. 10 soal, paling banyak benar menang.'},
-  {id:'deret', nama:'Lanjutkan Deret', mode:'1v1', genre:'Matematika', desc:'Tentukan angka berikutnya dari pola deret. 10 soal.'},
-  {id:'tanda', nama:'Tanda Hilang', mode:'1v1', genre:'Matematika', desc:'Tentukan tanda operasi yang hilang: tambah, kurang, atau kali. 10 soal.'},
-  {id:'terbesar', nama:'Angka Terbesar', mode:'1v1', genre:'Refleks', desc:'Pilih angka paling besar dari empat pilihan. 10 soal.'},
-  {id:'huruf', nama:'Huruf Berikutnya', mode:'1v1', genre:'Kata', desc:'Tentukan huruf setelah huruf yang ditampilkan. 10 soal.'},
-  {id:'antonim', nama:'Lawan Kata', mode:'1v1', genre:'Kata', desc:'Pilih lawan kata yang benar. 10 soal.'},
-  {id:'sinonim', nama:'Sinonim Kilat', mode:'1v1', genre:'Kata', desc:'Pilih kata yang artinya sama. 10 soal.'},
-  {id:'hurufawal', nama:'Huruf Awal', mode:'1v1', genre:'Kata', desc:'Tentukan huruf pertama dari sebuah kata. 10 soal.'},
-  {id:'susun', nama:'Susun Kata', mode:'1v1', genre:'Kata', desc:'Susun huruf acak menjadi kata yang benar. 10 soal.'},
-  {id:'hitungkata', nama:'Hitung Huruf', mode:'1v1', genre:'Kata', desc:'Hitung jumlah huruf dalam sebuah kata. 10 soal.'},
-  {id:'terjemahan', nama:'Terjemahan Kilat', mode:'1v1', genre:'Kata', desc:'Pilih terjemahan Bahasa Inggris yang benar. 10 soal.'},
-  {id:'ibukota', nama:'Ibu Kota', mode:'1v1', genre:'Pengetahuan', desc:'Tebak ibu kota dari nama negara. 10 soal.'},
-  {id:'hewan', nama:'Tebak Hewan', mode:'1v1', genre:'Pengetahuan', desc:'Tebak nama hewan dari gambarnya. 10 soal.'},
-  {id:'buah', nama:'Tebak Buah', mode:'1v1', genre:'Pengetahuan', desc:'Tebak nama buah dari gambarnya. 10 soal.'},
-  {id:'warnabenda', nama:'Warna Benda', mode:'1v1', genre:'Pengetahuan', desc:'Tebak warna dari benda yang ditampilkan. 10 soal.'},
-  {id:'pola', nama:'Pola Warna Lanjut', mode:'1v1', genre:'Memori', desc:'Tebak warna berikutnya dari pola yang berulang. 10 soal.'},
-  {id:'kanan', nama:'Panah Kilat', mode:'1v1', genre:'Refleks', desc:'Pilih arah yang ditunjuk panah secepatnya. 10 soal.'},
-  {id:'tahan', nama:'Tahan Tiga Detik', mode:'1v1', genre:'Tap', desc:'Tahan tombol tepat 3 detik lalu lepas. Paling tepat menang.'},
-  {id:'tikus', nama:'Pukul Tikus', mode:'1v1', genre:'Tap', desc:'Pukul tikus yang muncul di 9 lubang selama 12 detik.'},
-  {id:'lupa', nama:'Ingat Angka Panjang', mode:'1v1', genre:'Memori', desc:'Hafalkan angka yang muncul lalu ketik ulang. 3 ronde.'}
+  {id:'hitung', nama:'Hitung Cepat', mode:'1v1,2v2,3v3', genre:'Matematika', desc:'10 soal penjumlahan. Tercepat & benar menang.'},
+  {id:'bedasendiri', nama:'Beda Sendiri', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Pilih emoji yang berbeda dari yang lain secepatnya. 10 soal.'},
+  {id:'bendera', nama:'Tebak Bendera', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak nama negara dari benderanya. 10 soal.'},
+  {id:'musik', nama:'Tebak Alat Musik', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak nama alat musik dari emojinya. 10 soal.'},
+  {id:'suara', nama:'Suara Hewan', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak suara yang dibuat hewan ini. 10 soal.'},
+  {id:'makanan', nama:'Tebak Makanan', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak nama makanan dari gambarnya. 10 soal.'},
+  {id:'profesi', nama:'Tebak Profesi', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak pekerjaan dari emoji orangnya. 10 soal.'},
+  {id:'rasa', nama:'Tebak Rasa', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Tebak rasa dari makanan yang ditampilkan. 10 soal.'},
+  {id:'emojikembar', nama:'Emoji Kembar', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Cari emoji yang sama persis dengan contoh secepatnya. 10 soal.'},
+  {id:'tap',    nama:'Tap Duel',     mode:'1v1,2v2,3v3', genre:'Tap',        desc:'Ketuk sebanyak mungkin dalam 10 detik.'},
+  {id:'reaksi', nama:'Reaksi Kilat', mode:'1v1,2v2,3v3', genre:'Refleks',    desc:'Tekan saat layar hijau. Reaksi tercepat menang.'},
+  {id:'warna',   nama:'Warna Kilat',   mode:'1v1,2v2,3v3', genre:'Refleks',    desc:'Pilih WARNA tulisan, bukan artinya. 10 soal.'},
+  {id:'ketik',   nama:'Ketik Cepat',   mode:'1v1,2v2,3v3', genre:'Kata',       desc:'Ketik kata yang muncul secepat mungkin dalam 15 detik.'},
+  {id:'ingat',   nama:'Ingat Urutan',  mode:'1v1,2v2,3v3', genre:'Memori',     desc:'Hafalkan urutan angka. Level tertinggi menang.'},
+  {id:'bintang', nama:'Tangkap Bintang', mode:'1v1,2v2,3v3', genre:'Tap',      desc:'Ketuk bintang yang muncul di 9 kotak dalam 15 detik.'},
+  {id:'dadu',    nama:'Lempar Dadu',   mode:'1v1,2v2,3v3', genre:'Keberuntungan', desc:'Lempar dadu 3 kali. Total tertinggi menang.'},
+  {id:'tebak',   nama:'Tebak Angka',   mode:'1v1,2v2,3v3', genre:'Strategi',   desc:'Tebak angka 1–50 dalam 6 percobaan. Lebih sedikit percobaan, skor lebih tinggi.'},
+  {id:'urut',     nama:'Urutkan Angka',  mode:'1v1,2v2,3v3', genre:'Refleks',  desc:'Tekan angka 1 sampai 9 berurutan dari grid yang diacak. 3 ronde, paling cepat menang.'},
+  {id:'kartu',    nama:'Cocokkan Kartu', mode:'1v1,2v2,3v3', genre:'Memori',   desc:'Buka dua kartu, cari pasangan buah yang sama. Langkah paling sedikit menang.'},
+  {id:'bs',       nama:'Benar atau Salah', mode:'1v1,2v2,3v3', genre:'Matematika', desc:'15 soal penjumlahan. Tentukan benar atau salah secepat mungkin.'},
+  {id:'polawarna', nama:'Pola Warna',    mode:'1v1,2v2,3v3', genre:'Memori',   desc:'Ingat urutan warna yang menyala, lalu ulangi. Level tertinggi menang.'},
+  {id:'ketukhuruf', nama:'Ketuk Huruf', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Cari huruf yang diminta di papan 4x4 secepatnya. 10 soal.'},
+  {id:'angkahilang', nama:'Angka Hilang', mode:'1v1,2v2,3v3', genre:'Matematika', desc:'Lengkapi penjumlahan yang hilang. 10 soal, benar paling banyak menang.'},
+  {id:'tepat', nama:'Tepat Waktu', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Tekan saat penanda berada di zona hijau. 3 ronde, skor tertinggi menang.'},
+  {id:'simbol', nama:'Simbol Sama', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Cari simbol yang sama dengan contoh secepatnya. 10 soal.'},
+  {id:'perkalian', nama:'Perkalian Cepat', mode:'1v1,2v2,3v3', genre:'Matematika', desc:'Jawab perkalian 2 sampai 9 sebanyak mungkin dalam 10 soal.'},
+  {id:'ganjil', nama:'Ganjil atau Genap', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Tentukan angka ganjil atau genap secepatnya. 10 soal.'},
+  {id:'lebihbesar', nama:'Lebih Besar', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Pilih angka yang lebih besar dari dua pilihan. 10 pasang.'},
+  {id:'hitungdetik', nama:'Hitung Detik', mode:'1v1,2v2,3v3', genre:'Tap', desc:'Tekan tepat saat 5 detik berlalu. Paling dekat menang.'},
+  {id:'urutHuruf', nama:'Urut Huruf', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Ketuk huruf A sampai I berurutan dari grid yang diacak. Tercepat menang.'},
+  {id:'kuadrat', nama:'Kuadrat Kilat', mode:'1v1,2v2,3v3', genre:'Matematika', desc:'Hitung kuadrat angka dengan cepat. 10 soal, paling banyak benar menang.'},
+  {id:'deret', nama:'Lanjutkan Deret', mode:'1v1,2v2,3v3', genre:'Matematika', desc:'Tentukan angka berikutnya dari pola deret. 10 soal.'},
+  {id:'tanda', nama:'Tanda Hilang', mode:'1v1,2v2,3v3', genre:'Matematika', desc:'Tentukan tanda operasi yang hilang: tambah, kurang, atau kali. 10 soal.'},
+  {id:'terbesar', nama:'Angka Terbesar', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Pilih angka paling besar dari empat pilihan. 10 soal.'},
+  {id:'huruf', nama:'Huruf Berikutnya', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Tentukan huruf setelah huruf yang ditampilkan. 10 soal.'},
+  {id:'antonim', nama:'Lawan Kata', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Pilih lawan kata yang benar. 10 soal.'},
+  {id:'sinonim', nama:'Sinonim Kilat', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Pilih kata yang artinya sama. 10 soal.'},
+  {id:'hurufawal', nama:'Huruf Awal', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Tentukan huruf pertama dari sebuah kata. 10 soal.'},
+  {id:'susun', nama:'Susun Kata', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Susun huruf acak menjadi kata yang benar. 10 soal.'},
+  {id:'hitungkata', nama:'Hitung Huruf', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Hitung jumlah huruf dalam sebuah kata. 10 soal.'},
+  {id:'terjemahan', nama:'Terjemahan Kilat', mode:'1v1,2v2,3v3', genre:'Kata', desc:'Pilih terjemahan Bahasa Inggris yang benar. 10 soal.'},
+  {id:'ibukota', nama:'Ibu Kota', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak ibu kota dari nama negara. 10 soal.'},
+  {id:'hewan', nama:'Tebak Hewan', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak nama hewan dari gambarnya. 10 soal.'},
+  {id:'buah', nama:'Tebak Buah', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak nama buah dari gambarnya. 10 soal.'},
+  {id:'warnabenda', nama:'Warna Benda', mode:'1v1,2v2,3v3', genre:'Pengetahuan', desc:'Tebak warna dari benda yang ditampilkan. 10 soal.'},
+  {id:'pola', nama:'Pola Warna Lanjut', mode:'1v1,2v2,3v3', genre:'Memori', desc:'Tebak warna berikutnya dari pola yang berulang. 10 soal.'},
+  {id:'kanan', nama:'Panah Kilat', mode:'1v1,2v2,3v3', genre:'Refleks', desc:'Pilih arah yang ditunjuk panah secepatnya. 10 soal.'},
+  {id:'tahan', nama:'Tahan Tiga Detik', mode:'1v1,2v2,3v3', genre:'Tap', desc:'Tahan tombol tepat 3 detik lalu lepas. Paling tepat menang.'},
+  {id:'tikus', nama:'Pukul Tikus', mode:'1v1,2v2,3v3', genre:'Tap', desc:'Pukul tikus yang muncul di 9 lubang selama 12 detik.'},
+  {id:'lupa', nama:'Ingat Angka Panjang', mode:'1v1,2v2,3v3', genre:'Memori', desc:'Hafalkan angka yang muncul lalu ketik ulang. 3 ronde.'}
 ];
 function renderDaftar(){
   const q = $('cari').value.trim().toLowerCase(), m = $('filterMode').value, g = $('filterGenre').value;
-  const list = GAMES.filter(x => (!q || x.nama.toLowerCase().includes(q)) && (!m || x.mode===m) && (!g || x.genre===g));
+  const list = GAMES.filter(x => (!q || x.nama.toLowerCase().includes(q)) && (!m || x.mode.split(',').includes(m)) && (!g || x.genre===g));
   $('glist').innerHTML = list.length ? list.map(x=>`<div class="gcard" data-id="${x.id}"><div class="ikon">${IKON[x.id]||'🎮'}</div><b>${x.nama}</b><br><span class="gchip">${x.genre}</span><p style="margin-top:6px;font-size:14px;color:#b9c2dc">${x.desc}</p></div>`).join('') : '<div class="sub">Game tidak ditemukan</div>';
   document.querySelectorAll('.gcard').forEach(c=> c.onclick = ()=> pilihGame(c.dataset.id));
 }
