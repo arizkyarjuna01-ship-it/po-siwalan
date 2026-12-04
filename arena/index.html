@@ -88,16 +88,21 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 .spIn p{font-size:14px;line-height:1.5;margin:0 0 16px;opacity:.92}
 .spBtn{display:inline-block;font-weight:800;font-size:15px;padding:10px 16px;border-radius:12px;position:relative;isolation:isolate}
 /* tombol berorbit: cincin putus-putus berputar dan satu titik yang mengitari tombol */
-.spBtn::before{content:'';position:absolute;inset:-9px;border-radius:999px;border:1.5px dashed currentColor;opacity:.5;z-index:-1;pointer-events:none;animation:spinRing 9s linear infinite}
-.spBtn::after{content:'';position:absolute;inset:-9px;border-radius:999px;background:radial-gradient(circle at 50% 0,currentColor 0 3px,transparent 4px);pointer-events:none;z-index:-1;animation:spinRing 3.2s linear infinite;filter:drop-shadow(0 0 4px currentColor)}
-@keyframes spinRing{to{transform:rotate(360deg)}}
+/* orbit tombol: cincin putus-putus di luar tombol, dua titik berlawanan arah (dibuat di JS sesuai ukuran tombol) */
+.spOrb{position:absolute;left:-14px;top:-12px;overflow:visible;pointer-events:none;z-index:-1}
+.spOrb .spRing{fill:none;stroke:currentColor;stroke-width:1.4;stroke-dasharray:4 6;opacity:.6}
+.spOrb .spDot{fill:currentColor;filter:drop-shadow(0 0 4px currentColor)}
+/* kilau yang menyapu tombol dan tombol yang bernapas */
+.spBtn::after{content:'';position:absolute;inset:0;border-radius:12px;pointer-events:none;z-index:1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) no-repeat;background-size:250% 100%;animation:spShine 2.8s ease-in-out infinite}
+@keyframes spShine{0%{background-position:150% 0}100%{background-position:-150% 0}}
+@keyframes spBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .pilihFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 /* teks masuk bertahap; judul Arena berkedip glitch sesekali */
 .spIn>*{animation:spFadeUp .8s cubic-bezier(.2,1,.3,1) both}
 .spIn>small{animation-delay:.1s}
 .spIn>h2{animation-delay:.25s}
 .spIn>p{animation-delay:.4s}
-.spIn>.spBtn{animation-delay:.55s}
+.spIn>.spBtn{animation:spFadeUp .8s cubic-bezier(.2,1,.3,1) .55s both,spBreath 2.6s ease-in-out 1.4s infinite}
 @keyframes spFadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .sp-ar h2{animation:spFadeUp .8s cubic-bezier(.2,1,.3,1) .25s both,spGlitch 4.5s steps(1) 1.5s infinite}
 @keyframes spGlitch{0%,92%,100%{transform:none;text-shadow:0 0 18px rgba(34,211,238,.6)}93%{transform:translateX(-3px);text-shadow:3px 0 #ff3ea5,-3px 0 #22d3ee}95%{transform:translateX(3px);text-shadow:-3px 0 #ff3ea5,3px 0 #22d3ee}97%{transform:none}}
@@ -371,7 +376,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
       <small>PRE ORDER</small>
       <h2>Halaman PO</h2>
       <p>Pesan produk Siwalan langsung lewat halaman PO.</p>
-      <span class="spBtn">Buka PO →</span>
+      <span class="spBtn"><svg class="spOrb"></svg>Buka PO →</span>
     </div>
   </button>
   <div class="spLine"></div>
@@ -381,7 +386,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
       <small>MAIN GAME</small>
       <h2>Siwalan Arena</h2>
       <p>Mini game 1v1, kumpulkan bintang, naik tier, dan masuk Top 5.</p>
-      <span class="spBtn">Masuk Arena →</span>
+      <span class="spBtn"><svg class="spOrb"></svg>Masuk Arena →</span>
     </div>
   </button>
 </section>
@@ -581,11 +586,11 @@ function catatKalah(){
 
 // ---------- Cincin Saturnus untuk tier Immortal dan Apex ----------
 const RING = {
-  8: {warna:['#ff8a3d','#ff4d6d','#ffd166','#ff8a3d'], garis:'rgba(255,138,61,.45)', rings:[{rx:118,ry:34,tilt:-16,n:5,dur:8},{rx:100,ry:52,tilt:24,n:5,dur:11}]},
-  7: {warna:['#c084fc','#a855f7','#e9d5ff','#7e22ce'], garis:'rgba(192,132,252,.6)', rings:[{rx:116,ry:40,tilt:-12,n:3,dur:9}]},
-  9: {warna:['#fde047','#ffd166','#fff7d6','#ffffff','#ff8a3d'], garis:'rgba(253,224,71,.55)', rings:[{rx:130,ry:30,tilt:-10,n:6,dur:6},{rx:112,ry:60,tilt:30,n:8,dur:9},{rx:98,ry:44,tilt:-58,n:6,dur:12}]},
+  8: {warna:['#ff8a3d','#ff4d6d','#ffd166','#ff8a3d'], garis:'rgba(255,138,61,.45)', rings:[{rx:118,ry:34,tilt:-16,n:8,dur:8},{rx:100,ry:52,tilt:24,n:9,dur:11},{rx:110,ry:44,tilt:70,n:9,dur:13}]},
+  7: {warna:['#c084fc','#a855f7','#e9d5ff','#7e22ce'], garis:'rgba(192,132,252,.6)', rings:[{rx:116,ry:40,tilt:-12,n:6,dur:9},{rx:104,ry:54,tilt:22,n:7,dur:12}]},
+  9: {warna:['#fde047','#ffd166','#fff7d6','#ffffff','#ff8a3d'], garis:'rgba(253,224,71,.55)', rings:[{rx:130,ry:30,tilt:-10,n:10,dur:6},{rx:112,ry:60,tilt:30,n:11,dur:9},{rx:98,ry:44,tilt:-58,n:10,dur:12},{rx:124,ry:48,tilt:50,n:11,dur:10}]},
   // Mythic: pecahan kristal biru-putih berputar mengelilingi badge
-  6: {warna:['#38bdf8','#0ea5e9','#7dd3fc','#6366f1'], garis:'rgba(56,189,248,.55)', rings:[{rx:116,ry:38,tilt:-14,n:4,dur:8},{rx:104,ry:56,tilt:22,n:5,dur:11}]}
+  6: {warna:['#38bdf8','#0ea5e9','#7dd3fc','#6366f1'], garis:'rgba(56,189,248,.55)', rings:[{rx:116,ry:40,tilt:-14,n:5,dur:8}]}
 };
 function ringSVG(t, layer){
   const cfg = RING[t]; if(!cfg) return '';
@@ -593,7 +598,10 @@ function ringSVG(t, layer){
   cfg.rings.forEach((R, ri)=>{
     out += `<g transform="rotate(${R.tilt})">`;
     if(layer==='back') out += `<ellipse rx="${R.rx}" ry="${R.ry}" fill="none" stroke="${cfg.garis}" stroke-width="1.2" stroke-dasharray="3 5"/>`;
-    const path = `M ${-R.rx} 0 A ${R.rx} ${R.ry} 0 0 1 ${R.rx} 0 A ${R.rx} ${R.ry} 0 0 1 ${-R.rx} 0`;
+    // cincin genap searah jarum jam, cincin ganjil berlawanan arah
+    const path = ri%2
+      ? `M ${R.rx} 0 A ${R.rx} ${R.ry} 0 0 0 ${-R.rx} 0 A ${R.rx} ${R.ry} 0 0 0 ${R.rx} 0`
+      : `M ${-R.rx} 0 A ${R.rx} ${R.ry} 0 0 1 ${R.rx} 0 A ${R.rx} ${R.ry} 0 0 1 ${-R.rx} 0`;
     for(let k=0; k<R.n; k++){
       const begin = (-(k*R.dur/R.n)).toFixed(2) + 's';
       const col = cfg.warna[(k+ri) % cfg.warna.length];
@@ -735,7 +743,22 @@ function pBuat(r){
   p.sisi = pSisi(p.x, p.y, r);
   return p;
 }
-function pInit(){ const r = pUkuran(); pItems = Array.from({length: 26}, () => pBuat(r)); pBursts = []; }
+// Orbit di sekitar tombol: ellipse sesuai ukuran tombol, satu titik searah dan satu berlawanan arah
+function buatOrbit(btn){
+  const svg = btn.querySelector('.spOrb'); if(!svg) return;
+  const W = btn.offsetWidth + 28, H = btn.offsetHeight + 24;
+  if(!W || !H) return;
+  const cx = W/2, cy = H/2, rx = W/2 - 3, ry = H/2 - 3;
+  const fwd = `M ${cx-rx} ${cy} A ${rx} ${ry} 0 0 1 ${cx+rx} ${cy} A ${rx} ${ry} 0 0 1 ${cx-rx} ${cy}`;
+  const back = `M ${cx+rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx-rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx+rx} ${cy}`;
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.style.width = W + 'px'; svg.style.height = H + 'px';
+  svg.innerHTML = `<path class="spRing" d="${fwd}"/><circle class="spDot" r="3.5"><animateMotion dur="3.4s" repeatCount="indefinite" path="${fwd}"/></circle><circle class="spDot" r="2.4" opacity=".85"><animateMotion dur="5.2s" repeatCount="indefinite" path="${back}"/></circle>`;
+}
+function pInit(){
+  const r = pUkuran(); pItems = Array.from({length: 26}, () => pBuat(r)); pBursts = [];
+  document.querySelectorAll('#pilih .spBtn').forEach(buatOrbit);
+}
 // Ledakan kristal di titik tertentu (saat panel ditekan)
 function pLedak(x, y, palet){
   for(let i=0;i<34;i++){
