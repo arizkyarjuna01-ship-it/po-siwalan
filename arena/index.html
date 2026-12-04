@@ -458,6 +458,26 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 #daftarGame,#game{overflow-x:hidden}
 #daftarGame>*,#game>*{position:relative;z-index:2}
 .gcard:active{transform:scale(.97)}
+/* Layar party */
+.partyTop{width:min(560px,94vw);display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ptoggle{display:flex;gap:8px}
+.chip{padding:6px 16px;border-radius:999px;border:1px solid var(--tc);background:rgba(8,14,34,.7);color:#f5fbff;font-weight:800;cursor:pointer}
+.chip.on{background:var(--tc);color:#2a1505;box-shadow:0 0 14px var(--tcA)}
+.partyCard{width:min(560px,94vw);text-align:center}
+.ptitle{font-size:24px;font-weight:900;margin-bottom:4px}
+.pslots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+.pslots.n6{grid-template-columns:repeat(3,1fr)}
+.pslot{border-radius:16px;padding:12px 6px;background:rgba(8,14,34,.7);border:2px solid var(--tc);box-shadow:0 0 14px var(--tcA);display:flex;flex-direction:column;align-items:center;gap:4px;min-height:120px;justify-content:center;animation:gIn .45s cubic-bezier(.2,1,.3,1) backwards}
+.pslot b{font-size:14px}
+.pslot small{font-size:12px;opacity:.8}
+.pslot.add{border-style:dashed;cursor:pointer;transition:transform .15s,box-shadow .2s}
+.pslot.add:hover{transform:translateY(-3px);box-shadow:0 0 22px var(--tc)}
+.pav{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--tc),var(--tcB));display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 14px var(--tcA)}
+.pplus{width:52px;height:52px;border-radius:50%;border:2px solid var(--tc);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:var(--tc);animation:plusPulse 1.8s ease-in-out infinite}
+@keyframes plusPulse{0%,100%{box-shadow:0 0 0 0 var(--tcA)}50%{box-shadow:0 0 0 8px transparent}}
+.partyOnline{width:min(560px,94vw);margin-top:12px;max-height:50vh;overflow-y:auto}
+.partyPlay{width:min(560px,94vw);margin-top:14px}
+.partyPlay:disabled{opacity:.45;cursor:not-allowed}
 </style>
 <section id="login" class="screen lobby">
   <div class="card pcard">
@@ -475,6 +495,25 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <div id="waQr"></div>
     <a id="waLink" href="#" target="_blank" rel="noopener">Gabung grup WhatsApp</a>
   </div>
+</section>
+
+<!-- Party: slot pemain dengan tombol + untuk mengundang pemain online, lalu PLAY memilih game -->
+<section id="party" class="screen lobby">
+  <div class="partyTop">
+    <button class="btn ghost" id="btnPartyBack">← Back</button>
+    <div class="ptoggle"><button class="chip" id="btnUk4">2v2</button><button class="chip" id="btnUk6">3v3</button></div>
+  </div>
+  <div class="card pcard partyCard">
+    <div class="ptitle">👥 PARTY</div>
+    <div class="sub" id="partyKode"></div>
+    <div class="pslots" id="partySlots"></div>
+    <div class="sub" id="partyMsg"></div>
+  </div>
+  <div class="card pcard partyOnline" id="partyOnlineBox" style="display:none">
+    <div class="row" style="justify-content:space-between;align-items:center"><b>Pemain online</b><button class="btn ghost" id="btnPartyOnlineTutup">✕</button></div>
+    <div id="partyOnline"></div>
+  </div>
+  <button class="btn big partyPlay" id="btnPartyPlay">▶ PLAY</button>
 </section>
 
 <!-- 4. Lobby (landscape) -->
@@ -1008,11 +1047,64 @@ $('btnKeGame').querySelector('.spBtn').onclick = () => transisiPilih($('btnKeGam
   else show('login');
 });
 // Party: satu sistem untuk semua. Pilih game, lalu room party dibuat dan pemain lain bisa diundang.
-let partyMode = false;
-$('btnParty').onclick = () => { partyMode = true; show('daftarGame'); toast('Pilih game untuk Party'); };
+// Party: slot pemain + tombol Play. Host mengundang pemain online lewat +, lalu PLAY memilih game.
+let partyPick = false, partyTim = 'tim2';
+$('btnParty').onclick = () => openParty();
+async function openParty(){
+  show('party');
+  if(roomRef && roomKode){ if(roomTerakhir) renderParty(roomTerakhir); else renderParty(null); updateChipsParty(); return; }
+  try{ timHostMode = partyTim; await buatRoomTim(partyTim); renderParty(null); updateChipsParty(); }
+  catch(e){ toast('Gagal membuat party'); show('lobby'); }
+}
+function updateChipsParty(){ $('btnUk4').classList.toggle('on', partyTim==='tim2'); $('btnUk6').classList.toggle('on', partyTim==='tim3'); }
+function setPartyTim(t){
+  partyTim = t; timHostMode = t; updateChipsParty();
+  if(roomRef && peranSaya==='a') roomRef.update({mode:t, slots: t==='tim2' ? 4 : 6});
+}
+function togglePartyOnline(tampil){
+  $('partyOnlineBox').style.display = tampil ? 'block' : 'none';
+  if(tampil) renderOnline('partyOnline');
+}
+function renderParty(r){
+  const n = r ? r.slots : (partyTim==='tim2' ? 4 : 6);
+  const pm = r && r.pemain ? r.pemain : {};
+  const ids = Object.keys(pm);
+  const isHost = r ? r.host===P.uid : true;
+  $('partySlots').className = 'pslots' + (n===6 ? ' n6' : '');
+  let h = '';
+  for(let i=0;i<n;i++){
+    const id = ids[i];
+    if(id){ const d = pm[id]; h += `<div class="pslot"><div class="pav">${id===(r&&r.host)?'👑':'🙂'}</div><b>${esc(d.nama)}</b><small>${id===P.uid?'Kamu':'Tim '+d.tim}</small></div>`; }
+    else h += `<div class="pslot add" data-add="${i}"><div class="pplus">+</div><small>${isHost?'Undang pemain':'Menunggu'}</small></div>`;
+  }
+  $('partySlots').innerHTML = h;
+  $('partySlots').querySelectorAll('[data-add]').forEach(el=> el.onclick = ()=>{ if(isHost) togglePartyOnline(true); });
+  $('partyKode').textContent = roomKode ? 'Kode party: ' + roomKode : '';
+  const penuh = ids.length >= n;
+  $('partyMsg').textContent = r ? (ids.length + '/' + n + (penuh ? ' · siap main, tekan PLAY' : ' · undang pemain untuk melengkapi')) : 'Membuat party...';
+  $('btnPartyPlay').disabled = !(penuh && isHost);
+}
+function mainkanParty(id){
+  if(!roomRef || !roomTerakhir) return;
+  const n = Object.keys(roomTerakhir.pemain||{}).length;
+  if(n < roomTerakhir.slots){ toast('Party belum penuh'); show('party'); return; }
+  gameAktif = GAMES.find(x=>x.id===id);
+  roomRef.update({game:id, status:'mulai', mulai:srvNow()+3000, seed:Math.floor(Math.random()*1e9), skor:{}, live:null, pemenangTim:null, totalTim:null, rematch:null});
+  show('party');
+}
+$('btnPartyBack').onclick = () => keluarParty();
+$('btnUk4').onclick = () => setPartyTim('tim2');
+$('btnUk6').onclick = () => setPartyTim('tim3');
+$('btnPartyOnlineTutup').onclick = () => togglePartyOnline(false);
+$('btnPartyPlay').onclick = () => {
+  if(!roomRef || !roomTerakhir) return;
+  const n = Object.keys(roomTerakhir.pemain||{}).length;
+  if(n < roomTerakhir.slots) return toast('Party belum penuh');
+  partyPick = true; show('daftarGame'); toast('Pilih game yang mau dimainkan');
+};
 $('btnKeluarLobby').onclick =() => { P=null; try { localStorage.removeItem('arenaP'); } catch(e){} show('pilih'); };
 $('btnPlay').onclick = () => { renderDaftar(); show('daftarGame'); };
-$('btnDaftarBack').onclick = () => show('lobby');
+$('btnDaftarBack').onclick = () => { if(partyPick){ partyPick = false; show('party'); } else show('lobby'); };
 $('btnLeader').onclick = () => { loadLeaderboard(); show('leader'); };
 $('btnLeaderBack').onclick = () => show('lobby');
 
@@ -1133,7 +1225,7 @@ $('cari').oninput = renderDaftar; $('filterMode').onchange = renderDaftar; $('fi
 
 let gameAktif = null, roomKode = null, roomRef = null, peranSaya = null, duelTimer = null;
 let timHostMode = null, cdUntil = 0, cdTimer = null; // timHostMode: 'tim2'/'tim3' bila saya host tim; cdUntil: cooldown tantangan (5 detik)
-function namaGame(id){ const g = GAMES.find(x=>x.id===id); return g ? g.nama : id; }
+function namaGame(id){ if(!id) return 'Party (belum pilih game)'; const g = GAMES.find(x=>x.id===id); return g ? g.nama : id; }
 function pilihGame(id){
   gameAktif = GAMES.find(x=>x.id===id);
   $('duelTitle').textContent = gameAktif.nama + ' · 1v1';
@@ -1141,7 +1233,7 @@ function pilihGame(id){
   renderOnline();
   clearInterval(duelTimer); duelTimer = setInterval(renderOnline, 5000);
   // Party dari menu utama: setelah pilih game, room tim langsung dibuat lalu bisa invite pemain online
-  if(partyMode){ partyMode = false; show('duelMenu'); mulaiBuatTim('tim2'); return; }
+  if(partyPick){ partyPick = false; mainkanParty(id); return; }
   show('duelMenu');
 }
 function keluarDuel(){
@@ -1154,13 +1246,14 @@ function keluarDuel(){
 }
 $('btnDuelBack').onclick = keluarDuel;
 
-function renderOnline(){
+function renderOnline(target){
+  const tgt = target || 'onlineList';
   db.ref('online').once('value').then(snap=>{
     const v = snap.val() || {}, now = srvNow();
     const daftar = Object.entries(v).filter(([k,x])=> k!==P.uid && x && now - x.t < 60000 && x.status==='online');
     // urut seperti leaderboard: bintang terbanyak di atas, lalu nama
     daftar.sort((a,b)=> ((b[1].stars||0) - (a[1].stars||0)) || String(a[1].nama).localeCompare(String(b[1].nama)));
-    $('onlineList').innerHTML = daftar.length ? daftar.map(([k,x])=>{
+    $(tgt).innerHTML = daftar.length ? daftar.map(([k,x])=>{
       const st = x.stars||0, T = TIERS[tierOf(st)];
       return `<div class="orow"><div class="obadge" style="background-image:url(${T.img});--glow:${T.glow}"></div><div class="owho"><span class="oname">${esc(x.nama)}</span><span class="ostar">★ ${st} · ${T.nama}</span></div><button class="btn ghost ochal" data-lawan="${esc(k)}" data-nama="${esc(x.nama)}">${timHostMode ? '➕ Invite tim' : '⚔️ Challenge'}</button></div>`;
     }).join('') : '<small>Belum ada pemain online yang tersedia</small>';
@@ -1217,7 +1310,7 @@ async function tantang(uidLawan, namaLawan){
     // Host tim: undang lawan ke room tim yang sudah dibuat (tidak membuat room 1v1 baru)
     if(timHostMode){
       if(!roomKode) throw new Error('room tim tidak ada');
-      await db.ref('invites/'+uidLawan+'/'+roomKode).set({nama:P.nama, game:gameAktif.id, mode:timHostMode, t:srvNow()});
+      await db.ref('invites/'+uidLawan+'/'+roomKode).set({nama:P.nama, game:gameAktif?gameAktif.id:null, mode:timHostMode, t:srvNow()});
       $('duelMsg').textContent = 'Undangan tim ' + (timHostMode==='tim2' ? '2v2' : '3v3') + ' dikirim ke ' + namaLawan + '. Menunggu jawaban...';
       return;
     }
@@ -1235,7 +1328,7 @@ async function gabungKode(kode){
     const ref = db.ref('rooms/'+kode);
     const r = (await ref.once('value')).val();
     if(!r) return tampil('Kode tidak ditemukan');
-    if(!gameAktif || r.game!==gameAktif.id) return tampil('Kode ini untuk game lain: ' + namaGame(r.game));
+    if(r.game && (!gameAktif || r.game!==gameAktif.id)) return tampil('Kode ini untuk game lain: ' + namaGame(r.game));
     if(r.mode) return gabungTim(kode, ref);
     if(r.a.uid===P.uid) return tampil('Tidak bisa melawan diri sendiri');
     if(r.target && r.target!==P.uid) return tampil('Tantangan ini bukan untukmu');
@@ -1280,8 +1373,8 @@ function tampilUndangan(kode, u){
   $('uTolak').onclick = tutup;
   $('uTerima').onclick = ()=>{
     tutup();
-    const g = GAMES.find(x=>x.id===u.game); if(!g) return;
-    gameAktif = g; gabungKode(kode);
+    const g = GAMES.find(x=>x.id===u.game); if(u.game && !g) return;
+    if(g) gameAktif = g; gabungKode(kode);
   };
 }
 
@@ -1296,10 +1389,12 @@ function dengarRoom(){
     if(r.mode && r.status==='menunggu') $('duelMsg').textContent = 'Pemain: ' + Object.keys(r.pemain||{}).length + '/' + r.slots + ' · menunggu tim penuh';
     if(r.status==='mulai' && (r.mode || (r.a && r.b)) && r.mulai !== mulaiTerakhir){
       mulaiTerakhir = r.mulai; hasilSudahDitampilkan = false;
+      if(r.game) gameAktif = GAMES.find(x=>x.id===r.game) || gameAktif;
       $('duelMsg').textContent = r.mode ? 'Tim lengkap · mulai dalam 3 detik' : 'Lawan: ' + (peranSaya==='a' ? r.b.nama : r.a.nama) + ' · mulai dalam 3 detik';
       setTimeout(()=>{ try { mulaiGame(r); } catch(err){ toast('Gagal memuat game: '+err.message); console.error(err); } }, Math.max(0, r.mulai - srvNow()));
     }
     roomTerakhir = r; updateSkorBar();
+    if($('party').classList.contains('on')) renderParty(r);
     if(r.status==='selesai') hasilAkhir(r);
     if(r.mode && peranSaya==='a' && r.status==='selesai' && r.rematch) cekRematch();
   });
@@ -1988,7 +2083,7 @@ async function buatRoomTim(mode){
   const kode = await kodeRoomBaru();
   roomKode = kode; peranSaya = 'a'; roomRef = db.ref('rooms/'+kode);
   const slots = mode==='tim2' ? 4 : 6;
-  await roomRef.set({game:gameAktif.id, mode, slots, host:P.uid, pemain:{[P.uid]:{nama:P.nama, tim:'A'}}, status:'menunggu', skor:{}, mulai:null, seed:Math.floor(Math.random()*1e9)});
+  await roomRef.set({game:gameAktif?gameAktif.id:null, mode, slots, host:P.uid, pemain:{[P.uid]:{nama:P.nama, tim:'A'}}, status:'menunggu', skor:{}, mulai:null, seed:Math.floor(Math.random()*1e9)});
   roomRef.onDisconnect().remove();
   dengarRoom();
   return kode;
@@ -2014,11 +2109,12 @@ async function gabungTim(kode, ref){
       if(ids.length>=cur.slots || cur.pemain[P.uid]) return;
       const jumlahA = ids.filter(id=> cur.pemain[id].tim==='A').length;
       cur.pemain[P.uid] = {nama:P.nama, tim: jumlahA <= ids.length - jumlahA ? 'A' : 'B'};
-      if(Object.keys(cur.pemain).length >= cur.slots){ cur.status = 'mulai'; cur.mulai = srvNow() + 3000; }
+      // party: game dimulai saat host menekan PLAY, bukan otomatis saat penuh
       return cur;
     });
     if(!res.committed) return tampil('Tim sudah penuh atau sudah dimulai');
-    roomKode = kode; peranSaya = 'b'; roomRef = ref; timHostMode = null;
+    roomKode = kode; peranSaya = 'b'; roomRef = ref; timHostMode = null; roomTerakhir = null;
+    show('party');
     dengarRoom();
     tampil('Kamu sudah masuk tim, menunggu pemain lain...');
   } catch(e){ tampil('Gagal terhubung ke server'); }
