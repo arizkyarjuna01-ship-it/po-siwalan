@@ -181,6 +181,12 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 /* garis pemisah putih: bergerak ke kiri atau kanan mengikuti pemain yang mendominasi */
 .sbDiv{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 10px #fff;z-index:2;transition:left .6s cubic-bezier(.2,1,.3,1)}
 .sbLead{font-size:11px;font-weight:900;letter-spacing:1px;text-align:center}
+.rmBtn{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--lt,#f5f1e6);margin:0;cursor:pointer}
+.rmBtn input{width:auto;padding:0;margin:0}
+.waBox{margin-top:14px;width:min(420px,92vw);box-sizing:border-box;padding:14px;border-radius:16px;background:#131a2e;border:2px solid #25305a;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.waBox small{color:#9fb0d8}
+#waQr img{display:block;border-radius:10px;background:#fff}
+#waLink{display:inline-block;margin-top:6px;padding:10px 18px;border-radius:12px;background:#25d366;color:#052e16;font-weight:800;text-decoration:none}
 .starX .sxS{display:inline-flex;align-items:center}
 .gem{display:block;overflow:visible;filter:drop-shadow(0 0 4px var(--glow,#ffd166))}
 .starArc .sa:not(.on){opacity:.22;filter:grayscale(1)}
@@ -418,8 +424,14 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <label>Nomor HP<input id="inHp" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx"></label>
     <label>Kode jurusan<input id="inJur" maxlength="6" placeholder="Contoh: IMT26 atau ARS24"></label>
     <label>PIN 6 angka (buat sendiri, dipakai untuk masuk lagi)<input id="inPin" inputmode="numeric" type="password" pattern="[0-9]*" maxlength="6" placeholder="6 angka"></label>
-    <div class="row" style="margin-top:14px"><button class="btn" id="btnMasuk">🔑 Sign In</button></div>
+    <div class="row" style="margin-top:14px;align-items:center"><button class="btn" id="btnMasuk">🔑 Sign In</button><label class="rmBtn"><input type="checkbox" id="inRemember" checked> Remember me</label></div>
     <div class="msg" id="loginMsg"></div>
+  </div>
+  <div class="waBox">
+    <b>📣 Grup WA PO_Siwalan</b>
+    <small>Pengumuman pemenang dikirim lewat grup ini</small>
+    <div id="waQr"></div>
+    <a id="waLink" href="#" target="_blank" rel="noopener">Gabung grup WhatsApp</a>
   </div>
 </section>
 
@@ -575,7 +587,8 @@ const show = id => { document.querySelectorAll('.screen').forEach(s=>s.classList
 function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none',2200); }
 
 function loadLokal(){ try { return JSON.parse(localStorage.getItem('arenaP')||'null'); } catch(e){ return null; } }
-function simpanLokal(){ try { localStorage.setItem('arenaP', JSON.stringify(P)); } catch(e){} }
+// Remember me: data hanya disimpan di perangkat bila kotak Remember me dicentang
+function simpanLokal(){ try { if(localStorage.getItem('arenaRemember')==='0') return; localStorage.setItem('arenaP', JSON.stringify(P)); } catch(e){} }
 
 // Simpan ke Firebase, kunci = nomor HP (dibersihkan)
 function kunciHp(hp){ return hp.replace(/[^0-9]/g,''); }
@@ -715,6 +728,22 @@ async function hashPin(hp, pin){
   const buf = await crypto.subtle.digest('SHA-256', data);
   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+// Link grup WA PO_Siwalan: isi dengan link undangan grup (https://chat.whatsapp.com/...)
+const WA_LINK = 'https://chat.whatsapp.com/ISI_LINK_GRUP';
+function renderWa(){
+  const ok = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(WA_LINK);
+  const a = $('waLink');
+  a.href = ok ? WA_LINK : '#'; a.textContent = ok ? 'Gabung grup WhatsApp' : 'Link grup belum diisi';
+  if(!ok) return;
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+  s.onload = ()=>{ const q = qrcode(0, 'M'); q.addData(WA_LINK); q.make(); $('waQr').innerHTML = q.createImgTag(5, 8); };
+  document.head.appendChild(s);
+}
+renderWa();
+// Remember me: ikuti pilihan terakhir (default dicentang)
+try { $('inRemember').checked = localStorage.getItem('arenaRemember') !== '0'; } catch(e){}
+
 $('btnMasuk').onclick = async () => {
   const nama = $('inNama').value.trim(), hp = $('inHp').value.trim(), jur = $('inJur').value.trim().toUpperCase(), pin = $('inPin').value.trim();
   const msg = t => { $('loginMsg').textContent = t; };
@@ -727,6 +756,8 @@ $('btnMasuk').onclick = async () => {
     const d = (await db.ref('players/'+key).once('value')).val() || {};
     if(d.pinHash && d.pinHash !== pinHash) return msg('PIN salah');
     P = {uid:key, nama, hp, jurusan:jur, stars:d.stars||0, streak:d.streak||0, lindung:d.lindung||0, bonusBar:d.bonusBar||0, pinHash};
+    const ingat = $('inRemember').checked;
+    try { localStorage.setItem('arenaRemember', ingat ? '1' : '0'); if(!ingat) localStorage.removeItem('arenaP'); } catch(e){}
     simpanPemain(); mulaiOnline(); show('lobby'); renderLobby(); msg('');
   } catch(e){ msg('Gagal terhubung ke server'); }
 };
