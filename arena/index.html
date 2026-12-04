@@ -90,8 +90,9 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 /* tombol berorbit: cincin putus-putus berputar dan satu titik yang mengitari tombol */
 /* orbit tombol: cincin putus-putus di luar tombol, dua titik berlawanan arah (dibuat di JS sesuai ukuran tombol) */
 .spOrb{position:absolute;left:-14px;top:-12px;overflow:visible;pointer-events:none;z-index:-1}
-.spOrb .spRing{fill:none;stroke:currentColor;stroke-width:1.4;stroke-dasharray:4 6;opacity:.6}
-.spOrb .spDot{fill:currentColor;filter:drop-shadow(0 0 4px currentColor)}
+/* kilau kecil di sudut luar tombol: berkedip di tempat, tidak bergerak */
+.spOrb .spStar{fill:currentColor;filter:drop-shadow(0 0 3px currentColor);animation:spTwinkle 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spTwinkle{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
 /* kilau yang menyapu tombol dan tombol yang bernapas */
 .spBtn::after{content:'';position:absolute;inset:0;border-radius:12px;pointer-events:none;z-index:1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) no-repeat;background-size:250% 100%;animation:spShine 2.8s ease-in-out infinite}
 @keyframes spShine{0%{background-position:150% 0}100%{background-position:-150% 0}}
@@ -746,14 +747,14 @@ function pBuat(r){
 // Orbit di sekitar tombol: ellipse sesuai ukuran tombol, satu titik searah dan satu berlawanan arah
 function buatOrbit(btn){
   const svg = btn.querySelector('.spOrb'); if(!svg) return;
-  const W = btn.offsetWidth + 28, H = btn.offsetHeight + 24;
-  if(!W || !H) return;
-  const cx = W/2, cy = H/2, rx = W/2 - 3, ry = H/2 - 3;
-  const fwd = `M ${cx-rx} ${cy} A ${rx} ${ry} 0 0 1 ${cx+rx} ${cy} A ${rx} ${ry} 0 0 1 ${cx-rx} ${cy}`;
-  const back = `M ${cx+rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx-rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx+rx} ${cy}`;
+  const bw = btn.offsetWidth, bh = btn.offsetHeight;
+  if(!bw || !bh) return;
+  const W = bw + 28, H = bh + 24;
   svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.style.width = W + 'px'; svg.style.height = H + 'px';
-  svg.innerHTML = `<path class="spRing" d="${fwd}"/><circle class="spDot" r="3.5"><animateMotion dur="3.4s" repeatCount="indefinite" path="${fwd}"/></circle><circle class="spDot" r="2.4" opacity=".85"><animateMotion dur="5.2s" repeatCount="indefinite" path="${back}"/></circle>`;
+  // empat sudut dan dua titik tengah atas-bawah, semuanya di luar kotak tombol
+  const pts = [[8,6],[W-8,6],[8,H-6],[W-8,H-6],[W/2,2],[W/2,H-2]];
+  svg.innerHTML = pts.map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path class="spStar" style="animation-delay:${(i*0.3).toFixed(2)}s" d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z"/></g>`).join('');
 }
 function pInit(){
   const r = pUkuran(); pItems = Array.from({length: 26}, () => pBuat(r)); pBursts = [];
