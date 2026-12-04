@@ -447,7 +447,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   </div>
   <div class="waBox">
     <b>📣 Grup WA PO_Siwalan</b>
-    <small>Pengumuman pemenang dikirim lewat grup ini</small>
+    <small>Pengumuman pemenang dikirim lewat grup ini. Scan QR atau ketuk tombol di bawah.</small>
     <div id="waQr"></div>
     <a id="waLink" href="#" target="_blank" rel="noopener">Gabung grup WhatsApp</a>
   </div>
@@ -759,7 +759,7 @@ const WA_LINK = 'https://chat.whatsapp.com/JbSboDnKh1U4WzFn2nL8Fo';
 function renderWa(){
   const ok = /^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(WA_LINK);
   const a = $('waLink');
-  a.href = ok ? WA_LINK : '#'; a.textContent = ok ? 'Gabung grup WhatsApp' : 'Link grup belum diisi';
+  a.href = ok ? WA_LINK : '#'; a.textContent = ok ? '👆 Ketuk di sini untuk langsung gabung grup' : 'Link grup belum diisi';
   if(!ok) return;
   const s = document.createElement('script');
   s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
@@ -1036,7 +1036,7 @@ function keluarDuel(){
   clearInterval(duelTimer); duelTimer = null; timHostMode = null;
   if(roomRef){
     const rr = roomRef; roomRef = null; rr.off('value');
-    rr.once('value').then(s=>{ const r = s.val(); if(r && !r.b && peranSaya==='a') rr.remove(); });
+    rr.once('value').then(s=>{ const r = s.val(); if(!r) return; if(r.mode){ if(peranSaya==='a') rr.remove(); else rr.child('pemain/'+P.uid).remove(); } else if(!r.b && peranSaya==='a') rr.remove(); });
   }
   show('daftarGame');
 }
@@ -1177,18 +1177,19 @@ function tampilUndangan(kode, u){
 function dengarRoom(){
   if(!roomRef) return;
   roomRef.off('value');
-  let sudahMulai = false;
+  let mulaiTerakhir = null;
   roomRef.on('value', snap=>{
     const r = snap.val();
-    if(!r) return;
+    if(!r){ if(roomTerakhir && roomTerakhir.mode){ toast('Party dibubarkan host'); resetKeLobi(); } return; }
     if(r.mode && r.status==='menunggu') $('duelMsg').textContent = 'Pemain: ' + Object.keys(r.pemain||{}).length + '/' + r.slots + ' · menunggu tim penuh';
-    if(r.status==='mulai' && (r.mode || (r.a && r.b)) && !sudahMulai){
-      sudahMulai = true;
+    if(r.status==='mulai' && (r.mode || (r.a && r.b)) && r.mulai !== mulaiTerakhir){
+      mulaiTerakhir = r.mulai; hasilSudahDitampilkan = false;
       $('duelMsg').textContent = r.mode ? 'Tim lengkap · mulai dalam 3 detik' : 'Lawan: ' + (peranSaya==='a' ? r.b.nama : r.a.nama) + ' · mulai dalam 3 detik';
       setTimeout(()=>{ try { mulaiGame(r); } catch(err){ toast('Gagal memuat game: '+err.message); console.error(err); } }, Math.max(0, r.mulai - srvNow()));
     }
     roomTerakhir = r; updateSkorBar();
     if(r.status==='selesai') hasilAkhir(r);
+    if(r.mode && peranSaya==='a' && r.status==='selesai' && r.rematch) cekRematch();
   });
 }
 
@@ -1255,6 +1256,7 @@ function hasilAkhir(r){
   if(seri){ } else if(menang){ catatMenang(); confettiBurst(); } else catatKalah();
   statusGame = 'online'; mulaiOnline();
   $('gameBody').innerHTML = `<div class="big-num ${menang?'':'shake'}">${seri?'🤝 SERI':menang?'🏆 MENANG':'Kalah'}</div><div class="sub">${seri?'Tidak ada perubahan bintang':menang?'+1 ★ · streak '+P.streak:(lindungSebelum?'Perlindungan terpakai, bintang aman':'-1 ★ · coba lagi!')}</div><div class="row" style="margin-top:16px"><button class="btn" id="btnSelesai">🏠 Back to Lobby</button></div>`;
+  if(r.mode){ pestaTim(r, menang, seri); return; }
   $('btnSelesai').onclick = ()=> resetKeLobi();
 }
 function resetKeLobi(){
@@ -1865,6 +1867,36 @@ function kirimSkorTim(skor){
       roomRef.update({status:'selesai', pemenangTim, totalTim:tot});
     }
   });
+}
+
+// ---------- Party tim: setelah selesai, tim tetap terhubung dan bisa main lagi tanpa invite ulang ----------
+function pestaTim(r, menang, seri){
+  const t = r.totalTim || {A:0, B:0};
+  $('gameBody').innerHTML = `<div class="big-num ${menang||seri?'':'shake'}">${seri?'🤝 SERI':menang?'🏆 MENANG':'Kalah'}</div>
+    <div class="sub">Skor tim · A ${t.A||0} : ${t.B||0} · B</div>
+    <div class="row" style="margin-top:16px;flex-wrap:wrap;justify-content:center"><button class="btn" id="btnPesta">🔁 Main lagi (party)</button><button class="btn ghost" id="btnKeluarParty">🚪 Keluar party</button></div>
+    <div class="sub" id="pestaInfo">Party tetap aktif, tidak perlu invite ulang</div>`;
+  const sudah = !!(r.rematch && r.rematch[P.uid]);
+  if(sudah){ $('btnPesta').disabled = true; $('pestaInfo').textContent = 'Menunggu anggota party lain...'; }
+  $('btnPesta').onclick = ()=>{ if(!roomRef) return; roomRef.child('rematch/'+P.uid).set(true); $('btnPesta').disabled = true; $('pestaInfo').textContent = 'Menunggu anggota party lain...'; };
+  $('btnKeluarParty').onclick = keluarParty;
+}
+// Host memulai ulang bila semua anggota sudah menekan Main lagi (transaksi: hanya sekali)
+function cekRematch(){
+  if(!roomRef) return;
+  roomRef.transaction(cur => {
+    if(!cur || !cur.mode || cur.status!=='selesai') return cur;
+    const ids = Object.keys(cur.pemain||{});
+    if(ids.length < cur.slots || !ids.every(id => cur.rematch && cur.rematch[id])) return cur;
+    cur.status = 'mulai'; cur.mulai = srvNow() + 3000; cur.seed = Math.floor(Math.random()*1e9);
+    cur.skor = null; cur.live = null; cur.pemenangTim = null; cur.totalTim = null; cur.rematch = null;
+    return cur;
+  }).catch(()=>{});
+}
+function keluarParty(){
+  const rr = roomRef;
+  if(rr){ if(peranSaya==='a') rr.remove(); else rr.child('pemain/'+P.uid).remove(); }
+  resetKeLobi();
 }
 
 // ---------- Hitung mundur sebelum game ----------
