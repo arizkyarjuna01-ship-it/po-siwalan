@@ -1100,7 +1100,7 @@ $('btnPartyPlay').onclick = () => {
   if(!roomRef || !roomTerakhir) return;
   const n = Object.keys(roomTerakhir.pemain||{}).length;
   if(n < roomTerakhir.slots) return toast('Party belum penuh');
-  partyPick = true; show('daftarGame'); toast('Pilih game yang mau dimainkan');
+  partyPick = true; renderDaftar(); show('daftarGame'); toast('Pilih game yang mau dimainkan');
 };
 $('btnKeluarLobby').onclick =() => { P=null; try { localStorage.removeItem('arenaP'); } catch(e){} show('pilih'); };
 $('btnPlay').onclick = () => { renderDaftar(); show('daftarGame'); };
