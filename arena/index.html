@@ -881,9 +881,9 @@ window.addEventListener('resize', ()=>{ if(pRun) pInit(); });
 // Gelombang serpihan: muncul dari titik ketuk, melayang, lalu saling bergabung
 function gelombang(x, y){
   pBursts.push({ x, y, r: 4, a: 1, palet: Math.random()<.5 ? PO_W : AR_W, w: 2.5 });
-  for(let i=0;i<22;i++){
-    const a = Math.random()*6.28, v = 0.8 + Math.random()*2.2;
-    pItems.push({ x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, s: 2.5+Math.random()*3, rot: Math.random()*6.28, vr: (Math.random()-.5)*0.2,
+  for(let i=0;i<46;i++){
+    const a = Math.random()*6.28, v = 0.8 + Math.random()*2.6;
+    pItems.push({ x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, s: 1.1+Math.random()*1.5, rot: Math.random()*6.28, vr: (Math.random()-.5)*0.2,
       ph: Math.random()*6.28, k: Math.floor(Math.random()*3), sisi: 0, tmp: true, drift: true, life: 1, palet: Math.random()<.5 ? PO_W : AR_W });
   }
 }
