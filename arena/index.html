@@ -492,7 +492,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
   </div>
   <div class="menu">
     <button class="btn big" id="btnPlay">🎮 PLAY</button>
-    <div class="row" style="gap:8px"><button class="btn ghost" id="btnParty2" style="flex:1">👥 Party 2v2</button><button class="btn ghost" id="btnParty3" style="flex:1">👥 Party 3v3</button></div>
+    <button class="btn ghost" id="btnParty">👥 Party</button>
     <button class="btn ghost" id="btnLeader">🏆 Leaderboard</button>
     <button class="btn ghost" id="btnKeluarLobby">🚪 Exit</button>
   </div>
@@ -1007,11 +1007,9 @@ $('btnKeGame').querySelector('.spBtn').onclick = () => transisiPilih($('btnKeGam
   if(s && s.hp){ P = s; mulaiOnline(); show('lobby'); renderLobby(); }
   else show('login');
 });
-// Party: pilih ukuran tim dulu, lalu pilih game
-let partyMode = null;
-function bukaParty(m){ partyMode = m; show('daftarGame'); toast('Pilih game untuk Party ' + (m==='tim2' ? '2v2' : '3v3')); }
-$('btnParty2').onclick = () => bukaParty('tim2');
-$('btnParty3').onclick = () => bukaParty('tim3');
+// Party: satu sistem untuk semua. Pilih game, lalu room party dibuat dan pemain lain bisa diundang.
+let partyMode = false;
+$('btnParty').onclick = () => { partyMode = true; show('daftarGame'); toast('Pilih game untuk Party'); };
 $('btnKeluarLobby').onclick =() => { P=null; try { localStorage.removeItem('arenaP'); } catch(e){} show('pilih'); };
 $('btnPlay').onclick = () => { renderDaftar(); show('daftarGame'); };
 $('btnDaftarBack').onclick = () => show('lobby');
@@ -1143,7 +1141,7 @@ function pilihGame(id){
   renderOnline();
   clearInterval(duelTimer); duelTimer = setInterval(renderOnline, 5000);
   // Party dari menu utama: setelah pilih game, room tim langsung dibuat lalu bisa invite pemain online
-  if(partyMode){ const m = partyMode; partyMode = null; show('duelMenu'); mulaiBuatTim(m); return; }
+  if(partyMode){ partyMode = false; show('duelMenu'); mulaiBuatTim('tim2'); return; }
   show('duelMenu');
 }
 function keluarDuel(){
