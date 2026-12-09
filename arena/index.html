@@ -127,11 +127,6 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
 @keyframes glitchGo{0%{filter:none;transform:none}25%{filter:brightness(1.5) hue-rotate(18deg);transform:translateX(-5px)}50%{filter:brightness(1.9);transform:translateX(5px)}75%{transform:translateX(-2px)}100%{filter:brightness(2.4);transform:none}}
 /* dekorasi panel menu: cincin Saturnus, produk/ikon di tengah, emoji mengitari depan dan belakang */
 .orbStage{--sw:230px;--sh:160px;position:relative;width:var(--sw);height:var(--sh);margin:4px auto 8px}
-.orbRing{position:absolute;left:3%;top:28%;width:94%;height:44%;border-radius:50%;pointer-events:none;border:6px solid;box-sizing:border-box}
-.orbBack{z-index:1;clip-path:inset(0 0 50% 0)}
-.orbFront{z-index:3;clip-path:inset(50% 0 0 0)}
-.sp-po .orbBack,.sp-po .orbFront{border-color:#f0a53a #8a4a1c #f0a53a #8a4a1c;box-shadow:0 0 10px rgba(240,165,58,.5)}
-.sp-ar .orbBack,.sp-ar .orbFront{border-color:#22d3ee #ff3ea5 #22d3ee #ff3ea5;box-shadow:0 0 12px rgba(34,211,238,.6)}
 .orbCart{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;display:flex;align-items:center;justify-content:center;font-size:19px;font-style:normal;line-height:1;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .orbCart.sm{font-size:13px}
 .prodImg{position:absolute;top:50%;height:86%;width:auto;z-index:2;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(107,58,30,.35));animation:bobA 3.2s ease-in-out infinite}
@@ -425,10 +420,8 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <div class="spIn">
       <span class="spTag">🔥 PROMO 12K / gelas</span>
       <div class="orbStage" aria-hidden="true">
-        <div class="orbRing orbBack"></div>
         <img class="prodImg pA" src="../img/produk-santan.jpg" alt="">
         <img class="prodImg pB" src="../img/produk-susu.jpg" alt="">
-        <div class="orbRing orbFront"></div>
         <i class="orbCart" data-a="0" data-s="16">🛒</i>
         <i class="orbCart" data-a="120" data-s="16">🥤</i>
         <i class="orbCart" data-a="240" data-s="16">✨</i>
@@ -448,9 +441,7 @@ label{display:block;margin:8px 0;font-size:14px;color:#b9c2dc}
     <div class="spIn">
       <span class="spTag">🏆 Top 5 dapat hadiah</span>
       <div class="orbStage" aria-hidden="true">
-        <div class="orbRing orbBack"></div>
         <div class="orbCore">🎮</div>
-        <div class="orbRing orbFront"></div>
         <i class="orbCart" data-a="0" data-s="16">⭐</i>
         <i class="orbCart" data-a="120" data-s="16">🏆</i>
         <i class="orbCart" data-a="240" data-s="16">✨</i>
@@ -1091,11 +1082,11 @@ function transisiPilih(el, aksi){
   }, 1100);
 }
 // orbit cincin Saturnus di panel menu: emoji berjalan di depan dan di belakang cincin
-const ORB = [...document.querySelectorAll('.orbStage')].map(st => ({ st, back: st.querySelector('.orbBack'), carts: [...st.querySelectorAll('.orbCart')], cx: 0, cy: 0, rx: 0, ry: 0 }));
+const ORB = [...document.querySelectorAll('.orbStage')].map(st => ({ st, carts: [...st.querySelectorAll('.orbCart')], cx: 0, cy: 0, rx: 0, ry: 0 }));
 const ORB_STILL = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let orbT0 = performance.now(), orbSudah = false;
 function ukurOrb(){
-  ORB.forEach(o => { o.cx = o.st.clientWidth / 2; o.cy = o.st.clientHeight / 2; o.rx = o.back.offsetWidth / 2 - 3; o.ry = o.back.offsetHeight / 2 - 3; });
+  ORB.forEach(o => { o.cx = o.st.clientWidth / 2; o.cy = o.st.clientHeight / 2; o.rx = o.st.clientWidth * 0.47; o.ry = o.st.clientHeight * 0.22; });
 }
 function tataOrb(t){
   ORB.forEach(o => o.carts.forEach(c => {
